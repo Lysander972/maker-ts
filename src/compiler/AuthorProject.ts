@@ -73,19 +73,7 @@ export class AuthorProject {
       source,
       {
         ...this.system,
-        readDirectory: (...args: Parameters<ts.System['readDirectory']>): string[] => {
-          const directoryArgs: Parameters<ts.System['readDirectory']> = [...args]
-          directoryArgs[2] = [
-            ...Option.fromUndefined(args[2]).getOr([
-              'node_modules',
-              'bower_components',
-              'jspm_packages',
-            ]),
-            this.scripts,
-            this.builtAssets,
-          ]
-          return this.system.readDirectory(...directoryArgs)
-        },
+        readDirectory: this.readDirectory.bind(this),
       },
       base,
       undefined,
@@ -94,6 +82,16 @@ export class AuthorProject {
     this.root = resolve(base, Option.fromUndefined(this.config.options.rootDir).getOr('.'))
     this.entry =
       scenario === '' ? resolve(this.root, 'main.ts') : resolve(base, 'test', scenario + '.ts')
+  }
+  /** @fallback 未指定排除项时保留 TypeScript 默认排除的依赖目录，再追加游戏产物目录。 */
+  private readDirectory(...args: Parameters<ts.System['readDirectory']>): string[] {
+    const directoryArgs: Parameters<ts.System['readDirectory']> = [...args]
+    directoryArgs[2] = [
+      ...Option.fromUndefined(args[2]).getOr(['node_modules', 'bower_components', 'jspm_packages']),
+      this.scripts,
+      this.builtAssets,
+    ]
+    return this.system.readDirectory(...directoryArgs)
   }
   public outside(directory: string, file: string): boolean {
     const path: string = relative(directory, file)
@@ -224,8 +222,11 @@ export class AuthorProject {
       ...builder.getSyntacticDiagnostics(),
       ...builder.getGlobalDiagnostics(),
       ...builder.getSemanticDiagnostics(),
-      ...(Option.fromUndefined(options.declaration).getOr(false) ||
-      Option.fromUndefined(options.composite).getOr(false)
+      ...(Option.fromUndefined(options.declaration).mapOr(
+        false,
+        (enabled: boolean): boolean => enabled,
+      ) ||
+      Option.fromUndefined(options.composite).mapOr(false, (enabled: boolean): boolean => enabled)
         ? builder.getDeclarationDiagnostics()
         : []),
     ])
@@ -235,11 +236,11 @@ export class AuthorProject {
     // noEmit 下由 TypeScript 自行决定是否更新构建信息。
     if (
       buildInfo.isSome() &&
-      Option.fromUndefined(process.permission)
-        .map((permission: NodeJS.ProcessPermission): boolean =>
+      Option.fromUndefined(process.permission).mapOr(
+        true,
+        (permission: NodeJS.ProcessPermission): boolean =>
           permission.has('fs.write', buildInfo.value),
-        )
-        .getOr(true)
+      )
     )
       builder.emit()
     return { program: builder.getProgram(), diagnostics }

@@ -86,7 +86,9 @@
 
    对互斥条件、短路求值、跨模块引用和集合间的连续操作进行组合探测，保留已知失败的输入与合法对照。
 
-   在独立的 static-oop-for-aot 规则包中限制破坏静态编译、增加运行时查询的反射特性。工具仓库、游戏模板和四个小游戏的直接依赖统一使用 npm 发行版 0.15.0，清单与锁文件保持一致。统一使用主线检查契约，丢弃旧的可配置 Option 来源和异常根类，不为此维护另一套规则。规则检查遇到没有声明节点的隐式构造器时继续完成。规则执行异常退出时保留完整调用栈与原因链。
+   在独立的 static-oop-for-aot 规则包中限制破坏静态编译、增加运行时查询的反射特性。工具仓库、游戏模板和四个小游戏的直接依赖统一使用 npm 发行版 0.17.0，清单与锁文件保持一致。统一使用主线检查契约，丢弃旧的可配置 Option 来源和异常根类，不为此维护另一套规则。规则检查遇到没有声明节点的隐式构造器时继续完成。规则执行异常退出时保留完整调用栈与原因链。
+
+   按新增规则消除箭头函数捕获可变绑定的问题。移除无依据的默认值，确需保留的默认值逐处说明理由。
 
    static-oop-for-aot 支持逐条开关。工具仓库自检开启全部规则。游戏模板提供标准 ESLint flat config 推荐起点，使用者通过 ESLint 官方配置调整规则、选项、白名单及插件。检查读取工程自己的配置。风格包分层并在开发时自举，与 requirements-trace 互相使用对方的 npm 发行版作为开发依赖，共同检查架构与代码风格。maker-ts 与 Toolkit 开发时均使用这两个包。游戏模板另从 npm 直接引入 Native Method 插件，并将整个 Maker SDK 纳入库白名单，不逐项枚举 SDK 模块或成员；模板同时声明其他必要库的白名单。工具仓库声明实际使用的外部库白名单。
 
@@ -139,7 +141,7 @@
 
    工具和游戏工作区共享规则实现。移除规则时同步清理上游预设及公开规则名，并核对其他预设是否重新启用该规则。工具仓库对 `src/` 自检开启完整预设，游戏工程的规则由自身 ESLint 配置决定，TSX 页面保留导出契约。Node 执行入口文件与其余实现文件使用同一份完整预设；入口调用具名类静态方法。工具仓库的 check 脚本与提交检查均运行 ESLint 和 Prettier。两个治理包使用当前构建自检，跨仓库依赖使用 npm 发行版。检查服务、CLI 和测试沿用 ESLint 的规则名、位置和消息。采用规则包固定的 Option 和受检异常声明，源码使用受规则检查的真实声明，避免只更新依赖和测试。
 
-   maker-ts 的运行依赖和游戏模板的开发依赖均固定为 0.15.0。游戏项目中的 CLI 与游戏源码使用同一份规则包。模板以库级白名单覆盖完整 SDK，新增 SDK 模块和成员自动沿用该声明；static-oop-for-aot 与 Node.js 类型所需的库也整体登记。游戏模板不再依赖 @bloodyowl/boxed 和 @lilysandros/checked-exceptions。
+   maker-ts 的运行依赖和游戏模板的开发依赖均固定为 0.17.0。游戏项目中的 CLI 与游戏源码使用同一份规则包。模板以库级白名单覆盖完整 SDK，新增 SDK 模块和成员自动沿用该声明；static-oop-for-aot 与 Node.js 类型所需的库也整体登记。游戏模板不再依赖 @bloodyowl/boxed 和 @lilysandros/checked-exceptions。
 
    字段声明中的 ``field!: T`` 会跳过初始化检查，实例字段、静态字段和自动访问器都应拒绝这种写法。创建或保存函数时不执行函数体。调用时，未被局部捕获的受检异常沿调用链传递，直至调用者捕获、所属声明上的 JSDoc ``@throws``，或到达必须处理的执行入口。
 
@@ -208,6 +210,8 @@
    :implements: interpretation-static-oop, interpretation-game-native-method-policy-1
 
    开发检查使用同一份 ESLint 配置。static-oop-for-aot 不再注册 @typescript-eslint/no-extraneous-class。工具仓库关闭 strictTypeChecked 引入的该规则，游戏模板直接沿用上游预设。游戏工程从自身安装的 npm 依赖加载 Native Method 规则，Maker CLI 保留运行时直接加载的包。仓库自检使用的 eslint-plugin-sonarjs、ts-api-utils、@types/esquery 和用于开发与模板的 jscpd、typescript-eslint 放入开发依赖。游戏清单继续声明独立命令所需的 jscpd 和预设所需的 typescript-eslint。风格包分开预设、ESLint 接入和 TypeScript 语义分析，以 LikeC4 模型核对依赖方向。
+
+   static-oop/no-mutable-arrow-capture 要求创建箭头函数前各路径均已初始化捕获的绑定，后续不再改写。遍历中的状态通过明确参数、返回值或稳定引用维护。
 
    static-oop/no-type-assertion 通过字段的 definite 标记识别确定赋值断言。static-oop/checked-exceptions 按实际调用、构造、属性读写和回调执行位置汇总异常。普通函数和对象字面量方法使用推断结果。类方法、接口方法、抽象方法、构造器、访问器和重载签名读取同一份官方 JSDoc ``@throws {异常类}``。缺失声明和冗余声明共用同一组逸出异常。未声明时接口方法和抽象方法为空契约。预设启用 eslint-plugin-jsdoc 的 ``jsdoc/require-throws-type`` 与 ``jsdoc/no-undefined-types``。后者把 JSDoc 类型引用标为已使用。仓库通过 ESLint 的未使用声明规则检查导入、局部声明及参数，JSDoc 类型引用由同一检查识别。TypeScript 按工程的原有编译选项返回诊断。
 
@@ -346,7 +350,7 @@
    :status: active
    :implements: req-fallback-source
 
-   实现、测试、辅助模块与工程入口均使用 TypeScript 并接受类型检查，目录和文件名不产生豁免。static-oop/require-fallback-reason 检查空值兜底。每个 ``??``、``??=`` 或 ``Option.getOrElse`` 都需要所属函数声明、方法、构造器或访问器上的一条带理由的 ``@fallback``。空理由、错位登记和未登记的运算符均报告违规。嵌套函数不能借用外层登记。
+   实现、测试、辅助模块与工程入口均使用 TypeScript 并接受类型检查，目录和文件名不产生豁免。static-oop/require-fallback-reason 检查空值兜底。每个 ``??``、``??=`` 或 ``getOr(...)`` 都需要所属函数声明、方法、构造器或访问器上的一条带理由的 ``@fallback``。空理由、错位登记和未登记的运算符均报告违规。嵌套函数不能借用外层登记。
 
    .mjs 例外须有可复现的技术依据，仅适用于已证实无法改用 TypeScript 的文件。
 
@@ -355,7 +359,7 @@
    :status: approved
    :implements: interpretation-fallback
 
-   static-oop/require-fallback-reason 按所属函数核对每个 ``??`` 和 ``??=`` 的登记。static-oop-for-aot 不检查 Option.getOrElse 或多余登记。MK058 在当前工程中拒绝 JavaScript 源文件，包括任意子目录中的 mjs、cjs、js、jsx。工具和生成工程对 Node 端测试与脚本执行严格类型检查，保持游戏编译范围独立。构建与检查直接使用已安装的 maker-ts。
+   static-oop/require-fallback-reason 按所属函数核对每个 ``??``、``??=`` 和 ``getOr(...)`` 的登记。理由写明缺值条件和默认值的用途。MK058 在当前工程中拒绝 JavaScript 源文件，包括任意子目录中的 mjs、cjs、js、jsx。工具和生成工程对 Node 端测试与脚本执行严格类型检查，保持游戏编译范围独立。构建与检查直接使用已安装的 maker-ts。
 
    出现首个必要例外时，在 MK058 中按工程相对路径逐文件登记并注明依据。禁止按目录或通配符放行。例外仍接受 static-oop/require-fallback-reason 检查。
 
@@ -371,7 +375,7 @@
    :status: approved
    :implements: impl-fallback, design-fallback
 
-   验证嵌套脚本、测试类型错误和未登记的空值运算符被拦截。在混合工程中核对未登记运算符的文件和行列、登记次数及作用域，验证脚本文本中的示例不触发诊断，CLI 对违规返回退出码 1。
+   验证嵌套脚本、测试类型错误、未登记的 getOr 调用及空值运算符被拦截。对照可变捕获和赋值后的常量快照，检查诊断所属行。在混合工程中核对未登记运算符的文件和行列、登记次数及作用域，验证脚本文本中的示例不触发诊断，CLI 对违规返回退出码 1。
 
 Maker 检查器命名与代码归属
 --------------------------

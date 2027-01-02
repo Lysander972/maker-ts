@@ -198,8 +198,9 @@ export class MakerCommand {
       '引擎  ' + engine,
       ...issues.map((issue: HealthIssue): string => issue.path + '  ' + issue.message),
     ]
-    const missing: readonly string[] = Option.fromUndefined(initialization.missingFields).getOr([])
-    if (missing.length > 0) summary.push('缺少  ' + missing.join('、'))
+    const missing: Option<readonly string[]> = Option.fromUndefined(initialization.missingFields)
+    if (missing.isSome() && missing.value.length > 0)
+      summary.push('缺少  ' + missing.value.join('、'))
     const error: Option<string> = Option.fromUndefined(initialization.error)
     if (error.isSome()) summary.push(error.get())
     summary.push(...diff)
@@ -305,8 +306,9 @@ export class MakerCommand {
     return 2
   }
   private async execute(args: readonly string[]): Promise<number> {
-    const first: string = Option.fromUndefined(args[0]).getOr('')
-    if (first.length === 0 || first === 'help') return this.help(args.slice(1).join(' '))
+    const first: Option<string> = Option.fromUndefined(args[0])
+    if (first.isNone() || first.get() === '' || first.get() === 'help')
+      return this.help(args.slice(1).join(' '))
     const helpIndex: number = args.findIndex(
       (arg: string): boolean => arg === '--help' || arg === '-h',
     )
@@ -432,14 +434,16 @@ export class MakerCommand {
     )
   }
 
+  /**
+   * @fallback 上游省略退出码时，按命令成功或失败返回进程状态 0 或 1。
+   */
   private static print(outcome: TaskResult): number {
-    const text: string = Option.fromUndefined(outcome.summary)
+    const text: Option<string> = Option.fromUndefined(outcome.summary)
       .filter((v: string): boolean => v.length > 0)
       .orElse(Option.fromUndefined(outcome.error))
-      .getOr('')
-    if (text.length > 0) {
-      if (outcome.ok) console.log(text)
-      else console.error(text)
+    if (text.isSome() && text.value.length > 0) {
+      if (outcome.ok) console.log(text.value)
+      else console.error(text.value)
     }
     return Option.fromUndefined(outcome.code).getOr(outcome.ok ? 0 : 1)
   }

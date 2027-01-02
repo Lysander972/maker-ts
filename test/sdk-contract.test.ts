@@ -171,6 +171,267 @@ function samples() {
 }
 const inputs = samples()
 
+/**
+ * @need verification: ver-lua-types
+ */
+test('游戏使用 Lua 5.4 全局函数和多返回值', async (t) => {
+  const messages: string[] = []
+  const report = await executeContract(
+    `
+declare const log: { Write(level: number, text: string): void }
+declare const LOG_INFO: number
+export class Game {
+  static start() {
+    const [integer, fraction] = math.modf(7.25)
+    const text = table.concat([string.upper('lua'), tostring(integer), tostring(fraction)], '/')
+    if (text === 'LUA/7/0.25' && math.type(integer) === 'integer') log.Write(LOG_INFO, 'PASS_lua_types')
+  }
+}`,
+    t.signal,
+    (line) => messages.push(line),
+  )
+  assert.ok(
+    messages.some((line) => line.includes('PASS_lua_types')),
+    messages.slice(-14).join('\n'),
+  )
+  assert.ok(
+    RuntimeReport.assessReport(report, 5, true).passed,
+    JSON.stringify(report).slice(0, 1500),
+  )
+})
+
+const jsonSeed = 0x51da
+
+async function stringifyCases() {
+  const text = fc.oneof(
+    fc.string({ maxLength: 16 }),
+    fc.string({ unit: 'grapheme', maxLength: 8 }),
+    fc.string({
+      unit: fc.constantFrom('"', '\\', '/', '\t', '\r', '\n', '\b', '\f', '中', '🚀', ' ', '0'),
+      maxLength: 8,
+    }),
+  )
+  const key = fc.oneof(
+    text,
+    fc.constantFrom('x', 'y', '0', '10', '2', '', 'null', 'toJSON', 'constructor', 'a.b'),
+  )
+  const scalar = fc.oneof(
+    fc.constant(null),
+    fc.boolean(),
+    text,
+    fc.integer(),
+    fc.integer().map((n) => n / 1024),
+    fc.constantFrom(-0, Number.MAX_SAFE_INTEGER, Number.MIN_SAFE_INTEGER, 0.1, 1e-7, 1e21),
+  )
+  const { value } = fc.letrec<{ value: fc.JsonValue }>((tie) => ({
+    value: fc.oneof(
+      { maxDepth: 5 },
+      scalar,
+      fc.array(tie('value'), { maxLength: 4 }),
+      fc.dictionary(key, tie('value'), { maxKeys: 4 }),
+    ),
+  }))
+  const data = fc.record({
+    input: fc.oneof(
+      value,
+      fc.record({ x: value, y: value }),
+      fc.array(value, { minLength: 1, maxLength: 4 }),
+    ),
+    fields: fc.array(fc.oneof(key, fc.integer({ min: 0, max: 10 })), { maxLength: 6 }),
+    space: fc.oneof(
+      fc.integer({ min: -5, max: 15 }),
+      fc.constantFrom('', '\t', ' ', '12345678901', 1.5),
+    ),
+  })
+  const base = await fc.sample(data, { seed: jsonSeed, numRuns: 1024 })
+  const numbers = await fc.sample(fc.double({ noNaN: true, noDefaultInfinity: true }), {
+    seed: jsonSeed,
+    numRuns: 512,
+  })
+  const controls = await fc.sample(
+    fc.string({
+      unit: fc.integer({ min: 0, max: 31 }).map((n) => String.fromCharCode(n)),
+      minLength: 1,
+      maxLength: 12,
+    }),
+    { seed: jsonSeed, numRuns: 128 },
+  )
+  return [...base, ...[...numbers, ...controls].map((input) => ({ input, fields: [], space: 0 }))]
+}
+
+async function dynamicJsonCases() {
+  const atoms = [
+    { code: 'undefined', value: undefined },
+    { code: '() => 1', value: () => 1 },
+    { code: 'NaN', value: NaN },
+    { code: 'Infinity', value: Infinity },
+    { code: '-Infinity', value: -Infinity },
+    { code: 'false', value: false },
+    { code: '0', value: 0 },
+    { code: "''", value: '' },
+    { code: 'null', value: null },
+    { code: '[]', value: [] },
+    { code: '{}', value: {} },
+  ]
+  const samples = await fc.sample(
+    fc.array(fc.constantFrom(...atoms), { minLength: 1, maxLength: 10 }),
+    { seed: jsonSeed, numRuns: 256 },
+  )
+  return samples.map((items, i) => {
+    const array = i % 2 === 0
+    const literal = array
+      ? '[' + items.map((a) => a.code).join(',') + ']'
+      : '{' + items.map((a, j) => 'v' + j + ':' + a.code).join(',') + '}'
+    const data = array
+      ? items.map((a) => a.value)
+      : Object.fromEntries(items.map((a, j) => ['v' + j, a.value]))
+    return { expression: 'JSON.stringify(' + literal + ')', expected: JSON.stringify(data) }
+  })
+}
+
+/**
+ * @need verification: ver-json-stringify
+ */
+test('LuaProject 在 Maker Runtime 中对 JSON.stringify 做差分模糊测试', async (t) => {
+  const cases = await stringifyCases()
+  const generated = cases.map(({ input, fields, space }, index) => {
+    const literal = JSON.stringify(input)
+    const filter = index % 4
+    const replacer = filter === 1 ? fields : filter === 2 ? ['y', 'x', 'x', 0] : null
+    const args =
+      filter === 3 ? "(key, value) => key === 'x' ? undefined : value" : JSON.stringify(replacer)
+    const expected =
+      filter === 3
+        ? JSON.stringify(input, (key, value: unknown) => (key === 'x' ? undefined : value), space)
+        : JSON.stringify(input, replacer, space)
+    const expression =
+      'JSON.stringify(' + literal + ', ' + args + ', ' + JSON.stringify(space) + ')'
+    return { expression, expected }
+  })
+  const comparisons = [...generated, ...(await dynamicJsonCases())]
+  const batches = Array.from(
+    { length: Math.ceil(comparisons.length / 32) },
+    (_, i) =>
+      'function batch' +
+      i +
+      '(){\n' +
+      comparisons
+        .slice(i * 32, i * 32 + 32)
+        .map(
+          ({ expression, expected }, offset) =>
+            'compare(' +
+            (i * 32 + offset) +
+            ', ' +
+            expression +
+            ', ' +
+            JSON.stringify(expected) +
+            ')',
+        )
+        .join('\n') +
+      '\n}',
+  )
+  const source = `
+declare const log: { Write(level: number, text: string): void }
+declare const LOG_INFO: number
+let count = 0
+let failures = 0
+function compare(index: number, actual: string, expected: string) {
+  if (actual !== expected) {
+    failures++
+    if (failures <= 5) log.Write(LOG_INFO, 'JSON_DIFF ' + index + ' ' + string.format('%q', actual))
+  }
+  count++
+}
+${batches.join('\n')}
+function verify(actual: unknown, expected: unknown) {
+  if (actual !== expected) throw new Error(String(actual) + ' expected ' + String(expected))
+}
+function local(JSON: {stringify(value: number): number}) { return JSON.stringify(4) }
+export class Game {
+  static start() {
+    ${batches.map((_, i) => 'batch' + i + '()').join('\n')}
+    verify(count, ${comparisons.length})
+    log.Write(LOG_INFO, 'JSON_FAILURES ' + failures)
+    verify(failures, 0)
+    ${inputs.map((value) => `verify(JSON.stringify(${JSON.stringify(value)}), ${JSON.stringify(JSON.stringify(value))})`).join('\n')}
+    let calls = 0
+    function next() { calls++; return {ok: true} }
+    verify(JSON.stringify(next()), '{"ok":true}')
+    verify(calls, 1)
+    const empty: number[] = []
+    const payload = {b: false, a: {list: [], item: null}}
+    verify(JSON.stringify(payload), '{"b":false,"a":{"list":[],"item":null}}')
+    verify(JSON.stringify({9: 'n', 1: 'a', b: 0}), '{"1":"a","9":"n","b":0}')
+    verify(JSON.stringify({1: 'a', b: 0}, [1]), '{"1":"a"}')
+    const mutable = {initial: 1}
+    Object.assign(mutable, {added: 2})
+    verify(JSON.stringify(mutable), '{"initial":1,"added":2}')
+    verify(JSON.stringify([, 2, ,]), '[null,2,null]')
+    verify(JSON.stringify([1,2], null, '  '), ${JSON.stringify(JSON.stringify([1, 2], null, '  '))})
+    verify(JSON.stringify({empty, missing: undefined, fn: () => 1}), '{"empty":[]}')
+    verify(JSON.stringify([1, undefined, NaN, Infinity, null]), '[1,null,null,null,null]')
+    verify(JSON.stringify(undefined), undefined)
+    verify(JSON.stringify({x: null, y: null}, (key, value) => key === 'x' ? undefined : value), '{"y":null}')
+    verify(JSON.stringify(1e21), '1e+21')
+    verify(JSON.stringify(-1960464.2509765625), '-1960464.2509765625')
+    ${['\\u001F', '\\' + '\u001f', '\u0000x', 'a\u0000b'].map((value) => `verify(JSON.stringify(${JSON.stringify(value)}), ${JSON.stringify(JSON.stringify(value))})`).join('\n')}
+    verify(JSON.stringify({toJSON() {return 'custom'}}), '"custom"')
+    verify(JSON.stringify({x: 1, y: 2}, ['y', 'y'], 2), ${JSON.stringify(JSON.stringify({ x: 1, y: 2 }, ['y'], 2))})
+    verify(JSON.stringify({x: 1, y: 2}, (key, value) => key === 'x' ? undefined : value), '{"y":2}')
+    verify(local({stringify(n: number) {return n + 1}}), 5)
+    const circular: {self?: object} = {}
+    circular.self = circular
+    let rejected = false
+    try { JSON.stringify(circular) } catch (error) { rejected = error instanceof TypeError }
+    verify(rejected, true)
+    const shared = {n: 1}
+    verify(JSON.stringify([shared,shared]), '[{"n":1},{"n":1}]')
+    let propagated = false
+    try { JSON.stringify({key: 1}, () => {throw new Error('replacer')}) }
+    catch (error) { propagated = error instanceof Error && error.message === 'replacer' }
+    verify(propagated, true)
+    log.Write(LOG_INFO, 'PASS_json_stringify')
+  }
+}`
+  const messages: string[] = []
+  const report = await executeContract(source, t.signal, (line) => messages.push(line))
+  const differences = messages
+    .filter((line) => line.includes('JSON_DIFF '))
+    .map((line) => {
+      const detail = line.split('JSON_DIFF ')[1]!
+      const index = Number(detail.split(' ')[0])
+      const { expression, expected } = comparisons[index]!
+      return {
+        seed: jsonSeed,
+        index,
+        expression,
+        expected,
+        actual: detail.slice(detail.indexOf(' ') + 1),
+      }
+    })
+  const failureCount = messages
+    .find((line) => line.includes('JSON_FAILURES '))
+    ?.split('JSON_FAILURES ')[1]
+  t.diagnostic(
+    'JSON.stringify seed=' +
+      jsonSeed +
+      ' cases=' +
+      comparisons.length +
+      ' differences=' +
+      String(failureCount),
+  )
+  assert.deepEqual(differences, [])
+  assert.equal(failureCount, '0', messages.slice(-14).join('\n'))
+  assert.ok(
+    messages.some((line) => line.includes('PASS_json_stringify')),
+    messages.slice(-14).join('\n'),
+  )
+  assert.ok(
+    RuntimeReport.assessReport(report, 5, true).passed,
+    JSON.stringify(report).slice(0, 1500),
+  )
+})
+
 function executeContract(source: string, signal: AbortSignal, onLine: (line: string) => void) {
   const scripts = compile(new Map([['sdk-contract', source]]))
   const runtime = new WebEngine(MakerAdapter.load)
@@ -581,10 +842,12 @@ function generateCalls(layer: string) {
     }
     for (const key of keys)
       for (let count = required; count <= args.length; count++) {
-        const asset = StaticResources.assetArgument(node).getOr(-1)
+        const asset = StaticResources.assetArgument(node)
         const names = args
           .slice(0, count)
-          .map((_, i) => (i === asset ? 'assets.image.title$png' : 'arg' + i))
+          .map((_, i) =>
+            asset.isSome() && i === asset.value ? 'assets.image.title$png' : 'arg' + i,
+          )
         const declared =
           raw && member && !instance
             ? facts.find((e) => e.owner === owner && e.name === member && e.kind === 'function')

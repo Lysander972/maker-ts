@@ -109,6 +109,9 @@ export class StyleInspection {
     await this.lint(file, text)
   }
 
+  /**
+   * @fallback 解析器等非规则诊断没有规则编号，使用 eslint 标明来源。
+   */
   private async lint(file: string, text: string): Promise<void> {
     const eslint: Option<ESLint> = await this.eslint
     if (eslint.isSome()) {
@@ -196,6 +199,9 @@ export class StyleInspection {
     }
   }
 
+  /**
+   * @fallback 原因链中的异常没有堆栈时，保留异常名称和消息。
+   */
   private static errorText(value: Error): string {
     const chunks: string[] = []
     const seen: Set<Error> = new Set()
@@ -212,13 +218,13 @@ export class StyleInspection {
   private reportIssue(file: string, issue: string): void {
     const suffix: string = issue.slice(file.length + 1)
     const split: number = suffix.indexOf(': ')
-    const coordinates: number[] = suffix.slice(0, split).split(':').map(Number)
+    const separator: number = suffix.indexOf(':')
     const body: string = suffix.slice(split + 2)
     this.results.findings.push({
       severity: 2,
       file,
-      line: Option.fromUndefined(coordinates[0]).getOr(NaN),
-      column: Option.fromUndefined(coordinates[1]).getOr(NaN),
+      line: Number(suffix.slice(0, separator)),
+      column: Number(suffix.slice(separator + 1, split)),
       rule: body.slice(0, 5),
       message: body.slice(6),
     })

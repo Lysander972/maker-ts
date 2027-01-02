@@ -88,6 +88,7 @@ test('提交钩子直接使用当前工作区的检查入口', () => {
 
 /**
  * @need verification: verification-pnpm
+ * @need verification: ver-lua-types
  * @need verification: test-governance-trace
  * @need verification: verification-game-jscpd
  * @need verification: verification-scaffold-complete
@@ -103,7 +104,7 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
   const templates = AuthorWorkspace.templates
   AuthorWorkspace.assertDelivery(files)
   const nodeConfig = JSON.parse(files.get('tsconfig.node.json')!)
-  assert.deepEqual(nodeConfig.compilerOptions.types, ['node', 'maker-ts'])
+  assert.deepEqual(nodeConfig.compilerOptions.types, ['node', 'maker-ts', 'lua-types/5.4'])
   assert.equal(nodeConfig.compilerOptions.rootDirs, undefined)
   assert.deepEqual(nodeConfig.include, [
     'test/**/*.ts',
@@ -204,7 +205,7 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
   assert.equal(config.compilerOptions.strict, true)
   assert.equal(config.compilerOptions.rootDir, './src')
   assert.equal(config.compilerOptions.noUncheckedIndexedAccess, true)
-  assert.deepEqual(config.compilerOptions.types, ['maker-ts'])
+  assert.deepEqual(config.compilerOptions.types, ['maker-ts', 'lua-types/5.4'])
   assert.deepEqual(config.include, ['src/**/*.ts', 'src/**/*.tsx', '_build/types/**/*.d.ts'])
   assert.equal(manifest.maker, undefined)
   assert.equal(manifest.scripts['check:eslint'], 'eslint .')
@@ -223,6 +224,8 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     'typescript-eslint',
     'jiti',
     'jscpd',
+    'lua-types',
+    '@typescript-to-lua/language-extensions',
     '@types/node',
     '@lilysandros/eslint-plugin-native-methods',
   ])
@@ -2159,12 +2162,12 @@ test('迁移保留用户脚本和未知配置，只清理旧 SDK 字段且重复
   assert.equal(readFileSync(hook, 'utf8'), '// custom hook')
   assert.ok(existsSync(join(root, 'src/main.ts')))
   assert.deepEqual(JSON.parse(readFileSync(game, 'utf8')), {
-    compilerOptions: { types: ['node', 'maker-ts'], strict: true },
+    compilerOptions: { types: ['node', 'maker-ts', 'lua-types/5.4'], strict: true },
     include: ['src', '_build/types/**/*.d.ts'],
     extends: './base.json',
   })
   assert.deepEqual(JSON.parse(readFileSync(node, 'utf8')), {
-    compilerOptions: { types: ['node', 'maker-ts'] },
+    compilerOptions: { types: ['node', 'maker-ts', 'lua-types/5.4'] },
     exclude: ['out'],
   })
   const unchanged = '// keep formatting\n' + readFileSync(game, 'utf8')

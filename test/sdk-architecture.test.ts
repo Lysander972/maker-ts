@@ -666,10 +666,9 @@ test('SDK 生成声明和手写第二层排除静态 OOP，生成器继续受检
   ]) {
     const config = await eslint.calculateConfigForFile(resolve('src/sdk', file))
     assert.ok(config, file)
+    const rules: Record<string, [number, ...unknown[]]> = config.rules
     assert.deepEqual(
-      Object.keys(config.rules).filter(
-        (name) => name.startsWith('static-oop/') && config.rules[name][0] !== 0,
-      ),
+      Object.keys(rules).filter((name) => name.startsWith('static-oop/') && rules[name]![0] !== 0),
       [],
       file,
     )

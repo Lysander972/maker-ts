@@ -80,11 +80,21 @@ export class WebEngine implements ValidationEngine {
   public engineFiles(runtime: string): EngineFiles {
     const lib: MakerLibrary = this.library()
     const web: ReturnType<MakerLibrary['webRuntimeInstallation']> = lib.webRuntimeInstallation()
-    const root: string = Option.fromUndefined(web.directory).getOr('')
-    const version: string = Option.fromUndefined(web.version).getOr('')
-    const clientHash: string = Option.fromUndefined(web.client_hash).getOr('')
-    if (root.length === 0 || version.length === 0 || clientHash.length === 0)
+    const directory: Option<string> = Option.fromUndefined(web.directory)
+    const release: Option<string> = Option.fromUndefined(web.version)
+    const hash: Option<string> = Option.fromUndefined(web.client_hash)
+    if (
+      directory.isNone() ||
+      release.isNone() ||
+      hash.isNone() ||
+      directory.value.length === 0 ||
+      release.value.length === 0 ||
+      hash.value.length === 0
+    )
       throw new WebEngineError('Web 引擎安装后仍缺少运行文件')
+    const root: string = directory.value
+    const version: string = release.value
+    const clientHash: string = hash.value
     const engine: string = join(root, 'engine')
     const index: EngineManifest = WebEngine.manifest.parse(
       JSON.parse(readFileSync(join(engine, version, 'manifest-' + clientHash + '.json'), 'utf8')),

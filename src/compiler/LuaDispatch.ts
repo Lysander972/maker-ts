@@ -77,6 +77,9 @@ export class LuaDispatch implements lua.Plugin {
     ]),
   }
 
+  /**
+   * @fallback 没有声明节点的属性不提供方法实现，按空集合查找。
+   */
   private inherit(
     node: ts.ClassDeclaration,
     context: lua.TransformationContext,

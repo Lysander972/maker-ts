@@ -106,9 +106,11 @@ export class TestFileIsolation {
     const testReferences: readonly ConcurrentReference[] = [...tracker.iterateEsmReferences(suites)]
     const cases: ReadonlySet<object> = new Set(
       testReferences
-        .filter(
-          ({ path }: ConcurrentReference): boolean =>
-            Option.fromUndefined(path.at(1)).getOr('') !== 'describe',
+        .filter(({ path }: ConcurrentReference): boolean =>
+          Option.fromUndefined(path.at(1)).mapOr(
+            true,
+            (segment: string): boolean => segment !== 'describe',
+          ),
         )
         .map(({ node }: ConcurrentReference): object => TestFileIsolation.registration(node)),
     )
@@ -165,7 +167,7 @@ export class TestFileIsolation {
             property.type === 'Property' &&
             Option.fromNullable(
               getPropertyName(property, context.sourceCode.getScope(property)),
-            ).getOr('') === 'concurrent' &&
+            ).mapOr(false, (name: string): boolean => name === 'concurrent') &&
             Option.fromNullable(
               getStaticValue(property.value, context.sourceCode.getScope(property)),
             ).mapOr(false, (result: StaticValue): boolean => result.value === true)
@@ -323,7 +325,7 @@ export class TestFileIsolation {
       expression.callee.object.name === 'process' &&
       Option.fromNullable(
         getPropertyName(expression.callee, context.sourceCode.getScope(expression)),
-      ).getOr('') === 'cwd'
+      ).mapOr(false, (name: string): boolean => name === 'cwd')
     )
       return Option.Some('.')
     const method: Option<string> = TestFileIsolation.pathMethod(context, expression.callee)
@@ -350,18 +352,18 @@ export class TestFileIsolation {
     const binding: Option<Scope.Variable> = Option.fromNullable(
       findVariable(context.sourceCode.getScope(expression), expression),
     )
+    if (binding.isNone()) return Option.None()
+    const variable: Scope.Variable = binding.get()
     if (
-      binding.isNone() ||
-      binding.value.defs.length !== 1 ||
-      binding.value.references.some(
+      variable.defs.length !== 1 ||
+      variable.references.some(
         (reference: Scope.Reference): boolean =>
-          reference.isWrite() && !Option.fromUndefined(reference.init).getOr(false),
+          reference.isWrite() &&
+          Option.fromUndefined(reference.init).mapOr(true, (init: boolean): boolean => !init),
       )
     )
       return Option.None()
-    const definitionOption: Option<Scope.Definition> = Option.fromUndefined(
-      binding.value.defs.at(0),
-    )
+    const definitionOption: Option<Scope.Definition> = Option.fromUndefined(variable.defs.at(0))
     assert.ok(definitionOption.isSome())
     const definition: Scope.Definition = definitionOption.value
     if (definition.node.type !== 'VariableDeclarator') return Option.None()
@@ -538,7 +540,10 @@ export class TestFileIsolation {
     const scope: Scope.Scope = context.sourceCode.getScope(receiver)
     const prototype: boolean =
       target.type === 'MemberExpression' &&
-      Option.fromNullable(getPropertyName(target, scope)).getOr('') === 'prototype'
+      Option.fromNullable(getPropertyName(target, scope)).mapOr(
+        false,
+        (name: string): boolean => name === 'prototype',
+      )
     const binding: Option<Scope.Variable> = Option.fromNullable(findVariable(scope, receiver))
     return binding.mapOr(false, (variable: Scope.Variable): boolean =>
       variable.defs.some((definition: Scope.Definition): boolean => {

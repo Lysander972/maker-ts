@@ -1,13 +1,24 @@
 --[[ Generated with https://github.com/TypeScriptToLua/TypeScriptToLua ]]
 local ____makerStack = require("__maker_stack").RuntimeStack
-____makerStack.register("__maker_sdk/platform.lua", {[10] = "src/__maker_sdk/platform.ts:723:7", [11] = "src/__maker_sdk/platform.ts:1:1", [12] = "src/__maker_sdk/platform.ts:1:10", [13] = "src/__maker_sdk/platform.ts:1:22", [14] = "src/__maker_sdk/platform.ts:3:1", [15] = "src/__maker_sdk/platform.ts:3:10", [16] = "src/__maker_sdk/platform.ts:4:1", [17] = "src/__maker_sdk/platform.ts:4:10", [18] = "src/__maker_sdk/platform.ts:2:13", [20] = "src/__maker_sdk/platform.ts:89:1", [21] = "src/__maker_sdk/platform.ts:89:14", [22] = "src/__maker_sdk/platform.ts:89:1", [24] = "src/__maker_sdk/platform.ts:90:3", [25] = "src/__maker_sdk/platform.ts:89:1", [26] = "src/__maker_sdk/platform.ts:92:3", [27] = "src/__maker_sdk/platform.ts:93:5", [28] = "src/__maker_sdk/platform.ts:94:5", [29] = "src/__maker_sdk/platform.ts:92:3", [30] = "src/__maker_sdk/platform.ts:97:3", [31] = "src/__maker_sdk/platform.ts:98:5", [32] = "src/__maker_sdk/platform.ts:99:5", [33] = "src/__maker_sdk/platform.ts:97:3", [34] = "src/__maker_sdk/platform.ts:102:3", [35] = "src/__maker_sdk/platform.ts:103:5", [36] = "src/__maker_sdk/platform.ts:104:5", [37] = "src/__maker_sdk/platform.ts:102:3", [38] = "src/__maker_sdk/platform.ts:111:3", [39] = "src/__maker_sdk/platform.ts:112:5", [40] = "src/__maker_sdk/platform.ts:113:7", [41] = "src/__maker_sdk/platform.ts:113:24", [42] = "src/__maker_sdk/platform.ts:113:30", [43] = "src/__maker_sdk/platform.ts:113:44", [44] = "src/__maker_sdk/platform.ts:113:7", [45] = "src/__maker_sdk/platform.ts:114:7", [46] = "src/__maker_sdk/platform.ts:115:7", [47] = "src/__maker_sdk/platform.ts:112:12", [48] = "src/__maker_sdk/platform.ts:111:3", [53] = "src/__maker_sdk/platform.ts:127:1", [54] = "src/__maker_sdk/platform.ts:127:14", [55] = "src/__maker_sdk/platform.ts:127:1", [58] = "src/__maker_sdk/platform.ts:128:3", [60] = "src/__maker_sdk/platform.ts:130:3", [61] = "src/__maker_sdk/platform.ts:131:5", [62] = "src/__maker_sdk/platform.ts:132:7", [63] = "src/__maker_sdk/platform.ts:133:7", [64] = "src/__maker_sdk/platform.ts:134:7", [65] = "src/__maker_sdk/platform.ts:131:12", [66] = "src/__maker_sdk/platform.ts:130:3", [68] = "src/__maker_sdk/platform.ts:138:3", [69] = "src/__maker_sdk/platform.ts:139:5", [70] = "src/__maker_sdk/platform.ts:138:3", [72] = "src/__maker_sdk/platform.ts:142:3", [73] = "src/__maker_sdk/platform.ts:143:5", [74] = "src/__maker_sdk/platform.ts:142:3", [76] = "src/__maker_sdk/platform.ts:149:3", [77] = "src/__maker_sdk/platform.ts:150:5", [78] = "src/__maker_sdk/platform.ts:149:3", [80] = "src/__maker_sdk/platform.ts:157:3", [81] = "src/__maker_sdk/platform.ts:158:5", [82] = "src/__maker_sdk/platform.ts:157:3", [84] = "src/__maker_sdk/platform.ts:161:3", [85] = "src/__maker_sdk/platform.ts:162:5", [86] = "src/__maker_sdk/platform.ts:163:7", [87] = "src/__maker_sdk/platform.ts:164:9", [88] = "src/__maker_sdk/platform.ts:165:11", [89] = "src/__maker_sdk/platform.ts:166:11", [90] = "src/__maker_sdk/platform.ts:167:11", [91] = "src/__maker_sdk/platform.ts:168:11", [92] = "src/__maker_sdk/platform.ts:169:11", [93] = "src/__maker_sdk/platform.ts:164:28", [94] = "src/__maker_sdk/platform.ts:163:18", [95] = "src/__maker_sdk/platform.ts:172:7", [96] = "src/__maker_sdk/platform.ts:173:9", [97] = "src/__maker_sdk/platform.ts:172:18", [98] = "src/__maker_sdk/platform.ts:162:41", [99] = "src/__maker_sdk/platform.ts:161:3", [101] = "src/__maker_sdk/platform.ts:178:3", [102] = "src/__maker_sdk/platform.ts:179:5", [103] = "src/__maker_sdk/platform.ts:178:3", [105] = "src/__maker_sdk/platform.ts:182:3", [106] = "src/__maker_sdk/platform.ts:185:5", [107] = "src/__maker_sdk/platform.ts:186:7", [108] = "src/__maker_sdk/platform.ts:187:9", [109] = "src/__maker_sdk/platform.ts:186:33", [110] = "src/__maker_sdk/platform.ts:194:7", [111] = "src/__maker_sdk/platform.ts:195:7", [112] = "src/__maker_sdk/platform.ts:185:12", [113] = "src/__maker_sdk/platform.ts:182:3", [115] = "src/__maker_sdk/platform.ts:199:3", [116] = "src/__maker_sdk/platform.ts:200:5", [117] = "src/__maker_sdk/platform.ts:201:7", [118] = "src/__maker_sdk/platform.ts:202:7", [119] = "src/__maker_sdk/platform.ts:203:7", [120] = "src/__maker_sdk/platform.ts:200:12", [121] = "src/__maker_sdk/platform.ts:199:3", [123] = "src/__maker_sdk/platform.ts:207:3", [124] = "src/__maker_sdk/platform.ts:208:5", [125] = "src/__maker_sdk/platform.ts:209:7", [126] = "src/__maker_sdk/platform.ts:210:7", [127] = "src/__maker_sdk/platform.ts:211:7", [128] = "src/__maker_sdk/platform.ts:208:12", [129] = "src/__maker_sdk/platform.ts:207:3", [131] = "src/__maker_sdk/platform.ts:215:3", [132] = "src/__maker_sdk/platform.ts:216:11", [133] = "src/__maker_sdk/platform.ts:217:7", [134] = "src/__maker_sdk/platform.ts:218:7", [135] = "src/__maker_sdk/platform.ts:219:7", [136] = "src/__maker_sdk/platform.ts:216:18", [137] = "src/__maker_sdk/platform.ts:236:5", [138] = "src/__maker_sdk/platform.ts:215:3", [140] = "src/__maker_sdk/platform.ts:248:3", [141] = "src/__maker_sdk/platform.ts:249:5", [142] = "src/__maker_sdk/platform.ts:250:7", [143] = "src/__maker_sdk/platform.ts:250:24", [144] = "src/__maker_sdk/platform.ts:250:30", [145] = "src/__maker_sdk/platform.ts:250:7", [146] = "src/__maker_sdk/platform.ts:251:7", [147] = "src/__maker_sdk/platform.ts:252:7", [148] = "src/__maker_sdk/platform.ts:249:12", [149] = "src/__maker_sdk/platform.ts:248:3", [150] = "src/__maker_sdk/platform.ts:259:3", [151] = "src/__maker_sdk/platform.ts:260:5", [152] = "src/__maker_sdk/platform.ts:259:3", [153] = "src/__maker_sdk/platform.ts:263:3", [154] = "src/__maker_sdk/platform.ts:264:5", [155] = "src/__maker_sdk/platform.ts:263:3", [157] = "src/__maker_sdk/platform.ts:272:3", [158] = "src/__maker_sdk/platform.ts:277:5", [159] = "src/__maker_sdk/platform.ts:278:7", [160] = "src/__maker_sdk/platform.ts:278:31", [161] = "src/__maker_sdk/platform.ts:278:35", [163] = "src/__maker_sdk/platform.ts:278:47", [166] = "src/__maker_sdk/platform.ts:278:7", [167] = "src/__maker_sdk/platform.ts:278:7", [168] = "src/__maker_sdk/platform.ts:279:7", [169] = "src/__maker_sdk/platform.ts:280:7", [170] = "src/__maker_sdk/platform.ts:277:12", [171] = "src/__maker_sdk/platform.ts:272:3", [173] = "src/__maker_sdk/platform.ts:288:3", [174] = "src/__maker_sdk/platform.ts:292:11", [175] = "src/__maker_sdk/platform.ts:292:50", [176] = "src/__maker_sdk/platform.ts:292:61", [177] = "src/__maker_sdk/platform.ts:292:50", [178] = "src/__maker_sdk/platform.ts:296:5", [179] = "src/__maker_sdk/platform.ts:297:7", [180] = "src/__maker_sdk/platform.ts:297:39", [182] = "src/__maker_sdk/platform.ts:297:48", [185] = "src/__maker_sdk/platform.ts:297:7", [186] = "src/__maker_sdk/platform.ts:297:7", [187] = "src/__maker_sdk/platform.ts:298:7", [188] = "src/__maker_sdk/platform.ts:299:7", [189] = "src/__maker_sdk/platform.ts:296:12", [190] = "src/__maker_sdk/platform.ts:288:3", [192] = "src/__maker_sdk/platform.ts:311:3", [193] = "src/__maker_sdk/platform.ts:319:5", [194] = "src/__maker_sdk/platform.ts:320:7", [195] = "src/__maker_sdk/platform.ts:321:9", [196] = "src/__maker_sdk/platform.ts:322:9", [197] = "src/__maker_sdk/platform.ts:323:9", [198] = "src/__maker_sdk/platform.ts:324:9", [199] = "src/__maker_sdk/platform.ts:325:9", [201] = "src/__maker_sdk/platform.ts:326:9", [204] = "src/__maker_sdk/platform.ts:320:7", [205] = "src/__maker_sdk/platform.ts:320:7", [206] = "src/__maker_sdk/platform.ts:328:7", [207] = "src/__maker_sdk/platform.ts:329:7", [208] = "src/__maker_sdk/platform.ts:319:12", [209] = "src/__maker_sdk/platform.ts:311:3", [211] = "src/__maker_sdk/platform.ts:339:3", [212] = "src/__maker_sdk/platform.ts:345:5", [213] = "src/__maker_sdk/platform.ts:346:7", [214] = "src/__maker_sdk/platform.ts:347:9", [215] = "src/__maker_sdk/platform.ts:348:9", [216] = "src/__maker_sdk/platform.ts:349:9", [218] = "src/__maker_sdk/platform.ts:350:9", [221] = "src/__maker_sdk/platform.ts:346:7", [222] = "src/__maker_sdk/platform.ts:346:7", [223] = "src/__maker_sdk/platform.ts:352:7", [224] = "src/__maker_sdk/platform.ts:353:7", [225] = "src/__maker_sdk/platform.ts:345:12", [226] = "src/__maker_sdk/platform.ts:339:3", [228] = "src/__maker_sdk/platform.ts:363:3", [229] = "src/__maker_sdk/platform.ts:369:5", [230] = "src/__maker_sdk/platform.ts:370:7", [231] = "src/__maker_sdk/platform.ts:371:9", [232] = "src/__maker_sdk/platform.ts:372:9", [233] = "src/__maker_sdk/platform.ts:373:9", [235] = "src/__maker_sdk/platform.ts:374:9", [238] = "src/__maker_sdk/platform.ts:370:7", [239] = "src/__maker_sdk/platform.ts:370:7", [240] = "src/__maker_sdk/platform.ts:376:7", [241] = "src/__maker_sdk/platform.ts:377:7", [242] = "src/__maker_sdk/platform.ts:369:12", [243] = "src/__maker_sdk/platform.ts:363:3", [245] = "src/__maker_sdk/platform.ts:389:3", [246] = "src/__maker_sdk/platform.ts:393:12", [247] = "src/__maker_sdk/platform.ts:394:7", [248] = "src/__maker_sdk/platform.ts:395:7", [249] = "src/__maker_sdk/platform.ts:396:9", [250] = "src/__maker_sdk/platform.ts:396:28", [251] = "src/__maker_sdk/platform.ts:396:38", [252] = "src/__maker_sdk/platform.ts:396:28", [253] = "src/__maker_sdk/platform.ts:395:18", [254] = "src/__maker_sdk/platform.ts:398:7", [255] = "src/__maker_sdk/platform.ts:399:9", [256] = "src/__maker_sdk/platform.ts:398:16", [257] = "src/__maker_sdk/platform.ts:393:42", [258] = "src/__maker_sdk/platform.ts:402:5", [259] = "src/__maker_sdk/platform.ts:389:3", [265] = "src/__maker_sdk/platform.ts:256:5", [272] = "src/__maker_sdk/platform.ts:491:1", [273] = "src/__maker_sdk/platform.ts:491:14", [274] = "src/__maker_sdk/platform.ts:491:1", [277] = "src/__maker_sdk/platform.ts:492:3", [279] = "src/__maker_sdk/platform.ts:510:3", [280] = "src/__maker_sdk/platform.ts:512:8", [281] = "src/__maker_sdk/platform.ts:516:9", [282] = "src/__maker_sdk/platform.ts:517:14", [283] = "src/__maker_sdk/platform.ts:518:7", [284] = "src/__maker_sdk/platform.ts:518:30", [285] = "src/__maker_sdk/platform.ts:518:38", [286] = "src/__maker_sdk/platform.ts:519:9", [287] = "src/__maker_sdk/platform.ts:518:38", [288] = "src/__maker_sdk/platform.ts:518:7", [291] = "src/__maker_sdk/platform.ts:523:12", [292] = "src/__maker_sdk/platform.ts:524:11", [293] = "src/__maker_sdk/platform.ts:525:9", [294] = "src/__maker_sdk/platform.ts:525:35", [296] = "src/__maker_sdk/platform.ts:526:9", [297] = "src/__maker_sdk/platform.ts:526:33", [299] = "src/__maker_sdk/platform.ts:527:9", [300] = "src/__maker_sdk/platform.ts:527:34", [302] = "src/__maker_sdk/platform.ts:528:9", [303] = "src/__maker_sdk/platform.ts:529:7", [305] = "src/__maker_sdk/platform.ts:533:5", [306] = "src/__maker_sdk/platform.ts:533:28", [307] = "src/__maker_sdk/platform.ts:533:36", [308] = "src/__maker_sdk/platform.ts:533:45", [309] = "src/__maker_sdk/platform.ts:534:7", [310] = "src/__maker_sdk/platform.ts:533:45", [311] = "src/__maker_sdk/platform.ts:533:5", [312] = "src/__maker_sdk/platform.ts:510:3", [314] = "src/__maker_sdk/platform.ts:538:3", [315] = "src/__maker_sdk/platform.ts:539:7", [316] = "src/__maker_sdk/platform.ts:540:7", [317] = "src/__maker_sdk/platform.ts:541:9", [318] = "src/__maker_sdk/platform.ts:542:9", [319] = "src/__maker_sdk/platform.ts:543:9", [320] = "src/__maker_sdk/platform.ts:544:9", [321] = "src/__maker_sdk/platform.ts:545:9", [322] = "src/__maker_sdk/platform.ts:540:16", [323] = "src/__maker_sdk/platform.ts:539:52", [324] = "src/__maker_sdk/platform.ts:538:3", [329] = "src/__maker_sdk/platform.ts:594:1", [330] = "src/__maker_sdk/platform.ts:594:14", [331] = "src/__maker_sdk/platform.ts:594:1", [334] = "src/__maker_sdk/platform.ts:595:3", [336] = "src/__maker_sdk/platform.ts:597:3", [337] = "src/__maker_sdk/platform.ts:598:5", [338] = "src/__maker_sdk/platform.ts:599:7", [339] = "src/__maker_sdk/platform.ts:600:7", [340] = "src/__maker_sdk/platform.ts:601:7", [341] = "src/__maker_sdk/platform.ts:598:12", [342] = "src/__maker_sdk/platform.ts:597:3", [344] = "src/__maker_sdk/platform.ts:605:3", [345] = "src/__maker_sdk/platform.ts:606:5", [346] = "src/__maker_sdk/platform.ts:607:7", [347] = "src/__maker_sdk/platform.ts:608:7", [348] = "src/__maker_sdk/platform.ts:609:7", [349] = "src/__maker_sdk/platform.ts:606:12", [350] = "src/__maker_sdk/platform.ts:605:3", [352] = "src/__maker_sdk/platform.ts:613:3", [353] = "src/__maker_sdk/platform.ts:614:5", [354] = "src/__maker_sdk/platform.ts:615:7", [355] = "src/__maker_sdk/platform.ts:616:7", [356] = "src/__maker_sdk/platform.ts:617:7", [357] = "src/__maker_sdk/platform.ts:614:12", [358] = "src/__maker_sdk/platform.ts:613:3", [360] = "src/__maker_sdk/platform.ts:621:3", [361] = "src/__maker_sdk/platform.ts:622:5", [362] = "src/__maker_sdk/platform.ts:623:7", [363] = "src/__maker_sdk/platform.ts:624:7", [364] = "src/__maker_sdk/platform.ts:625:7", [365] = "src/__maker_sdk/platform.ts:622:12", [366] = "src/__maker_sdk/platform.ts:621:3", [368] = "src/__maker_sdk/platform.ts:629:3", [369] = "src/__maker_sdk/platform.ts:630:11", [370] = "src/__maker_sdk/platform.ts:631:7", [371] = "src/__maker_sdk/platform.ts:632:7", [372] = "src/__maker_sdk/platform.ts:633:7", [373] = "src/__maker_sdk/platform.ts:630:21", [374] = "src/__maker_sdk/platform.ts:661:5", [375] = "src/__maker_sdk/platform.ts:662:7", [376] = "src/__maker_sdk/platform.ts:663:7", [377] = "src/__maker_sdk/platform.ts:664:9", [378] = "src/__maker_sdk/platform.ts:665:9", [379] = "src/__maker_sdk/platform.ts:663:78", [380] = "src/__maker_sdk/platform.ts:661:12", [381] = "src/__maker_sdk/platform.ts:629:3", [383] = "src/__maker_sdk/platform.ts:670:3", [384] = "src/__maker_sdk/platform.ts:671:11", [385] = "src/__maker_sdk/platform.ts:672:9", [386] = "src/__maker_sdk/platform.ts:672:32", [388] = "src/__maker_sdk/platform.ts:673:12", [389] = "src/__maker_sdk/platform.ts:674:5", [390] = "src/__maker_sdk/platform.ts:675:7", [391] = "src/__maker_sdk/platform.ts:678:7", [392] = "src/__maker_sdk/platform.ts:674:12", [393] = "src/__maker_sdk/platform.ts:670:3", [395] = "src/__maker_sdk/platform.ts:687:3", [396] = "src/__maker_sdk/platform.ts:691:12", [397] = "src/__maker_sdk/platform.ts:692:7", [398] = "src/__maker_sdk/platform.ts:693:7", [399] = "src/__maker_sdk/platform.ts:694:9", [400] = "src/__maker_sdk/platform.ts:693:18", [401] = "src/__maker_sdk/platform.ts:696:7", [402] = "src/__maker_sdk/platform.ts:697:9", [403] = "src/__maker_sdk/platform.ts:696:16", [404] = "src/__maker_sdk/platform.ts:691:54", [405] = "src/__maker_sdk/platform.ts:700:5", [406] = "src/__maker_sdk/platform.ts:687:3", [408] = "src/__maker_sdk/platform.ts:705:3", [409] = "src/__maker_sdk/platform.ts:708:22", [410] = "src/__maker_sdk/platform.ts:709:7", [411] = "src/__maker_sdk/platform.ts:709:7", [412] = "src/__maker_sdk/platform.ts:710:11", [414] = "src/__maker_sdk/platform.ts:711:11", [415] = "src/__maker_sdk/platform.ts:712:13", [416] = "src/__maker_sdk/platform.ts:711:11", [418] = "src/__maker_sdk/platform.ts:708:12", [419] = "src/__maker_sdk/platform.ts:715:5", [420] = "src/__maker_sdk/platform.ts:705:3", [421] = "src/__maker_sdk/platform.ts:723:7", [422] = "src/__maker_sdk/platform.ts:723:1", [425] = "src/__maker_sdk/platform.ts:724:3", [427] = "src/__maker_sdk/platform.ts:725:3", [431] = "src/__maker_sdk/platform.ts:726:5", [432] = "src/__maker_sdk/platform.ts:727:7", [433] = "src/__maker_sdk/platform.ts:728:15", [434] = "src/__maker_sdk/platform.ts:729:9", [435] = "src/__maker_sdk/platform.ts:727:7", [436] = "src/__maker_sdk/platform.ts:731:7", [437] = "src/__maker_sdk/platform.ts:732:15", [438] = "src/__maker_sdk/platform.ts:733:9", [439] = "src/__maker_sdk/platform.ts:731:7", [440] = "src/__maker_sdk/platform.ts:735:7", [441] = "src/__maker_sdk/platform.ts:736:15", [442] = "src/__maker_sdk/platform.ts:737:9", [443] = "src/__maker_sdk/platform.ts:735:7", [444] = "src/__maker_sdk/platform.ts:726:12", [445] = "src/__maker_sdk/platform.ts:725:3", [447] = "src/__maker_sdk/platform.ts:741:3", [448] = "src/__maker_sdk/platform.ts:742:5", [449] = "src/__maker_sdk/platform.ts:743:7", [450] = "src/__maker_sdk/platform.ts:744:9", [451] = "src/__maker_sdk/platform.ts:743:18", [452] = "src/__maker_sdk/platform.ts:748:7", [453] = "src/__maker_sdk/platform.ts:749:9", [454] = "src/__maker_sdk/platform.ts:748:18", [455] = "src/__maker_sdk/platform.ts:742:12", [456] = "src/__maker_sdk/platform.ts:741:3", [458] = "src/__maker_sdk/platform.ts:753:3", [459] = "src/__maker_sdk/platform.ts:754:5", [460] = "src/__maker_sdk/platform.ts:755:7", [461] = "src/__maker_sdk/platform.ts:756:7", [462] = "src/__maker_sdk/platform.ts:757:7", [463] = "src/__maker_sdk/platform.ts:758:7", [464] = "src/__maker_sdk/platform.ts:759:7", [465] = "src/__maker_sdk/platform.ts:760:7", [466] = "src/__maker_sdk/platform.ts:761:7", [467] = "src/__maker_sdk/platform.ts:754:12", [468] = "src/__maker_sdk/platform.ts:753:3", [470] = "src/__maker_sdk/platform.ts:764:3", [471] = "src/__maker_sdk/platform.ts:765:5", [472] = "src/__maker_sdk/platform.ts:766:7", [473] = "src/__maker_sdk/platform.ts:767:7", [474] = "src/__maker_sdk/platform.ts:768:7", [475] = "src/__maker_sdk/platform.ts:769:7", [476] = "src/__maker_sdk/platform.ts:770:7", [477] = "src/__maker_sdk/platform.ts:771:9", [478] = "src/__maker_sdk/platform.ts:771:19", [479] = "src/__maker_sdk/platform.ts:771:9", [480] = "src/__maker_sdk/platform.ts:773:7", [481] = "src/__maker_sdk/platform.ts:777:7", [482] = "src/__maker_sdk/platform.ts:778:7", [483] = "src/__maker_sdk/platform.ts:779:7", [484] = "src/__maker_sdk/platform.ts:780:7", [485] = "src/__maker_sdk/platform.ts:765:12", [486] = "src/__maker_sdk/platform.ts:764:3"})
+____makerStack.register("__maker_sdk/platform.lua", {[22] = "src/__maker_sdk/platform.ts:1:1", [23] = "src/__maker_sdk/platform.ts:1:10", [24] = "src/__maker_sdk/platform.ts:1:22", [25] = "src/__maker_sdk/platform.ts:3:1", [26] = "src/__maker_sdk/platform.ts:3:10", [27] = "src/__maker_sdk/platform.ts:4:1", [28] = "src/__maker_sdk/platform.ts:4:10", [29] = "src/__maker_sdk/platform.ts:2:13", [30] = "src/__maker_sdk/platform.ts:6:7", [31] = "src/__maker_sdk/platform.ts:6:1", [34] = "src/__maker_sdk/platform.ts:7:3", [36] = "src/__maker_sdk/platform.ts:8:3", [40] = "src/__maker_sdk/platform.ts:9:5", [41] = "src/__maker_sdk/platform.ts:10:7", [42] = "src/__maker_sdk/platform.ts:11:15", [43] = "src/__maker_sdk/platform.ts:12:9", [44] = "src/__maker_sdk/platform.ts:10:7", [45] = "src/__maker_sdk/platform.ts:14:7", [46] = "src/__maker_sdk/platform.ts:15:15", [47] = "src/__maker_sdk/platform.ts:16:9", [48] = "src/__maker_sdk/platform.ts:14:7", [49] = "src/__maker_sdk/platform.ts:18:7", [50] = "src/__maker_sdk/platform.ts:19:15", [51] = "src/__maker_sdk/platform.ts:20:9", [52] = "src/__maker_sdk/platform.ts:18:7", [53] = "src/__maker_sdk/platform.ts:9:12", [54] = "src/__maker_sdk/platform.ts:8:3", [56] = "src/__maker_sdk/platform.ts:24:3", [57] = "src/__maker_sdk/platform.ts:25:5", [58] = "src/__maker_sdk/platform.ts:26:7", [59] = "src/__maker_sdk/platform.ts:27:9", [60] = "src/__maker_sdk/platform.ts:26:18", [61] = "src/__maker_sdk/platform.ts:31:7", [62] = "src/__maker_sdk/platform.ts:32:9", [63] = "src/__maker_sdk/platform.ts:31:18", [64] = "src/__maker_sdk/platform.ts:25:12", [65] = "src/__maker_sdk/platform.ts:24:3", [67] = "src/__maker_sdk/platform.ts:36:3", [68] = "src/__maker_sdk/platform.ts:37:5", [69] = "src/__maker_sdk/platform.ts:38:7", [70] = "src/__maker_sdk/platform.ts:39:7", [71] = "src/__maker_sdk/platform.ts:40:7", [72] = "src/__maker_sdk/platform.ts:41:7", [73] = "src/__maker_sdk/platform.ts:42:7", [74] = "src/__maker_sdk/platform.ts:43:7", [75] = "src/__maker_sdk/platform.ts:44:7", [76] = "src/__maker_sdk/platform.ts:37:12", [77] = "src/__maker_sdk/platform.ts:36:3", [79] = "src/__maker_sdk/platform.ts:47:3", [80] = "src/__maker_sdk/platform.ts:48:5", [81] = "src/__maker_sdk/platform.ts:49:7", [82] = "src/__maker_sdk/platform.ts:50:7", [83] = "src/__maker_sdk/platform.ts:51:7", [84] = "src/__maker_sdk/platform.ts:52:7", [85] = "src/__maker_sdk/platform.ts:53:7", [86] = "src/__maker_sdk/platform.ts:54:9", [87] = "src/__maker_sdk/platform.ts:54:19", [88] = "src/__maker_sdk/platform.ts:54:9", [89] = "src/__maker_sdk/platform.ts:56:7", [90] = "src/__maker_sdk/platform.ts:60:7", [91] = "src/__maker_sdk/platform.ts:61:7", [92] = "src/__maker_sdk/platform.ts:62:7", [93] = "src/__maker_sdk/platform.ts:63:7", [94] = "src/__maker_sdk/platform.ts:48:12", [95] = "src/__maker_sdk/platform.ts:47:3", [97] = "src/__maker_sdk/platform.ts:151:1", [98] = "src/__maker_sdk/platform.ts:151:14", [99] = "src/__maker_sdk/platform.ts:151:1", [101] = "src/__maker_sdk/platform.ts:152:3", [102] = "src/__maker_sdk/platform.ts:151:1", [103] = "src/__maker_sdk/platform.ts:154:3", [104] = "src/__maker_sdk/platform.ts:155:5", [105] = "src/__maker_sdk/platform.ts:156:5", [106] = "src/__maker_sdk/platform.ts:154:3", [107] = "src/__maker_sdk/platform.ts:159:3", [108] = "src/__maker_sdk/platform.ts:160:5", [109] = "src/__maker_sdk/platform.ts:161:5", [110] = "src/__maker_sdk/platform.ts:159:3", [111] = "src/__maker_sdk/platform.ts:164:3", [112] = "src/__maker_sdk/platform.ts:165:5", [113] = "src/__maker_sdk/platform.ts:166:5", [114] = "src/__maker_sdk/platform.ts:164:3", [115] = "src/__maker_sdk/platform.ts:173:3", [116] = "src/__maker_sdk/platform.ts:174:5", [117] = "src/__maker_sdk/platform.ts:175:7", [118] = "src/__maker_sdk/platform.ts:175:33", [119] = "src/__maker_sdk/platform.ts:175:39", [120] = "src/__maker_sdk/platform.ts:175:53", [121] = "src/__maker_sdk/platform.ts:175:7", [122] = "src/__maker_sdk/platform.ts:176:7", [123] = "src/__maker_sdk/platform.ts:177:7", [124] = "src/__maker_sdk/platform.ts:174:12", [125] = "src/__maker_sdk/platform.ts:173:3", [130] = "src/__maker_sdk/platform.ts:189:1", [131] = "src/__maker_sdk/platform.ts:189:14", [132] = "src/__maker_sdk/platform.ts:189:1", [135] = "src/__maker_sdk/platform.ts:198:3", [137] = "src/__maker_sdk/platform.ts:200:3", [138] = "src/__maker_sdk/platform.ts:201:9", [139] = "src/__maker_sdk/platform.ts:201:44", [141] = "src/__maker_sdk/platform.ts:202:5", [142] = "src/__maker_sdk/platform.ts:203:7", [143] = "src/__maker_sdk/platform.ts:204:7", [144] = "src/__maker_sdk/platform.ts:205:7", [145] = "src/__maker_sdk/platform.ts:202:12", [146] = "src/__maker_sdk/platform.ts:200:3", [148] = "src/__maker_sdk/platform.ts:209:3", [149] = "src/__maker_sdk/platform.ts:210:5", [150] = "src/__maker_sdk/platform.ts:209:3", [152] = "src/__maker_sdk/platform.ts:213:3", [153] = "src/__maker_sdk/platform.ts:214:5", [154] = "src/__maker_sdk/platform.ts:213:3", [156] = "src/__maker_sdk/platform.ts:220:3", [157] = "src/__maker_sdk/platform.ts:221:5", [158] = "src/__maker_sdk/platform.ts:220:3", [160] = "src/__maker_sdk/platform.ts:228:3", [161] = "src/__maker_sdk/platform.ts:229:5", [162] = "src/__maker_sdk/platform.ts:228:3", [164] = "src/__maker_sdk/platform.ts:232:3", [165] = "src/__maker_sdk/platform.ts:233:5", [166] = "src/__maker_sdk/platform.ts:234:7", [167] = "src/__maker_sdk/platform.ts:235:9", [168] = "src/__maker_sdk/platform.ts:236:11", [169] = "src/__maker_sdk/platform.ts:237:11", [170] = "src/__maker_sdk/platform.ts:238:11", [171] = "src/__maker_sdk/platform.ts:239:11", [172] = "src/__maker_sdk/platform.ts:240:11", [173] = "src/__maker_sdk/platform.ts:235:28", [174] = "src/__maker_sdk/platform.ts:234:18", [175] = "src/__maker_sdk/platform.ts:243:7", [176] = "src/__maker_sdk/platform.ts:244:9", [177] = "src/__maker_sdk/platform.ts:243:18", [178] = "src/__maker_sdk/platform.ts:233:50", [179] = "src/__maker_sdk/platform.ts:232:3", [181] = "src/__maker_sdk/platform.ts:249:3", [182] = "src/__maker_sdk/platform.ts:250:5", [183] = "src/__maker_sdk/platform.ts:249:3", [185] = "src/__maker_sdk/platform.ts:253:3", [186] = "src/__maker_sdk/platform.ts:256:5", [187] = "src/__maker_sdk/platform.ts:257:7", [188] = "src/__maker_sdk/platform.ts:258:9", [189] = "src/__maker_sdk/platform.ts:257:42", [190] = "src/__maker_sdk/platform.ts:265:7", [191] = "src/__maker_sdk/platform.ts:266:7", [192] = "src/__maker_sdk/platform.ts:256:12", [193] = "src/__maker_sdk/platform.ts:253:3", [195] = "src/__maker_sdk/platform.ts:270:3", [196] = "src/__maker_sdk/platform.ts:271:5", [197] = "src/__maker_sdk/platform.ts:272:7", [198] = "src/__maker_sdk/platform.ts:273:7", [199] = "src/__maker_sdk/platform.ts:274:7", [200] = "src/__maker_sdk/platform.ts:271:12", [201] = "src/__maker_sdk/platform.ts:270:3", [203] = "src/__maker_sdk/platform.ts:278:3", [204] = "src/__maker_sdk/platform.ts:279:5", [205] = "src/__maker_sdk/platform.ts:280:7", [206] = "src/__maker_sdk/platform.ts:281:7", [207] = "src/__maker_sdk/platform.ts:282:7", [208] = "src/__maker_sdk/platform.ts:279:12", [209] = "src/__maker_sdk/platform.ts:278:3", [211] = "src/__maker_sdk/platform.ts:286:3", [212] = "src/__maker_sdk/platform.ts:287:9", [213] = "src/__maker_sdk/platform.ts:287:44", [215] = "src/__maker_sdk/platform.ts:288:11", [216] = "src/__maker_sdk/platform.ts:289:7", [217] = "src/__maker_sdk/platform.ts:290:7", [218] = "src/__maker_sdk/platform.ts:291:7", [219] = "src/__maker_sdk/platform.ts:288:18", [220] = "src/__maker_sdk/platform.ts:308:5", [221] = "src/__maker_sdk/platform.ts:286:3", [223] = "src/__maker_sdk/platform.ts:320:3", [224] = "src/__maker_sdk/platform.ts:321:5", [225] = "src/__maker_sdk/platform.ts:322:7", [226] = "src/__maker_sdk/platform.ts:322:33", [227] = "src/__maker_sdk/platform.ts:322:39", [228] = "src/__maker_sdk/platform.ts:322:7", [229] = "src/__maker_sdk/platform.ts:323:7", [230] = "src/__maker_sdk/platform.ts:324:7", [231] = "src/__maker_sdk/platform.ts:321:12", [232] = "src/__maker_sdk/platform.ts:320:3", [233] = "src/__maker_sdk/platform.ts:331:3", [234] = "src/__maker_sdk/platform.ts:332:5", [235] = "src/__maker_sdk/platform.ts:331:3", [236] = "src/__maker_sdk/platform.ts:335:3", [237] = "src/__maker_sdk/platform.ts:336:5", [238] = "src/__maker_sdk/platform.ts:335:3", [240] = "src/__maker_sdk/platform.ts:344:3", [241] = "src/__maker_sdk/platform.ts:349:5", [242] = "src/__maker_sdk/platform.ts:350:7", [243] = "src/__maker_sdk/platform.ts:351:9", [244] = "src/__maker_sdk/platform.ts:352:9", [246] = "src/__maker_sdk/platform.ts:353:9", [249] = "src/__maker_sdk/platform.ts:350:7", [250] = "src/__maker_sdk/platform.ts:350:7", [251] = "src/__maker_sdk/platform.ts:355:7", [252] = "src/__maker_sdk/platform.ts:356:7", [253] = "src/__maker_sdk/platform.ts:349:12", [254] = "src/__maker_sdk/platform.ts:344:3", [256] = "src/__maker_sdk/platform.ts:364:3", [257] = "src/__maker_sdk/platform.ts:368:11", [258] = "src/__maker_sdk/platform.ts:368:50", [259] = "src/__maker_sdk/platform.ts:368:61", [260] = "src/__maker_sdk/platform.ts:368:50", [261] = "src/__maker_sdk/platform.ts:372:5", [262] = "src/__maker_sdk/platform.ts:373:7", [263] = "src/__maker_sdk/platform.ts:374:9", [265] = "src/__maker_sdk/platform.ts:375:9", [268] = "src/__maker_sdk/platform.ts:373:7", [269] = "src/__maker_sdk/platform.ts:373:7", [270] = "src/__maker_sdk/platform.ts:377:7", [271] = "src/__maker_sdk/platform.ts:378:7", [272] = "src/__maker_sdk/platform.ts:372:12", [273] = "src/__maker_sdk/platform.ts:364:3", [275] = "src/__maker_sdk/platform.ts:390:3", [276] = "src/__maker_sdk/platform.ts:398:5", [277] = "src/__maker_sdk/platform.ts:399:7", [278] = "src/__maker_sdk/platform.ts:400:9", [279] = "src/__maker_sdk/platform.ts:401:9", [280] = "src/__maker_sdk/platform.ts:402:9", [281] = "src/__maker_sdk/platform.ts:403:9", [282] = "src/__maker_sdk/platform.ts:404:9", [284] = "src/__maker_sdk/platform.ts:405:9", [287] = "src/__maker_sdk/platform.ts:399:7", [288] = "src/__maker_sdk/platform.ts:399:7", [289] = "src/__maker_sdk/platform.ts:407:7", [290] = "src/__maker_sdk/platform.ts:408:7", [291] = "src/__maker_sdk/platform.ts:398:12", [292] = "src/__maker_sdk/platform.ts:390:3", [294] = "src/__maker_sdk/platform.ts:418:3", [295] = "src/__maker_sdk/platform.ts:424:5", [296] = "src/__maker_sdk/platform.ts:425:7", [297] = "src/__maker_sdk/platform.ts:426:9", [298] = "src/__maker_sdk/platform.ts:427:9", [299] = "src/__maker_sdk/platform.ts:428:9", [301] = "src/__maker_sdk/platform.ts:429:9", [304] = "src/__maker_sdk/platform.ts:425:7", [305] = "src/__maker_sdk/platform.ts:425:7", [306] = "src/__maker_sdk/platform.ts:431:7", [307] = "src/__maker_sdk/platform.ts:432:7", [308] = "src/__maker_sdk/platform.ts:424:12", [309] = "src/__maker_sdk/platform.ts:418:3", [311] = "src/__maker_sdk/platform.ts:442:3", [312] = "src/__maker_sdk/platform.ts:448:5", [313] = "src/__maker_sdk/platform.ts:449:7", [314] = "src/__maker_sdk/platform.ts:450:9", [315] = "src/__maker_sdk/platform.ts:451:9", [316] = "src/__maker_sdk/platform.ts:452:9", [318] = "src/__maker_sdk/platform.ts:453:9", [321] = "src/__maker_sdk/platform.ts:449:7", [322] = "src/__maker_sdk/platform.ts:449:7", [323] = "src/__maker_sdk/platform.ts:455:7", [324] = "src/__maker_sdk/platform.ts:456:7", [325] = "src/__maker_sdk/platform.ts:448:12", [326] = "src/__maker_sdk/platform.ts:442:3", [328] = "src/__maker_sdk/platform.ts:468:3", [329] = "src/__maker_sdk/platform.ts:472:12", [330] = "src/__maker_sdk/platform.ts:473:7", [331] = "src/__maker_sdk/platform.ts:474:7", [332] = "src/__maker_sdk/platform.ts:475:9", [333] = "src/__maker_sdk/platform.ts:475:28", [334] = "src/__maker_sdk/platform.ts:475:38", [335] = "src/__maker_sdk/platform.ts:475:28", [336] = "src/__maker_sdk/platform.ts:474:18", [337] = "src/__maker_sdk/platform.ts:477:7", [338] = "src/__maker_sdk/platform.ts:478:9", [339] = "src/__maker_sdk/platform.ts:477:16", [340] = "src/__maker_sdk/platform.ts:472:42", [341] = "src/__maker_sdk/platform.ts:481:5", [342] = "src/__maker_sdk/platform.ts:468:3", [348] = "src/__maker_sdk/platform.ts:191:5", [356] = "src/__maker_sdk/platform.ts:195:9", [358] = "src/__maker_sdk/platform.ts:195:50", [362] = "src/__maker_sdk/platform.ts:196:5", [370] = "src/__maker_sdk/platform.ts:328:5", [377] = "src/__maker_sdk/platform.ts:570:1", [378] = "src/__maker_sdk/platform.ts:570:14", [379] = "src/__maker_sdk/platform.ts:570:1", [382] = "src/__maker_sdk/platform.ts:571:3", [384] = "src/__maker_sdk/platform.ts:589:3", [385] = "src/__maker_sdk/platform.ts:591:8", [386] = "src/__maker_sdk/platform.ts:595:9", [387] = "src/__maker_sdk/platform.ts:596:14", [389] = "src/__maker_sdk/platform.ts:597:7", [390] = "src/__maker_sdk/platform.ts:597:30", [391] = "src/__maker_sdk/platform.ts:597:38", [392] = "src/__maker_sdk/platform.ts:598:9", [393] = "src/__maker_sdk/platform.ts:597:38", [394] = "src/__maker_sdk/platform.ts:597:7", [397] = "src/__maker_sdk/platform.ts:602:12", [400] = "src/__maker_sdk/platform.ts:603:11", [401] = "src/__maker_sdk/platform.ts:604:9", [402] = "src/__maker_sdk/platform.ts:604:35", [404] = "src/__maker_sdk/platform.ts:605:9", [405] = "src/__maker_sdk/platform.ts:605:33", [407] = "src/__maker_sdk/platform.ts:606:9", [408] = "src/__maker_sdk/platform.ts:606:34", [410] = "src/__maker_sdk/platform.ts:607:9", [411] = "src/__maker_sdk/platform.ts:608:7", [413] = "src/__maker_sdk/platform.ts:612:5", [414] = "src/__maker_sdk/platform.ts:612:28", [415] = "src/__maker_sdk/platform.ts:612:36", [416] = "src/__maker_sdk/platform.ts:612:45", [417] = "src/__maker_sdk/platform.ts:613:7", [418] = "src/__maker_sdk/platform.ts:612:45", [419] = "src/__maker_sdk/platform.ts:612:5", [420] = "src/__maker_sdk/platform.ts:589:3", [422] = "src/__maker_sdk/platform.ts:617:3", [423] = "src/__maker_sdk/platform.ts:618:7", [424] = "src/__maker_sdk/platform.ts:619:7", [425] = "src/__maker_sdk/platform.ts:620:9", [426] = "src/__maker_sdk/platform.ts:621:9", [427] = "src/__maker_sdk/platform.ts:622:9", [428] = "src/__maker_sdk/platform.ts:623:9", [429] = "src/__maker_sdk/platform.ts:624:9", [430] = "src/__maker_sdk/platform.ts:619:16", [431] = "src/__maker_sdk/platform.ts:618:52", [432] = "src/__maker_sdk/platform.ts:617:3", [437] = "src/__maker_sdk/platform.ts:673:1", [438] = "src/__maker_sdk/platform.ts:673:14", [439] = "src/__maker_sdk/platform.ts:673:1", [442] = "src/__maker_sdk/platform.ts:674:3", [444] = "src/__maker_sdk/platform.ts:676:3", [445] = "src/__maker_sdk/platform.ts:677:5", [446] = "src/__maker_sdk/platform.ts:678:7", [447] = "src/__maker_sdk/platform.ts:679:7", [448] = "src/__maker_sdk/platform.ts:680:7", [449] = "src/__maker_sdk/platform.ts:677:12", [450] = "src/__maker_sdk/platform.ts:676:3", [452] = "src/__maker_sdk/platform.ts:684:3", [453] = "src/__maker_sdk/platform.ts:685:5", [454] = "src/__maker_sdk/platform.ts:686:7", [455] = "src/__maker_sdk/platform.ts:687:7", [456] = "src/__maker_sdk/platform.ts:688:7", [457] = "src/__maker_sdk/platform.ts:685:12", [458] = "src/__maker_sdk/platform.ts:684:3", [460] = "src/__maker_sdk/platform.ts:692:3", [461] = "src/__maker_sdk/platform.ts:693:5", [462] = "src/__maker_sdk/platform.ts:694:7", [463] = "src/__maker_sdk/platform.ts:695:7", [464] = "src/__maker_sdk/platform.ts:696:7", [465] = "src/__maker_sdk/platform.ts:693:12", [466] = "src/__maker_sdk/platform.ts:692:3", [468] = "src/__maker_sdk/platform.ts:700:3", [469] = "src/__maker_sdk/platform.ts:701:5", [470] = "src/__maker_sdk/platform.ts:702:7", [471] = "src/__maker_sdk/platform.ts:703:7", [472] = "src/__maker_sdk/platform.ts:704:7", [473] = "src/__maker_sdk/platform.ts:701:12", [474] = "src/__maker_sdk/platform.ts:700:3", [476] = "src/__maker_sdk/platform.ts:708:3", [477] = "src/__maker_sdk/platform.ts:709:11", [478] = "src/__maker_sdk/platform.ts:710:7", [479] = "src/__maker_sdk/platform.ts:711:7", [480] = "src/__maker_sdk/platform.ts:712:7", [481] = "src/__maker_sdk/platform.ts:709:21", [482] = "src/__maker_sdk/platform.ts:740:5", [483] = "src/__maker_sdk/platform.ts:741:7", [484] = "src/__maker_sdk/platform.ts:742:7", [485] = "src/__maker_sdk/platform.ts:743:9", [486] = "src/__maker_sdk/platform.ts:744:9", [487] = "src/__maker_sdk/platform.ts:742:78", [488] = "src/__maker_sdk/platform.ts:740:12", [489] = "src/__maker_sdk/platform.ts:708:3", [491] = "src/__maker_sdk/platform.ts:749:3", [492] = "src/__maker_sdk/platform.ts:750:11", [493] = "src/__maker_sdk/platform.ts:751:9", [494] = "src/__maker_sdk/platform.ts:751:32", [496] = "src/__maker_sdk/platform.ts:752:12", [498] = "src/__maker_sdk/platform.ts:753:5", [499] = "src/__maker_sdk/platform.ts:754:7", [500] = "src/__maker_sdk/platform.ts:757:7", [501] = "src/__maker_sdk/platform.ts:753:12", [502] = "src/__maker_sdk/platform.ts:749:3", [504] = "src/__maker_sdk/platform.ts:766:3", [505] = "src/__maker_sdk/platform.ts:770:12", [506] = "src/__maker_sdk/platform.ts:771:7", [507] = "src/__maker_sdk/platform.ts:772:7", [508] = "src/__maker_sdk/platform.ts:773:9", [509] = "src/__maker_sdk/platform.ts:772:18", [510] = "src/__maker_sdk/platform.ts:775:7", [511] = "src/__maker_sdk/platform.ts:776:9", [512] = "src/__maker_sdk/platform.ts:775:16", [513] = "src/__maker_sdk/platform.ts:770:54", [514] = "src/__maker_sdk/platform.ts:779:5", [515] = "src/__maker_sdk/platform.ts:766:3", [517] = "src/__maker_sdk/platform.ts:784:3", [518] = "src/__maker_sdk/platform.ts:787:22", [519] = "src/__maker_sdk/platform.ts:788:7", [520] = "src/__maker_sdk/platform.ts:788:7", [521] = "src/__maker_sdk/platform.ts:789:11", [523] = "src/__maker_sdk/platform.ts:790:11", [524] = "src/__maker_sdk/platform.ts:791:13", [525] = "src/__maker_sdk/platform.ts:790:11", [527] = "src/__maker_sdk/platform.ts:787:12", [528] = "src/__maker_sdk/platform.ts:794:5", [529] = "src/__maker_sdk/platform.ts:784:3"})
 return ____makerStack.run(function()
 local ____lualib = require("lualib_bundle")
 local __TS__Class = ____lualib.__TS__Class
 local __TS__ArrayMap = ____lualib.__TS__ArrayMap
 local __TS__ObjectDefineProperty = ____lualib.__TS__ObjectDefineProperty
+local Error = ____lualib.Error
+-- TS RangeError -> _RangeError
+local _RangeError = ____lualib.RangeError
+-- TS ReferenceError -> _ReferenceError
+local _ReferenceError = ____lualib.ReferenceError
+-- TS SyntaxError -> _SyntaxError
+local _SyntaxError = ____lualib.SyntaxError
+-- TS TypeError -> _TypeError
+local _TypeError = ____lualib.TypeError
+-- TS URIError -> _URIError
+local _URIError = ____lualib.URIError
+local __TS__New = ____lualib.__TS__New
 local ____exports = {}
-local PlatformCallbacks
 local ____services_2Ejs = require("__maker_sdk.services")
 local CloudValue = ____services_2Ejs.CloudValue
 local Connection = ____services_2Ejs.Connection
@@ -16,6 +27,72 @@ local SdkReturn = ____checkSdkReturn_2Ejs.SdkReturn
 local ____static_2Doop_2Dfor_2Daot = require("__maker_static-oop-for-aot")
 local Option = ____static_2Doop_2Dfor_2Daot.Option
 local Raw = _G
+local PlatformCallbacks = __TS__Class()
+PlatformCallbacks.name = "PlatformCallbacks"
+-- TS this -> _self
+function PlatformCallbacks.prototype.____constructor(_self)
+end
+-- TS this -> _self
+function PlatformCallbacks.leaderboardData(_self, data)
+    -- TS this -> _self2
+    -- TS this -> _self2
+    -- TS this -> _self2
+    return {
+        text = function(_self2, key)
+            local value = data[key]
+            return type(value) == "string" and Option:Some(value) or Option:None()
+        end,
+        number = function(_self2, key)
+            local value = data[key]
+            return type(value) == "number" and Option:Some(value) or Option:None()
+        end,
+        flag = function(_self2, key)
+            local value = data[key]
+            return type(value) == "boolean" and Option:Some(value) or Option:None()
+        end
+    }
+end
+-- TS this -> _self
+function PlatformCallbacks.leaderboardCallbacks(_self, listener)
+    return {
+        onSuccess = function(data)
+            listener:onSuccess(Option:fromUndefined(data):map(function(____, value) return ____makerStack.values(PlatformCallbacks:leaderboardData(value)) end))
+        end,
+        onFailure = function(code, message)
+            listener:onFailure(code, message)
+        end
+    }
+end
+-- TS this -> _self
+function PlatformCallbacks.readOrder(_self, order)
+    return {
+        orderId = order.orderId,
+        productId = order.productId,
+        product = Option:fromUndefined(order.product):map(function(____, value) return ____makerStack.values(CloudValue:wrap(value)) end),
+        amount = order.amount,
+        deliveryStatus = Option:fromUndefined(order.deliveryStatus),
+        createdAt = order.createdAt,
+        deliveredAt = Option:fromUndefined(order.deliveredAt)
+    }
+end
+-- TS this -> _self
+function PlatformCallbacks.readOrders(_self, result)
+    return {
+        ok = result.ok,
+        totalAmount = Option:fromUndefined(result.totalAmount),
+        orderCount = Option:fromUndefined(result.orderCount),
+        currency = Option:fromUndefined(result.currency),
+        orders = Option:fromUndefined(result.orders):map(function(____, items) return ____makerStack.values(__TS__ArrayMap(
+            items,
+            function(____, item) return ____makerStack.values(PlatformCallbacks:readOrder(item)) end
+        )) end),
+        nextCursor = Option:fromUndefined(result.nextCursor):map(function(____, cursor) return {createdAt = cursor.createdAt, orderId = cursor.orderId} end),
+        error = Option:fromUndefined(result.error),
+        message = Option:fromUndefined(result.message),
+        httpStatus = Option:fromUndefined(result.httpStatus),
+        retryable = Option:fromUndefined(result.retryable)
+    }
+end
 --- 累积埋点属性，调用 send 提交事件。
 ____exports.EventProperties = __TS__Class()
 local EventProperties = ____exports.EventProperties
@@ -37,7 +114,7 @@ function EventProperties.prototype.flag(self, name, value)
 end
 function EventProperties.prototype.send(self, name, ...)
     return ____makerStack.values(SdkReturn:check(
-        Raw.sdk:LogEvent(
+        ____exports.PlatformSdk.host:LogEvent(
             name,
             self.entries,
             ____makerStack.guard(...)
@@ -58,31 +135,34 @@ function PlatformSdk.prototype.____constructor(_self)
 end
 -- TS this -> _self
 function PlatformSdk.isAvailable(_self)
+    if PlatformSdk.binding == nil then
+        return false
+    end
     return ____makerStack.values(SdkReturn:check(
-        Raw.sdk:IsAvailable(),
+        PlatformSdk.binding:IsAvailable(),
         "sdk:IsAvailable .emmylua/__manual_types.d.lua:202 #1",
         {kind = "boolean"}
     ))
 end
 -- TS this -> _self
 function PlatformSdk.setAchievementToastEnabled(_self, enabled)
-    Raw.sdk:SetAchievementToastEnabled(enabled)
+    PlatformSdk.host:SetAchievementToastEnabled(enabled)
 end
 -- TS this -> _self
 function PlatformSdk.showAchievements(_self)
-    Raw.sdk:ShowAchievements()
+    PlatformSdk.host:ShowAchievements()
 end
 -- TS this -> _self
 function PlatformSdk.unlockAchievement(_self, achievementId)
-    Raw.sdk:UnlockAchievement(achievementId)
+    PlatformSdk.host:UnlockAchievement(achievementId)
 end
 -- TS this -> _self
 function PlatformSdk.incrementAchievement(_self, achievementId, steps)
-    Raw.sdk:IncrementAchievement(achievementId, steps)
+    PlatformSdk.host:IncrementAchievement(achievementId, steps)
 end
 -- TS this -> _self
 function PlatformSdk.registerAchievementListener(_self, listener)
-    Raw.sdk:RegisterAchievementListener({
+    PlatformSdk.host:RegisterAchievementListener({
         onSuccess = ____makerStack.guard(function(result)
             listener:onSuccess({
                 operation = result.operation,
@@ -99,12 +179,12 @@ function PlatformSdk.registerAchievementListener(_self, listener)
 end
 -- TS this -> _self
 function PlatformSdk.unregisterAchievementListener(_self)
-    Raw.sdk:UnregisterAchievementListener()
+    PlatformSdk.host:UnregisterAchievementListener()
 end
 -- TS this -> _self
 function PlatformSdk.showRewardVideoAd(_self, callback)
     return ____makerStack.values(SdkReturn:check(
-        Raw.sdk:ShowRewardVideoAd(____makerStack.guard(function(result)
+        PlatformSdk.host:ShowRewardVideoAd(____makerStack.guard(function(result)
             callback({success = result.success, code = result.code, message = result.msg, extra = result.extra})
         end)),
         "SDK:ShowRewardVideoAd .emmylua/Achievement.d.lua:61 #1",
@@ -114,7 +194,7 @@ end
 -- TS this -> _self
 function PlatformSdk.vibrateShort(_self, ...)
     return ____makerStack.values(SdkReturn:check(
-        Raw.sdk:VibrateShort(...),
+        PlatformSdk.host:VibrateShort(...),
         "SDK:VibrateShort .emmylua/Achievement.d.lua:66 #1",
         {kind = "boolean"}
     ))
@@ -122,15 +202,18 @@ end
 -- TS this -> _self
 function PlatformSdk.vibrateLong(_self)
     return ____makerStack.values(SdkReturn:check(
-        Raw.sdk:VibrateLong(),
+        PlatformSdk.host:VibrateLong(),
         "SDK:VibrateLong .emmylua/Achievement.d.lua:70 #1",
         {kind = "boolean"}
     ))
 end
 -- TS this -> _self
 function PlatformSdk.nativeExitMenuRect(_self)
+    if PlatformSdk.binding == nil then
+        return ____makerStack.values(Option:None())
+    end
     local rect = SdkReturn:check(
-        Raw.sdk:GetNativeExitMenuRect(),
+        PlatformSdk.binding:GetNativeExitMenuRect(),
         "SDK:GetNativeExitMenuRect .emmylua/Achievement.d.lua:74 #1",
         {kind = "union", alternatives = {{kind = "NativeExitMenuRect", classes = {"NativeExitMenuRect"}, fields = {left = {kind = "number"}, top = {kind = "number"}, right = {kind = "number"}, bottom = {kind = "number"}}}, {kind = "nil"}}}
     )
@@ -139,7 +222,7 @@ end
 -- TS this -> _self
 function PlatformSdk.logEvent(_self, name, callback)
     return ____makerStack.values(SdkReturn:check(
-        Raw.sdk:LogEvent(
+        (PlatformSdk.host --[[@as { LogEvent: fun(self: SDK, name: string, callback: function): boolean }]]):LogEvent(
             name,
             ____makerStack.guard(callback)
         ),
@@ -156,14 +239,14 @@ end
 -- TS this -> _self
 function PlatformSdk.openLeaderboard(_self, id, collection, listener)
     return ____makerStack.values(SdkReturn:check(
-        Raw.sdk:OpenLeaderboard(
+        PlatformSdk.host:OpenLeaderboard(
             id,
             collection,
-            ____makerStack.handlers(
+            (____makerStack.handlers(
                 PlatformCallbacks:leaderboardCallbacks(listener),
                 "onSuccess",
                 "onFailure"
-            )
+            ) --[[@as LeaderboardCallbacks]])
         ),
         "SDK:OpenLeaderboard .emmylua/Leaderboard.d.lua:25 #1",
         {kind = "boolean"}
@@ -176,13 +259,13 @@ function PlatformSdk.submitLeaderboardScores(_self, scores, listener)
         function(____, item) return {leaderboardId = item.leaderboardId, score = item.score} end
     )
     return ____makerStack.values(SdkReturn:check(
-        Raw.sdk:SubmitLeaderboardScores(
+        PlatformSdk.host:SubmitLeaderboardScores(
             entries,
-            ____makerStack.handlers(
+            (____makerStack.handlers(
                 PlatformCallbacks:leaderboardCallbacks(listener),
                 "onSuccess",
                 "onFailure"
-            )
+            ) --[[@as LeaderboardCallbacks]])
         ),
         "SDK:SubmitLeaderboardScores .emmylua/Leaderboard.d.lua:32 #1",
         {kind = "boolean"}
@@ -191,17 +274,17 @@ end
 -- TS this -> _self
 function PlatformSdk.loadLeaderboardScores(_self, id, collection, listener, continuationToken, maxSize, periodToken)
     return ____makerStack.values(SdkReturn:check(
-        Raw.sdk:LoadLeaderboardScores(
+        PlatformSdk.host:LoadLeaderboardScores(
             id,
             continuationToken,
             maxSize,
             collection,
             periodToken,
-            ____makerStack.handlers(
+            (____makerStack.handlers(
                 PlatformCallbacks:leaderboardCallbacks(listener),
                 "onSuccess",
                 "onFailure"
-            )
+            ) --[[@as LeaderboardCallbacks]])
         ),
         "SDK:LoadLeaderboardScores .emmylua/Leaderboard.d.lua:42 #1",
         {kind = "boolean"}
@@ -210,15 +293,15 @@ end
 -- TS this -> _self
 function PlatformSdk.loadCurrentPlayerLeaderboardScore(_self, id, collection, listener, periodToken)
     return ____makerStack.values(SdkReturn:check(
-        Raw.sdk:LoadCurrentPlayerLeaderboardScore(
+        PlatformSdk.host:LoadCurrentPlayerLeaderboardScore(
             id,
             collection,
             periodToken,
-            ____makerStack.handlers(
+            (____makerStack.handlers(
                 PlatformCallbacks:leaderboardCallbacks(listener),
                 "onSuccess",
                 "onFailure"
-            )
+            ) --[[@as LeaderboardCallbacks]])
         ),
         "SDK:LoadCurrentPlayerLeaderboardScore .emmylua/Leaderboard.d.lua:50 #1",
         {kind = "boolean"}
@@ -227,15 +310,15 @@ end
 -- TS this -> _self
 function PlatformSdk.loadPlayerCenteredLeaderboardScores(_self, id, collection, listener, maxCount)
     return ____makerStack.values(SdkReturn:check(
-        Raw.sdk:LoadPlayerCenteredLeaderboardScores(
+        PlatformSdk.host:LoadPlayerCenteredLeaderboardScores(
             id,
             collection,
             maxCount,
-            ____makerStack.handlers(
+            (____makerStack.handlers(
                 PlatformCallbacks:leaderboardCallbacks(listener),
                 "onSuccess",
                 "onFailure"
-            )
+            ) --[[@as LeaderboardCallbacks]])
         ),
         "SDK:LoadPlayerCenteredLeaderboardScores .emmylua/Leaderboard.d.lua:58 #1",
         {kind = "boolean"}
@@ -260,9 +343,31 @@ end
 -- TS this -> _self
 __TS__ObjectDefineProperty(
     PlatformSdk,
+    "binding",
+    {get = function(_self)
+        return Raw.sdk
+    end}
+)
+-- TS this -> _self
+__TS__ObjectDefineProperty(
+    PlatformSdk,
+    "host",
+    {get = function(_self)
+        if PlatformSdk.binding == nil then
+            error(
+                __TS__New(Error, "当前运行环境没有平台 SDK"),
+                0
+            )
+        end
+        return PlatformSdk.binding
+    end}
+)
+-- TS this -> _self
+__TS__ObjectDefineProperty(
+    PlatformSdk,
     "collections",
     {get = function(_self)
-        return Raw.sdk.LeaderboardCollection
+        return PlatformSdk.host.LeaderboardCollection
     end}
 )
 --- 服务端订单查询与发货通知。
@@ -280,6 +385,7 @@ function Shop.getUserOrders(_self, userId, ...)
     local args = {...}
     if #args == 1 then
         local callback = table.unpack(args, 1, 1)
+        ---@cast callback function
         Raw.Shop.getUserOrders(
             userId,
             ____makerStack.guard(function(result)
@@ -289,6 +395,8 @@ function Shop.getUserOrders(_self, userId, ...)
         return
     end
     local query, callback = table.unpack(args, 1, 2)
+    ---@cast query table
+    ---@cast callback function
     local options = {}
     if query.startTime:isSome() then
         options.startTime = query.startTime.value
@@ -386,6 +494,7 @@ function Common.launch_project(_self, projectId, version)
         options.version = version
     end
     local ok, ____error = Raw.common.launch_project(options)
+    ---@cast ok boolean
     return {
         SdkReturn:check(ok, "common.launch_project .emmylua/__manual_types.d.lua:197 #1", {kind = "boolean"}),
         Option:fromUndefined(SdkReturn:check(____error, "common.launch_project .emmylua/__manual_types.d.lua:198 #2", {kind = "union", alternatives = {{kind = "string"}, {kind = "nil"}}}))
@@ -417,72 +526,6 @@ function Common.onDeviceOrientationChange(_self, listener)
     end
     local result = ____Raw_common_onDeviceOrientationChange_1(____makerStack.guard(____temp_0))
     SdkReturn:check(result, "common.onDeviceOrientationChange .emmylua/__manual_types.d.lua:226 #1", {kind = "nil"})
-end
-PlatformCallbacks = __TS__Class()
-PlatformCallbacks.name = "PlatformCallbacks"
--- TS this -> _self
-function PlatformCallbacks.prototype.____constructor(_self)
-end
--- TS this -> _self
-function PlatformCallbacks.leaderboardData(_self, data)
-    -- TS this -> _self2
-    -- TS this -> _self2
-    -- TS this -> _self2
-    return {
-        text = function(_self2, key)
-            local value = data[key]
-            return type(value) == "string" and Option:Some(value) or Option:None()
-        end,
-        number = function(_self2, key)
-            local value = data[key]
-            return type(value) == "number" and Option:Some(value) or Option:None()
-        end,
-        flag = function(_self2, key)
-            local value = data[key]
-            return type(value) == "boolean" and Option:Some(value) or Option:None()
-        end
-    }
-end
--- TS this -> _self
-function PlatformCallbacks.leaderboardCallbacks(_self, listener)
-    return {
-        onSuccess = function(data)
-            listener:onSuccess(Option:fromUndefined(data):map(function(____, value) return ____makerStack.values(PlatformCallbacks:leaderboardData(value)) end))
-        end,
-        onFailure = function(code, message)
-            listener:onFailure(code, message)
-        end
-    }
-end
--- TS this -> _self
-function PlatformCallbacks.readOrder(_self, order)
-    return {
-        orderId = order.orderId,
-        productId = order.productId,
-        product = Option:fromUndefined(order.product):map(function(____, value) return ____makerStack.values(CloudValue:wrap(value)) end),
-        amount = order.amount,
-        deliveryStatus = Option:fromUndefined(order.deliveryStatus),
-        createdAt = order.createdAt,
-        deliveredAt = Option:fromUndefined(order.deliveredAt)
-    }
-end
--- TS this -> _self
-function PlatformCallbacks.readOrders(_self, result)
-    return {
-        ok = result.ok,
-        totalAmount = Option:fromUndefined(result.totalAmount),
-        orderCount = Option:fromUndefined(result.orderCount),
-        currency = Option:fromUndefined(result.currency),
-        orders = Option:fromUndefined(result.orders):map(function(____, items) return ____makerStack.values(__TS__ArrayMap(
-            items,
-            function(____, item) return ____makerStack.values(PlatformCallbacks:readOrder(item)) end
-        )) end),
-        nextCursor = Option:fromUndefined(result.nextCursor):map(function(____, cursor) return {createdAt = cursor.createdAt, orderId = cursor.orderId} end),
-        error = Option:fromUndefined(result.error),
-        message = Option:fromUndefined(result.message),
-        httpStatus = Option:fromUndefined(result.httpStatus),
-        retryable = Option:fromUndefined(result.retryable)
-    }
 end
 return ____exports
 end)

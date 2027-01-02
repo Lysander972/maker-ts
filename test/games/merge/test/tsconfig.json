@@ -1,5 +1,6 @@
 {
   "extends": "../tsconfig.json",
-  "compilerOptions": { "rootDir": "..", "types": ["node", "maker-ts"] },
-  "include": ["*.ts", "../src/**/*.ts", "../src/**/*.tsx", "../_build/types/**/*.d.ts"]
+  "compilerOptions": { "rootDir": ".." },
+  "include": ["*.ts", "../src/**/*.ts", "../src/**/*.tsx", "../_build/types/**/*.d.ts"],
+  "exclude": ["*.test.ts"]
 }

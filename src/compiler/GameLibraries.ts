@@ -293,6 +293,55 @@ export class Option<T> {
     return resolve(project.root, '__maker_' + name + '.ts')
   }
 
+  /**
+   * @need implementation: impl-json-stringify
+   */
+  public static jsonTarget(node: ts.CallExpression): Option<ts.Identifier> {
+    const access: ts.LeftHandSideExpression = node.expression
+    if (
+      ts.isPropertyAccessExpression(access) &&
+      access.name.text === 'stringify' &&
+      ts.isIdentifier(access.expression) &&
+      access.expression.text === 'JSON'
+    )
+      return Option.Some(access.expression)
+    return Option.None()
+  }
+
+  private static usesJson(file: string, text: string, input: Option<ts.SourceFile>): boolean {
+    if (!text.includes('stringify')) return false
+    const source: ts.SourceFile = input.isSome()
+      ? input.value
+      : ts.createSourceFile(file, text, ts.ScriptTarget.Latest)
+    const visit = (node: ts.Node): boolean =>
+      (ts.isCallExpression(node) && GameLibraries.jsonTarget(node).isSome()) ||
+      Option.fromUndefined(ts.forEachChild(node, visit)).mapOr(
+        false,
+        (found: boolean): boolean => found,
+      )
+    return visit(source)
+  }
+
+  private static gameImports(project: AuthorProject, inputs: readonly string[]): Set<string> {
+    const imports: Set<string> = new Set()
+    for (const file of inputs) {
+      if (file.endsWith('.d.ts')) continue
+      const input: Option<ts.SourceFile> = Option.fromUndefined(
+        project.virtualSources.get(resolve(file)),
+      )
+      const text: string = input.isSome() ? input.value.text : readFileSync(file, 'utf8')
+      for (const item of ts.preProcessFile(text).importedFiles) imports.add(item.fileName)
+      // 没有显式导入时也要为 JSON.stringify 提供 JsonCodec。注释和字符串不产生依赖。
+      if (
+        !imports.has('maker') &&
+        !imports.has('maker-ts') &&
+        GameLibraries.usesJson(file, text, input)
+      )
+        imports.add('maker')
+    }
+    return imports
+  }
+
   /** @throws {OutputConflict} */
   public static register(
     project: AuthorProject,
@@ -308,17 +357,7 @@ export class Option<T> {
       stackSource,
       readFileSync(new URL('src/compiler/runtime/stack.ts', MakerPackage.locate()), 'utf8'),
     )
-    const imports: Set<string> = new Set()
-    const record = (text: string): void => {
-      for (const item of ts.preProcessFile(text).importedFiles) imports.add(item.fileName)
-    }
-    for (const file of inputs) {
-      if (file.endsWith('.d.ts')) continue
-      const input: Option<ts.SourceFile> = Option.fromUndefined(
-        project.virtualSources.get(resolve(file)),
-      )
-      record(input.isSome() ? input.value.text : readFileSync(file, 'utf8'))
-    }
+    const imports: Set<string> = GameLibraries.gameImports(project, inputs)
     if (imports.has('maker') || imports.has('maker-ts')) {
       declarations.push(fileURLToPath(new URL('raw.d.ts', sdk)))
       const facade: URL = new URL('facade/', sdk)
@@ -326,7 +365,7 @@ export class Option<T> {
         if (!name.endsWith('.ts')) continue
         const code: string = readFileSync(new URL(name.replaceAll('\\', '/'), facade), 'utf8')
         GameLibraries.source(project, resolve(project.root, '__maker_sdk', name), code)
-        record(code)
+        for (const item of ts.preProcessFile(code).importedFiles) imports.add(item.fileName)
       }
     }
     for (const [name, code] of GameLibraries.sources) {

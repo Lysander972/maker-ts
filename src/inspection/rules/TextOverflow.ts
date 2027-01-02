@@ -173,7 +173,7 @@ export class TextOverflow {
       findings.push(issue)
     }
     const visit = (node: ts.Node, parent: Option<LayoutBox>): void => {
-      let next: Option<LayoutBox> = parent
+      let next: Option<LayoutBox>
       if (ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node)) {
         const tag: ts.JsxOpeningLikeElement = ts.isJsxElement(node) ? node.openingElement : node
         const box: LayoutBox = new LayoutBox(tag, parent.isSome() ? parent.value.sizes : new Map())
@@ -183,7 +183,7 @@ export class TextOverflow {
           if (parent.isSome()) TextOverflow.clip(box, parent.value, report)
         }
         next = Option.Some(box)
-      }
+      } else next = parent
       ts.forEachChild(node, (child: ts.Node): void => {
         visit(child, next)
       })

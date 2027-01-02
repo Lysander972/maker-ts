@@ -1,6 +1,6 @@
 --[[ Generated with https://github.com/TypeScriptToLua/TypeScriptToLua ]]
 local ____makerStack = require("__maker_stack").RuntimeStack
-____makerStack.register("main.lua", {[12] = "src/main.ts:2:1", [13] = "src/main.ts:2:10", [14] = "src/main.ts:11:1", [15] = "src/main.ts:11:10", [16] = "src/main.ts:11:18", [17] = "src/main.ts:11:24", [18] = "src/main.ts:11:31", [19] = "src/main.ts:1:8", [20] = "src/main.ts:4:3", [23] = "src/main.ts:32:1", [24] = "src/main.ts:32:14", [25] = "src/main.ts:32:1", [28] = "src/main.ts:33:3", [30] = "src/main.ts:34:3", [32] = "src/main.ts:91:9", [33] = "src/main.ts:35:5", [34] = "src/main.ts:35:15", [35] = "src/main.ts:35:38", [36] = "src/main.ts:35:13", [37] = "src/main.ts:36:9", [39] = "src/main.ts:37:9", [40] = "src/main.ts:38:9", [42] = "src/main.ts:39:9", [44] = "src/main.ts:40:9", [45] = "src/main.ts:41:18", [46] = "src/main.ts:42:7", [47] = "src/main.ts:43:7", [48] = "src/main.ts:41:11", [49] = "src/main.ts:45:16", [50] = "src/main.ts:46:13", [51] = "src/main.ts:47:13", [52] = "src/main.ts:48:11", [55] = "src/main.ts:49:11", [56] = "src/main.ts:49:40", [58] = "src/main.ts:50:12", [60] = "src/main.ts:45:11", [61] = "src/main.ts:52:11", [62] = "src/main.ts:52:36", [63] = "src/main.ts:52:44", [64] = "src/main.ts:53:7", [65] = "src/main.ts:54:9", [66] = "src/main.ts:55:9", [67] = "src/main.ts:56:9", [68] = "src/main.ts:53:14", [69] = "src/main.ts:58:7", [70] = "src/main.ts:59:7", [71] = "src/main.ts:52:44", [72] = "src/main.ts:52:24", [73] = "src/main.ts:61:11", [74] = "src/main.ts:62:11", [76] = "src/main.ts:63:18", [77] = "src/main.ts:63:41", [78] = "src/main.ts:63:11", [80] = "src/main.ts:64:14", [81] = "src/main.ts:64:29", [82] = "src/main.ts:65:13", [83] = "src/main.ts:70:7", [84] = "src/main.ts:71:7", [85] = "src/main.ts:64:37", [89] = "src/main.ts:73:14", [90] = "src/main.ts:73:29", [91] = "src/main.ts:74:13", [92] = "src/main.ts:75:9", [93] = "src/main.ts:76:9", [94] = "src/main.ts:77:9", [95] = "src/main.ts:78:9", [96] = "src/main.ts:79:9", [97] = "src/main.ts:80:9", [98] = "src/main.ts:81:9", [99] = "src/main.ts:82:9", [100] = "src/main.ts:83:9", [101] = "src/main.ts:84:9", [102] = "src/main.ts:74:36", [103] = "src/main.ts:86:7", [104] = "src/main.ts:87:7", [105] = "src/main.ts:73:37", [109] = "src/main.ts:89:9", [111] = "src/main.ts:90:9", [112] = "src/main.ts:91:9", [114] = "src/main.ts:92:20", [115] = "src/main.ts:93:7", [116] = "src/main.ts:94:7", [117] = "src/main.ts:95:13", [118] = "src/main.ts:96:13", [119] = "src/main.ts:97:20", [120] = "src/main.ts:97:25", [121] = "src/main.ts:97:34", [122] = "src/main.ts:97:39", [123] = "src/main.ts:97:25", [124] = "src/main.ts:97:11", [125] = "src/main.ts:99:13", [126] = "src/main.ts:100:13", [127] = "src/main.ts:101:13", [128] = "src/main.ts:102:13", [129] = "src/main.ts:103:13", [130] = "src/main.ts:104:7", [131] = "src/main.ts:105:13", [132] = "src/main.ts:106:13", [133] = "src/main.ts:107:13", [134] = "src/main.ts:108:13", [135] = "src/main.ts:111:13", [136] = "src/main.ts:112:13", [137] = "src/main.ts:115:13", [138] = "src/main.ts:116:13", [139] = "src/main.ts:117:7", [140] = "src/main.ts:118:7", [141] = "src/main.ts:121:7", [142] = "src/main.ts:127:7", [143] = "src/main.ts:128:7", [144] = "src/main.ts:128:7", [145] = "src/main.ts:128:21", [146] = "src/main.ts:129:9", [147] = "src/main.ts:130:11", [148] = "src/main.ts:131:11", [149] = "src/main.ts:131:16", [150] = "src/main.ts:131:21", [151] = "src/main.ts:131:16", [152] = "src/main.ts:132:11", [153] = "src/main.ts:133:11", [154] = "src/main.ts:129:23", [155] = "src/main.ts:128:21", [156] = "src/main.ts:128:7", [157] = "src/main.ts:92:11", [159] = "src/main.ts:137:11", [160] = "src/main.ts:138:7", [161] = "src/main.ts:139:7", [162] = "src/main.ts:140:7", [163] = "src/main.ts:140:7", [164] = "src/main.ts:140:21", [165] = "src/main.ts:141:15", [166] = "src/main.ts:142:9", [167] = "src/main.ts:143:9", [168] = "src/main.ts:144:13", [171] = "src/main.ts:145:15", [172] = "src/main.ts:146:11", [173] = "src/main.ts:147:11", [174] = "src/main.ts:147:16", [175] = "src/main.ts:147:21", [176] = "src/main.ts:147:16", [177] = "src/main.ts:148:11", [178] = "src/main.ts:149:11", [179] = "src/main.ts:150:11", [180] = "src/main.ts:151:11", [181] = "src/main.ts:145:40", [182] = "src/main.ts:153:9", [183] = "src/main.ts:153:23", [211] = "src/main.ts:153:9", [212] = "src/main.ts:154:9", [213] = "src/main.ts:140:21", [214] = "src/main.ts:140:7", [215] = "src/main.ts:137:19", [217] = "src/main.ts:157:11", [218] = "src/main.ts:158:11", [219] = "src/main.ts:158:22", [221] = "src/main.ts:159:7", [222] = "src/main.ts:160:7", [223] = "src/main.ts:161:7", [224] = "src/main.ts:162:12", [225] = "src/main.ts:162:23", [227] = "src/main.ts:157:24", [228] = "src/main.ts:164:11", [229] = "src/main.ts:165:11", [231] = "src/main.ts:166:21", [232] = "src/main.ts:167:13", [233] = "src/main.ts:168:7", [234] = "src/main.ts:169:11", [235] = "src/main.ts:170:15", [236] = "src/main.ts:171:9", [237] = "src/main.ts:171:9", [238] = "src/main.ts:171:31", [240] = "src/main.ts:171:40", [242] = "src/main.ts:171:34", [243] = "src/main.ts:171:34", [244] = "src/main.ts:171:40", [245] = "src/main.ts:172:15", [248] = "src/main.ts:173:17", [249] = "src/main.ts:174:17", [250] = "src/main.ts:176:11", [251] = "src/main.ts:176:11", [252] = "src/main.ts:176:25", [253] = "src/main.ts:177:17", [254] = "src/main.ts:177:29", [255] = "src/main.ts:177:45", [256] = "src/main.ts:177:60", [257] = "src/main.ts:177:43", [259] = "src/main.ts:176:25", [260] = "src/main.ts:176:11", [261] = "src/main.ts:171:31", [262] = "src/main.ts:171:9", [265] = "src/main.ts:182:11", [266] = "src/main.ts:182:29", [269] = "src/main.ts:183:13", [270] = "src/main.ts:184:7", [271] = "src/main.ts:184:7", [272] = "src/main.ts:184:21", [273] = "src/main.ts:185:13", [274] = "src/main.ts:185:34", [276] = "src/main.ts:186:13", [277] = "src/main.ts:186:39", [279] = "src/main.ts:184:21", [280] = "src/main.ts:184:7", [281] = "src/main.ts:188:7", [282] = "src/main.ts:166:11", [283] = "src/main.ts:190:5", [284] = "src/main.ts:191:5", [285] = "src/main.ts:192:5", [286] = "src/main.ts:193:11", [287] = "src/main.ts:199:5", [288] = "src/main.ts:199:29", [289] = "src/main.ts:199:39", [290] = "src/main.ts:200:11", [291] = "src/main.ts:201:9", [292] = "src/main.ts:202:9", [293] = "src/main.ts:203:9", [295] = "src/main.ts:205:11", [296] = "src/main.ts:205:22", [297] = "src/main.ts:205:22", [298] = "src/main.ts:205:30", [299] = "src/main.ts:205:22", [301] = "src/main.ts:207:9", [302] = "src/main.ts:207:9", [303] = "src/main.ts:207:21", [304] = "src/main.ts:208:15", [305] = "src/main.ts:209:13", [306] = "src/main.ts:210:13", [308] = "src/main.ts:212:11", [309] = "src/main.ts:207:21", [310] = "src/main.ts:207:9", [313] = "src/main.ts:216:11", [314] = "src/main.ts:217:9", [315] = "src/main.ts:218:9", [316] = "src/main.ts:219:9", [318] = "src/main.ts:199:39", [319] = "src/main.ts:199:5", [320] = "src/main.ts:222:5", [321] = "src/main.ts:222:14", [322] = "src/main.ts:222:20", [323] = "src/main.ts:222:26", [324] = "src/main.ts:222:30", [325] = "src/main.ts:222:37", [326] = "src/main.ts:222:44", [327] = "src/main.ts:222:12", [328] = "src/main.ts:34:3"})
+____makerStack.register("main.lua", {[12] = "src/main.ts:2:1", [13] = "src/main.ts:2:10", [14] = "src/main.ts:11:1", [15] = "src/main.ts:11:10", [16] = "src/main.ts:11:18", [17] = "src/main.ts:11:24", [18] = "src/main.ts:11:31", [19] = "src/main.ts:1:8", [20] = "src/main.ts:4:3", [23] = "src/main.ts:32:1", [24] = "src/main.ts:32:14", [25] = "src/main.ts:32:1", [27] = "src/main.ts:33:3", [28] = "src/main.ts:34:3", [29] = "src/main.ts:35:3", [30] = "src/main.ts:36:3", [31] = "src/main.ts:37:3", [32] = "src/main.ts:38:3", [33] = "src/main.ts:39:3", [34] = "src/main.ts:40:3", [35] = "src/main.ts:41:3", [37] = "src/main.ts:42:3", [39] = "src/main.ts:138:11", [40] = "src/main.ts:43:5", [41] = "src/main.ts:43:15", [42] = "src/main.ts:43:38", [43] = "src/main.ts:43:13", [44] = "src/main.ts:44:11", [45] = "src/main.ts:45:18", [46] = "src/main.ts:46:7", [47] = "src/main.ts:47:7", [48] = "src/main.ts:45:11", [49] = "src/main.ts:49:16", [50] = "src/main.ts:50:13", [51] = "src/main.ts:51:13", [52] = "src/main.ts:52:11", [55] = "src/main.ts:53:11", [56] = "src/main.ts:53:40", [58] = "src/main.ts:54:12", [60] = "src/main.ts:49:11", [61] = "src/main.ts:56:11", [62] = "src/main.ts:56:36", [63] = "src/main.ts:56:44", [64] = "src/main.ts:57:7", [65] = "src/main.ts:58:9", [66] = "src/main.ts:59:9", [67] = "src/main.ts:60:9", [68] = "src/main.ts:57:14", [69] = "src/main.ts:62:7", [70] = "src/main.ts:63:7", [71] = "src/main.ts:56:44", [72] = "src/main.ts:56:24", [73] = "src/main.ts:65:11", [74] = "src/main.ts:66:11", [76] = "src/main.ts:67:18", [77] = "src/main.ts:67:41", [78] = "src/main.ts:67:11", [80] = "src/main.ts:68:14", [81] = "src/main.ts:68:29", [82] = "src/main.ts:69:13", [83] = "src/main.ts:74:7", [84] = "src/main.ts:75:7", [85] = "src/main.ts:68:37", [89] = "src/main.ts:77:14", [90] = "src/main.ts:77:29", [91] = "src/main.ts:78:13", [92] = "src/main.ts:79:9", [93] = "src/main.ts:80:9", [94] = "src/main.ts:81:9", [95] = "src/main.ts:82:9", [96] = "src/main.ts:83:9", [97] = "src/main.ts:84:9", [98] = "src/main.ts:85:9", [99] = "src/main.ts:86:9", [100] = "src/main.ts:87:9", [101] = "src/main.ts:88:9", [102] = "src/main.ts:78:36", [103] = "src/main.ts:90:7", [104] = "src/main.ts:91:7", [105] = "src/main.ts:77:37", [109] = "src/main.ts:93:20", [110] = "src/main.ts:94:7", [111] = "src/main.ts:95:7", [112] = "src/main.ts:96:13", [113] = "src/main.ts:97:13", [114] = "src/main.ts:98:20", [115] = "src/main.ts:98:25", [116] = "src/main.ts:98:34", [117] = "src/main.ts:98:39", [118] = "src/main.ts:98:25", [119] = "src/main.ts:98:11", [120] = "src/main.ts:100:13", [121] = "src/main.ts:101:13", [122] = "src/main.ts:102:13", [123] = "src/main.ts:103:13", [124] = "src/main.ts:104:13", [125] = "src/main.ts:105:7", [126] = "src/main.ts:106:13", [127] = "src/main.ts:107:13", [128] = "src/main.ts:108:13", [129] = "src/main.ts:109:13", [130] = "src/main.ts:112:13", [131] = "src/main.ts:113:13", [132] = "src/main.ts:116:13", [133] = "src/main.ts:117:13", [134] = "src/main.ts:118:7", [135] = "src/main.ts:119:7", [136] = "src/main.ts:122:7", [137] = "src/main.ts:128:7", [138] = "src/main.ts:129:7", [139] = "src/main.ts:129:7", [140] = "src/main.ts:129:21", [141] = "src/main.ts:130:9", [142] = "src/main.ts:131:11", [143] = "src/main.ts:132:11", [144] = "src/main.ts:132:16", [145] = "src/main.ts:132:21", [146] = "src/main.ts:132:16", [147] = "src/main.ts:133:11", [148] = "src/main.ts:134:11", [149] = "src/main.ts:130:23", [150] = "src/main.ts:129:21", [151] = "src/main.ts:129:7", [152] = "src/main.ts:93:11", [154] = "src/main.ts:138:11", [155] = "src/main.ts:139:7", [156] = "src/main.ts:140:7", [157] = "src/main.ts:141:7", [158] = "src/main.ts:141:7", [159] = "src/main.ts:141:21", [160] = "src/main.ts:142:15", [161] = "src/main.ts:143:9", [162] = "src/main.ts:144:9", [163] = "src/main.ts:145:13", [166] = "src/main.ts:146:15", [167] = "src/main.ts:147:11", [168] = "src/main.ts:148:11", [169] = "src/main.ts:148:16", [170] = "src/main.ts:148:21", [171] = "src/main.ts:148:16", [172] = "src/main.ts:149:11", [173] = "src/main.ts:150:11", [174] = "src/main.ts:151:11", [175] = "src/main.ts:154:11", [176] = "src/main.ts:146:40", [177] = "src/main.ts:156:9", [178] = "src/main.ts:156:23", [206] = "src/main.ts:156:9", [207] = "src/main.ts:157:9", [208] = "src/main.ts:141:21", [209] = "src/main.ts:141:7", [210] = "src/main.ts:138:19", [212] = "src/main.ts:160:11", [213] = "src/main.ts:161:11", [214] = "src/main.ts:161:27", [216] = "src/main.ts:162:7", [217] = "src/main.ts:163:7", [218] = "src/main.ts:164:7", [219] = "src/main.ts:165:12", [220] = "src/main.ts:165:28", [222] = "src/main.ts:160:24", [223] = "src/main.ts:167:11", [224] = "src/main.ts:168:11", [226] = "src/main.ts:169:21", [227] = "src/main.ts:170:13", [228] = "src/main.ts:171:7", [229] = "src/main.ts:172:11", [230] = "src/main.ts:173:15", [231] = "src/main.ts:174:9", [232] = "src/main.ts:174:9", [233] = "src/main.ts:174:36", [235] = "src/main.ts:174:45", [237] = "src/main.ts:174:39", [238] = "src/main.ts:174:39", [239] = "src/main.ts:174:45", [240] = "src/main.ts:175:15", [243] = "src/main.ts:176:17", [244] = "src/main.ts:177:17", [245] = "src/main.ts:179:11", [246] = "src/main.ts:179:11", [247] = "src/main.ts:179:25", [248] = "src/main.ts:180:17", [249] = "src/main.ts:180:29", [250] = "src/main.ts:180:45", [251] = "src/main.ts:180:60", [252] = "src/main.ts:180:43", [254] = "src/main.ts:179:25", [255] = "src/main.ts:179:11", [256] = "src/main.ts:174:36", [257] = "src/main.ts:174:9", [260] = "src/main.ts:185:11", [261] = "src/main.ts:185:29", [264] = "src/main.ts:186:13", [265] = "src/main.ts:187:7", [266] = "src/main.ts:187:7", [267] = "src/main.ts:187:21", [268] = "src/main.ts:188:13", [269] = "src/main.ts:188:39", [271] = "src/main.ts:189:13", [272] = "src/main.ts:189:44", [274] = "src/main.ts:187:21", [275] = "src/main.ts:187:7", [276] = "src/main.ts:191:7", [277] = "src/main.ts:169:11", [278] = "src/main.ts:193:5", [279] = "src/main.ts:194:5", [280] = "src/main.ts:195:5", [281] = "src/main.ts:196:11", [282] = "src/main.ts:202:5", [283] = "src/main.ts:202:29", [284] = "src/main.ts:202:39", [285] = "src/main.ts:203:11", [286] = "src/main.ts:204:9", [287] = "src/main.ts:205:9", [288] = "src/main.ts:206:9", [290] = "src/main.ts:208:11", [291] = "src/main.ts:208:27", [292] = "src/main.ts:208:27", [293] = "src/main.ts:208:35", [294] = "src/main.ts:208:27", [296] = "src/main.ts:210:9", [297] = "src/main.ts:210:9", [298] = "src/main.ts:210:21", [299] = "src/main.ts:211:15", [300] = "src/main.ts:212:13", [301] = "src/main.ts:213:13", [303] = "src/main.ts:215:11", [304] = "src/main.ts:210:21", [305] = "src/main.ts:210:9", [308] = "src/main.ts:219:11", [309] = "src/main.ts:220:9", [310] = "src/main.ts:221:9", [311] = "src/main.ts:222:9", [313] = "src/main.ts:202:39", [314] = "src/main.ts:202:5", [315] = "src/main.ts:225:5", [316] = "src/main.ts:225:14", [317] = "src/main.ts:225:20", [318] = "src/main.ts:225:26", [319] = "src/main.ts:225:30", [320] = "src/main.ts:225:37", [321] = "src/main.ts:225:44", [322] = "src/main.ts:225:12", [323] = "src/main.ts:42:3"})
 return ____makerStack.run(function()
 local ____lualib = require("lualib_bundle")
 local __TS__Class = ____lualib.__TS__Class
@@ -23,32 +23,32 @@ local UI = require("urhox-libs/UI")
 ____exports.Game = __TS__Class()
 local Game = ____exports.Game
 Game.name = "Game"
--- TS this -> _self
-function Game.prototype.____constructor(_self)
+function Game.prototype.____constructor(self)
+    self.board = __TS__New(Board)
+    self.elapsed = 0
+    self.animating = false
+    self.startX = 0
+    self.startY = 0
+    self.viewportWidth = 0
+    self.viewportHeight = 0
+    self.pitch = 0
 end
 -- TS this -> _self
 function Game.start(_self)
-    ---@type number, (fun(self: nil)), (fun(self: nil, arg1: number))
-    local pitch, paint, shiftBoard
+    ---@type (fun(self: nil)), (fun(self: nil, arg1: number))
+    local paint, shiftBoard
     UI.Init({
         theme = "default-dark",
         scale = ____makerStack.guard(UI.Scale.DESIGN_SHORT_SIDE(480))
     })
-    local board = __TS__New(Board)
-    ---@type number
-    local elapsed = 0
-    local animating = false
-    ---@type number
-    local startX = 0
-    ---@type number
-    local startY = 0
+    local game = __TS__New(Game)
     local function down(event)
-        startX = event.x
-        startY = event.y
+        game.startX = event.x
+        game.startY = event.y
     end
     local function up(event)
-        local dx = event.x - startX
-        local dy = event.y - startY
+        local dx = event.x - game.startX
+        local dy = event.y - game.startY
         if math.abs(dx) < 24 and math.abs(dy) < 24 then
             return
         end
@@ -62,8 +62,8 @@ function Game.start(_self)
         Screen,
         {
             reset = ____makerStack.guard(function()
-                animating = false
-                board = __TS__New(Board)
+                game.animating = false
+                game.board = __TS__New(Board)
                 paint(nil)
             end),
             down = ____makerStack.guard(down),
@@ -74,7 +74,7 @@ function Game.start(_self)
     local slots = {}
     ---@overload fun(self: nil, arg1: number): number
     local function axis(____, n)
-        return 14 + n * pitch
+        return 14 + n * game.pitch
     end
     do
         local i = 0
@@ -105,35 +105,30 @@ function Game.start(_self)
             i = i + 1
         end
     end
-    ---@type number
-    local viewportWidth = 0
-    ---@type number
-    local viewportHeight = 0
-    pitch = 0
     ---@overload fun(self: nil)
     local function layout()
-        viewportWidth = UI.GetWidth()
-        viewportHeight = UI.GetHeight()
-        local wide = viewportWidth >= viewportHeight * 1.24
+        game.viewportWidth = UI.GetWidth()
+        game.viewportHeight = UI.GetHeight()
+        local wide = game.viewportWidth >= game.viewportHeight * 1.24
         local controls = wide and math.max(
             284,
             math.min(
                 340,
-                math.floor(viewportWidth * 0.42)
+                math.floor(game.viewportWidth * 0.42)
             )
-        ) or viewportWidth - 32
+        ) or game.viewportWidth - 32
         local lower = 58
-        local maxWidth = viewportWidth - 32 - (wide and controls + 28 or 0)
-        local compact = not wide and viewportHeight < 600
+        local maxWidth = game.viewportWidth - 32 - (wide and controls + 28 or 0)
+        local compact = not wide and game.viewportHeight < 600
         local header = compact and 70 or 106
-        local maxHeight = viewportHeight - 32 - (wide and 0 or header + 12 + lower)
-        pitch = math.floor(math.min((maxWidth - 20) / 4, (maxHeight - 20) / 4))
-        local width = pitch * 4 + 20
-        local height = pitch * 4 + 20
+        local maxHeight = game.viewportHeight - 32 - (wide and 0 or header + 12 + lower)
+        game.pitch = math.floor(math.min((maxWidth - 20) / 4, (maxHeight - 20) / 4))
+        local width = game.pitch * 4 + 20
+        local height = game.pitch * 4 + 20
         local left = math.floor((maxWidth - width) / 2) + 16
-        local top = wide and math.floor((viewportHeight - height) / 2) or 16 + header + math.floor((maxHeight - height) / 2)
+        local top = wide and math.floor((game.viewportHeight - height) / 2) or 16 + header + math.floor((maxHeight - height) / 2)
         local side = wide and left + width + 28 or 16
-        local space = wide and (viewportHeight - 94 - lower) / 2 or math.min(52, (maxHeight - height) / 4)
+        local space = wide and (game.viewportHeight - 94 - lower) / 2 or math.min(52, (maxHeight - height) / 4)
         local heading = wide and math.floor(space) - 14 or top - header - math.floor(space)
         local actions = wide and heading + 122 or top + height + 12 + math.floor(space)
         page:Find("surface"):SetStyle({left = left, top = top, width = width, height = height})
@@ -149,20 +144,20 @@ function Game.start(_self)
                         nil,
                         math.floor(i / 4)
                     ),
-                    width = pitch - 8,
-                    height = pitch - 8
+                    width = game.pitch - 8,
+                    height = game.pitch - 8
                 })
             end
         )
     end
     ---@overload fun(self: nil)
     paint = function()
-        page:Find("stats"):SetText(board:stats())
-        page:Find("hint"):SetText(board:message())
+        page:Find("stats"):SetText(game.board:stats())
+        page:Find("hint"):SetText(game.board:message())
         __TS__ArrayForEach(
             cells,
             function(____, cell, i)
-                local value = board:value(i)
+                local value = game.board:value(i)
                 cell:SetVisible(value > 0)
                 cell:SetText(value == 0 and "" or tostring(value))
                 if value == 0 then
@@ -174,9 +169,9 @@ function Game.start(_self)
                         nil,
                         math.floor(i / 4)
                     ),
-                    width = pitch - 8,
-                    height = pitch - 8,
-                    fontSize = math.floor((pitch - 8) * (value >= 1000 and 0.26 or (value >= 100 and 0.34 or 0.44))),
+                    width = game.pitch - 8,
+                    height = game.pitch - 8,
+                    fontSize = math.floor((game.pitch - 8) * (value >= 1000 and 0.26 or (value >= 100 and 0.34 or 0.44))),
                     scale = 1
                 }
                 cell:SetStyle(____makerStack.handlers(
@@ -209,19 +204,19 @@ function Game.start(_self)
                     "onFocus",
                     "onBlur"
                 ))
-                cell:SetBackgroundColor(board:color(i))
+                cell:SetBackgroundColor(game.board:color(i))
             end
         )
     end
     ---@overload fun(self: nil, arg1: number)
     shiftBoard = function(____, dir)
-        if animating then
+        if game.animating then
             paint(nil)
         end
-        board:move(dir)
-        elapsed = 0
-        animating = board.spawned >= 0
-        if not animating then
+        game.board:move(dir)
+        game.elapsed = 0
+        game.animating = game.board.spawned >= 0
+        if not game.animating then
             paint(nil)
         end
     end
@@ -229,12 +224,12 @@ function Game.start(_self)
     local settle = 0.13
     ---@overload fun(self: nil, arg1: number)
     local function animate(____, dt)
-        local previous = elapsed
-        elapsed = elapsed + dt
-        if elapsed < slide then
-            local ratio = 1 - (1 - elapsed / slide) ^ 3
+        local previous = game.elapsed
+        game.elapsed = game.elapsed + dt
+        if game.elapsed < slide then
+            local ratio = 1 - (1 - game.elapsed / slide) ^ 3
             __TS__ArrayForEach(
-                board.motions,
+                game.board.motions,
                 function(____, ____bindingPattern0)
                     ---@type number
                     local to
@@ -266,19 +261,19 @@ function Game.start(_self)
             paint(nil)
         end
         ---@type number
-        local t = math.min(1, (elapsed - slide) / settle)
+        local t = math.min(1, (game.elapsed - slide) / settle)
         __TS__ArrayForEach(
             cells,
             function(____, cell, i)
-                if i == board.spawned then
+                if i == game.board.spawned then
                     cell:SetStyle({scale = 1 - 0.85 * (1 - t) ^ 3})
                 end
-                if __TS__ArrayIncludes(board.merged, i) then
+                if __TS__ArrayIncludes(game.board.merged, i) then
                     cell:SetStyle({scale = 1 + 0.1 * math.sin(t * math.pi)})
                 end
             end
         )
-        animating = t < 1
+        game.animating = t < 1
     end
     UI.SetRoot(page:GetRoot())
     layout(nil)
@@ -287,12 +282,12 @@ function Game.start(_self)
     Events:SubscribeToEvent(
         "Update",
         function()
-            if UI.GetWidth() ~= viewportWidth or UI.GetHeight() ~= viewportHeight then
-                animating = false
+            if UI.GetWidth() ~= game.viewportWidth or UI.GetHeight() ~= game.viewportHeight then
+                game.animating = false
                 layout(nil)
                 paint(nil)
             end
-            if animating then
+            if game.animating then
                 animate(
                     nil,
                     Time.instance:GetTimeStep()
@@ -311,8 +306,8 @@ function Game.start(_self)
                 return
             end
             if Input.instance:GetKeyPress(Key.KEY_R) then
-                animating = false
-                board = __TS__New(Board)
+                game.animating = false
+                game.board = __TS__New(Board)
                 paint(nil)
             end
         end
@@ -323,7 +318,7 @@ function Game.start(_self)
         up = up,
         cells = cells,
         slots = slots,
-        state = function() return board end
+        state = function() return game.board end
     }
 end
 function Start()

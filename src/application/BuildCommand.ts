@@ -62,6 +62,9 @@ export class BuildCommand {
 
   /**
    * @need implementation: impl-author-flow
+   * @fallback 输出路径冲突的异常没有堆栈时，仍需报告冲突说明。
+   * @fallback 资源索引异常没有堆栈时，用原始消息定位资源错误。
+   * @fallback 资产处理异常没有堆栈时，保留处理失败的原始原因。
    */
   private analyze(scenario: string = ''): Result<PreparedBuild, Diagnostic> {
     const rejected: (diagnostic: Diagnostic) => Result<PreparedBuild, Diagnostic> = Result.Error
@@ -350,6 +353,9 @@ export class BuildCommand {
     if (receive.isSome()) receive.value.receive(result.sourceMaps)
     return 0
   }
+  /**
+   * @fallback 编码器未提供堆栈时，命令行仍要显示资产编码失败原因。
+   */
   private async encode(resources: StaticResources): Promise<boolean> {
     try {
       await resources.build.encode()

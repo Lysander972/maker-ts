@@ -99,6 +99,7 @@ export class MakerProject {
     const suppliedId: Option<string> = Option.fromUndefined(incoming.project_id)
     const suppliedAuthor: Option<object> = Option.fromUndefined(incoming.author)
     const publication: Option<object> = Option.fromUndefined(incoming.taptap_publish)
+    const currentPublication: Option<object> = Option.fromUndefined(current.taptap_publish)
     const merged: ProjectMetadata = {
       ...current,
       ...(suppliedId.isSome() && Option.fromUndefined(current.project_id).isNone()
@@ -111,7 +112,7 @@ export class MakerProject {
         ? {
             taptap_publish: {
               ...publication.get(),
-              ...Option.fromUndefined(current.taptap_publish).getOr({}),
+              ...currentPublication.mapOr({}, (value: object): object => value),
             },
           }
         : {}),

@@ -1,20 +1,37 @@
 --[[ Generated with https://github.com/TypeScriptToLua/TypeScriptToLua ]]
 local ____makerStack = require("__maker_stack").RuntimeStack
-____makerStack.register("board.lua", {[15] = "src/board.ts:1:1", [16] = "src/board.ts:1:10", [17] = "src/board.ts:1:28", [18] = "src/board.ts:3:7", [19] = "src/board.ts:3:1", [20] = "src/board.ts:3:21", [21] = "src/board.ts:6:22", [22] = "src/board.ts:3:29", [23] = "src/board.ts:8:5", [24] = "src/board.ts:6:3", [25] = "src/board.ts:11:3", [26] = "src/board.ts:12:5", [27] = "src/board.ts:11:3", [32] = "src/board.ts:21:1", [33] = "src/board.ts:21:14", [34] = "src/board.ts:21:1", [36] = "src/board.ts:22:3", [37] = "src/board.ts:24:3", [38] = "src/board.ts:25:3", [39] = "src/board.ts:26:3", [40] = "src/board.ts:27:3", [42] = "src/board.ts:29:14", [43] = "src/board.ts:29:29", [44] = "src/board.ts:29:42", [45] = "src/board.ts:29:42", [46] = "src/board.ts:29:37", [49] = "src/board.ts:28:3", [50] = "src/board.ts:31:3", [51] = "src/board.ts:32:5", [52] = "src/board.ts:31:3", [53] = "src/board.ts:34:3", [54] = "src/board.ts:35:5", [55] = "src/board.ts:35:28", [56] = "src/board.ts:35:47", [57] = "src/board.ts:35:28", [58] = "src/board.ts:34:3", [59] = "src/board.ts:37:3", [60] = "src/board.ts:38:5", [61] = "src/board.ts:37:3", [62] = "src/board.ts:40:3", [63] = "src/board.ts:41:5", [64] = "src/board.ts:40:3", [65] = "src/board.ts:43:3", [66] = "src/board.ts:44:9", [69] = "src/board.ts:45:5", [70] = "src/board.ts:46:5", [71] = "src/board.ts:43:3", [72] = "src/board.ts:48:3", [73] = "src/board.ts:49:11", [74] = "src/board.ts:50:5", [75] = "src/board.ts:48:3", [76] = "src/board.ts:58:3", [78] = "src/board.ts:59:14", [79] = "src/board.ts:59:29", [80] = "src/board.ts:60:11", [82] = "src/board.ts:60:77", [86] = "src/board.ts:59:37", [89] = "src/board.ts:58:3", [90] = "src/board.ts:63:3", [91] = "src/board.ts:64:9", [94] = "src/board.ts:65:11", [95] = "src/board.ts:65:56", [96] = "src/board.ts:65:59", [97] = "src/board.ts:65:35", [100] = "src/board.ts:69:11", [101] = "src/board.ts:70:9", [102] = "src/board.ts:71:9", [104] = "src/board.ts:73:15", [109] = "src/board.ts:67:11", [110] = "src/board.ts:67:27", [117] = "src/board.ts:66:5", [120] = "src/board.ts:76:5", [121] = "src/board.ts:77:5", [122] = "src/board.ts:78:5", [123] = "src/board.ts:63:3", [124] = "src/board.ts:80:3", [125] = "src/board.ts:81:11", [126] = "src/board.ts:82:11", [127] = "src/board.ts:83:9", [128] = "src/board.ts:83:45", [130] = "src/board.ts:80:3", [131] = "src/board.ts:85:3", [132] = "src/board.ts:86:9", [133] = "src/board.ts:86:30", [135] = "src/board.ts:87:10", [136] = "src/board.ts:87:46", [138] = "src/board.ts:88:9", [139] = "src/board.ts:88:23", [141] = "src/board.ts:89:5", [142] = "src/board.ts:85:3"})
+____makerStack.register("board.lua", {[16] = "src/board.ts:1:1", [17] = "src/board.ts:1:10", [18] = "src/board.ts:1:28", [19] = "src/board.ts:1:36", [20] = "src/board.ts:3:7", [21] = "src/board.ts:3:1", [22] = "src/board.ts:3:19", [23] = "src/board.ts:5:22", [24] = "src/board.ts:3:27", [25] = "src/board.ts:7:5", [26] = "src/board.ts:5:3", [31] = "src/board.ts:10:5", [35] = "src/board.ts:14:7", [36] = "src/board.ts:14:1", [37] = "src/board.ts:14:21", [38] = "src/board.ts:17:22", [39] = "src/board.ts:14:29", [40] = "src/board.ts:19:5", [41] = "src/board.ts:17:3", [42] = "src/board.ts:22:3", [43] = "src/board.ts:23:5", [44] = "src/board.ts:22:3", [49] = "src/board.ts:32:1", [50] = "src/board.ts:32:14", [51] = "src/board.ts:32:1", [53] = "src/board.ts:33:3", [54] = "src/board.ts:35:3", [55] = "src/board.ts:36:3", [56] = "src/board.ts:37:3", [57] = "src/board.ts:38:3", [59] = "src/board.ts:40:14", [60] = "src/board.ts:40:29", [61] = "src/board.ts:40:45", [62] = "src/board.ts:40:45", [63] = "src/board.ts:40:37", [66] = "src/board.ts:39:3", [67] = "src/board.ts:42:3", [68] = "src/board.ts:43:11", [69] = "src/board.ts:44:9", [71] = "src/board.ts:44:31", [75] = "src/board.ts:45:5", [76] = "src/board.ts:42:3", [77] = "src/board.ts:47:3", [78] = "src/board.ts:48:5", [79] = "src/board.ts:48:28", [80] = "src/board.ts:48:47", [81] = "src/board.ts:48:28", [82] = "src/board.ts:47:3", [83] = "src/board.ts:50:3", [84] = "src/board.ts:51:5", [85] = "src/board.ts:50:3", [86] = "src/board.ts:53:3", [87] = "src/board.ts:54:5", [88] = "src/board.ts:53:3", [89] = "src/board.ts:56:3", [90] = "src/board.ts:57:9", [93] = "src/board.ts:58:5", [94] = "src/board.ts:59:5", [95] = "src/board.ts:56:3", [96] = "src/board.ts:61:3", [97] = "src/board.ts:62:11", [98] = "src/board.ts:63:5", [99] = "src/board.ts:61:3", [100] = "src/board.ts:71:3", [102] = "src/board.ts:72:14", [103] = "src/board.ts:72:29", [104] = "src/board.ts:73:11", [106] = "src/board.ts:73:77", [110] = "src/board.ts:72:37", [113] = "src/board.ts:71:3", [114] = "src/board.ts:76:3", [115] = "src/board.ts:77:9", [120] = "src/board.ts:81:11", [121] = "src/board.ts:82:9", [122] = "src/board.ts:83:9", [124] = "src/board.ts:85:15", [129] = "src/board.ts:79:11", [130] = "src/board.ts:79:20", [137] = "src/board.ts:78:5", [140] = "src/board.ts:88:5", [141] = "src/board.ts:89:5", [142] = "src/board.ts:90:5", [143] = "src/board.ts:76:3", [144] = "src/board.ts:92:3", [145] = "src/board.ts:93:11", [146] = "src/board.ts:94:11", [147] = "src/board.ts:95:9", [148] = "src/board.ts:95:45", [150] = "src/board.ts:92:3", [151] = "src/board.ts:97:3", [152] = "src/board.ts:98:9", [153] = "src/board.ts:98:30", [155] = "src/board.ts:99:10", [156] = "src/board.ts:99:46", [158] = "src/board.ts:100:9", [159] = "src/board.ts:100:23", [161] = "src/board.ts:101:5", [162] = "src/board.ts:97:3"})
 return ____makerStack.run(function()
 local ____lualib = require("lualib_bundle")
 local __TS__Class = ____lualib.__TS__Class
 local __TS__ClassExtends = ____lualib.__TS__ClassExtends
+local __TS__SetDescriptor = ____lualib.__TS__SetDescriptor
 local __TS__StringCharAt = ____lualib.__TS__StringCharAt
 local __TS__Number = ____lualib.__TS__Number
-local __TS__ArrayFilter = ____lualib.__TS__ArrayFilter
 local __TS__New = ____lualib.__TS__New
+local __TS__ArrayFilter = ____lualib.__TS__ArrayFilter
 local __TS__InstanceOf = ____lualib.__TS__InstanceOf
 local __TS__ArrayIncludes = ____lualib.__TS__ArrayIncludes
 local ____exports = {}
 local ____static_2Doop_2Dfor_2Daot = require("__maker_static-oop-for-aot")
 local CheckedException = ____static_2Doop_2Dfor_2Daot.CheckedException
 local Option = ____static_2Doop_2Dfor_2Daot.Option
+local UncheckedException = ____static_2Doop_2Dfor_2Daot.UncheckedException
+local InvalidCell = __TS__Class()
+InvalidCell.name = "InvalidCell"
+__TS__ClassExtends(InvalidCell, UncheckedException)
+function InvalidCell.prototype.____constructor(self, index)
+    UncheckedException.prototype.____constructor(self, "无效的棋盘格")
+    self.index = index
+end
+__TS__SetDescriptor(
+    InvalidCell.prototype,
+    "name",
+    {get = function(self)
+        return ("InvalidCell(" .. tostring(self.index)) .. ")"
+    end},
+    true
+)
 local DigitConflict = __TS__Class()
 DigitConflict.name = "DigitConflict"
 __TS__ClassExtends(DigitConflict, CheckedException)
@@ -48,7 +65,14 @@ function Board.prototype.____constructor(self)
     end
 end
 function Board.prototype.value(self, i)
-    return ____makerStack.values(__TS__Number(self.digits[i + 1]))
+    local digit = Option:fromUndefined(self.digits[i + 1])
+    if digit:isNone() then
+        error(
+            __TS__New(InvalidCell, i),
+            0
+        )
+    end
+    return digit.value
 end
 function Board.prototype.stats(self)
     return "剩余  " .. tostring(#__TS__ArrayFilter(
@@ -91,10 +115,6 @@ function Board.prototype.enter(self, n)
     if self.done or self:fixed(self.selected) then
         return
     end
-    local digit = Option:fromPredicate(
-        n,
-        function(____, value) return value ~= 0 end
-    )
     do
         local function ____catch(____error)
             if __TS__InstanceOf(____error, DigitConflict) then
@@ -106,8 +126,8 @@ function Board.prototype.enter(self, n)
         end
         ---@type boolean, boolean|string|never|nil
         local ____try, ____hasReturned, ____returnValue = pcall(function()
-            if digit:isSome() then
-                self:validate(digit.value)
+            if n ~= 0 then
+                self:validate(n)
             end
         end)
         if not ____try then
@@ -117,7 +137,7 @@ function Board.prototype.enter(self, n)
             return ____returnValue
         end
     end
-    self.digits[self.selected + 1] = digit:getOr(0)
+    self.digits[self.selected + 1] = n
     self.done = not __TS__ArrayIncludes(self.digits, 0)
     self.note = self.done and "全部正确，解题成功！" or "点格后点数字，或按键盘 1-9"
 end

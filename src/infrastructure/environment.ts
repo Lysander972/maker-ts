@@ -33,11 +33,10 @@ export class MakerEnvironment {
   public static configureCache(): void {
     // Node 只在启用权限模型时提供 process.permission。
     if (
-      !Option.fromUndefined(process.permission)
-        .map((permission: NodeJS.ProcessPermission): boolean =>
-          permission.has('fs.write', tmpdir()),
-        )
-        .getOr(true)
+      Option.fromUndefined(process.permission).mapOr(
+        false,
+        (permission: NodeJS.ProcessPermission): boolean => !permission.has('fs.write', tmpdir()),
+      )
     ) {
       process.env.TSX_DISABLE_CACHE = '1'
       return
@@ -47,11 +46,14 @@ export class MakerEnvironment {
 
   public static hasProxy(): boolean {
     const { HTTP_PROXY, HTTPS_PROXY, http_proxy, https_proxy }: NodeJS.ProcessEnv = process.env
-    return (
-      Option.fromUndefined(HTTP_PROXY).getOr('').length > 0 ||
-      Option.fromUndefined(HTTPS_PROXY).getOr('').length > 0 ||
-      Option.fromUndefined(http_proxy).getOr('').length > 0 ||
-      Option.fromUndefined(https_proxy).getOr('').length > 0
+    const proxies: readonly Option<string>[] = [
+      Option.fromUndefined(HTTP_PROXY),
+      Option.fromUndefined(HTTPS_PROXY),
+      Option.fromUndefined(http_proxy),
+      Option.fromUndefined(https_proxy),
+    ]
+    return proxies.some((value: Option<string>): boolean =>
+      value.mapOr(false, (proxy: string): boolean => proxy.length > 0),
     )
   }
 
@@ -60,9 +62,10 @@ export class MakerEnvironment {
    */
   public static windowsDirectory(): string {
     const { SystemRoot }: NodeJS.ProcessEnv = process.env
-    const directory: string = Option.fromUndefined(SystemRoot).getOr('')
-    if (directory.length === 0) throw new MakerEnvironmentError('缺少 SystemRoot')
-    return directory
+    const directory: Option<string> = Option.fromUndefined(SystemRoot)
+    if (directory.isNone() || directory.value.length === 0)
+      throw new MakerEnvironmentError('缺少 SystemRoot')
+    return directory.value
   }
 
   /**

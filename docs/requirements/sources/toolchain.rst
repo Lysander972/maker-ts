@@ -87,6 +87,82 @@ maker-ts 工具链需求基线
 
    TypeScriptToLuaCompiler 统一装配 LuaProject、I18nPlugin、UiTsxPlugin、LuaStack 和 LuaAnnotations。BuildCommand.validation 与磁盘构建共用编译结果和资源清单。CheckCommand 解析 ``--stages``，CheckService 将 ESLint 与 Prettier 阶段传递给 StyleInspection。
 
+.. source:: 游戏脚本支持 JSON.stringify
+   :id: req-json-stringify
+   :status: approved
+   :implements: req-standard-tstl
+
+   调查 TSTL 的 JSON.stringify 插件并在游戏脚本中支持该调用。没有适用的成熟依赖时，将转换合入已有主插件。JSON 对象的测试使用模糊测试，广泛覆盖输入组合和异常路径。
+
+.. interpretation:: 沿用 TypeScript 标准库的调用方式
+   :id: int-json-stringify
+   :status: active
+   :implements: req-json-stringify
+
+   游戏代码直接调用 JSON.stringify，传入值、替换函数或字段列表及缩进。同名局部对象保留自己的方法。对普通数据、空容器、空值、嵌套数据及可选参数生成可复现的组合，在 Maker Runtime 中与 Node 差分验证。
+
+.. design:: 在 LuaProject 中接入 Maker JSON 编码
+   :id: dsn-json-stringify
+   :status: approved
+   :implements: int-json-stringify, design-standard-tstl
+
+   TSTL 上游议题 #624 和当前内建转换均未提供 JSON.stringify。@gamely/tstl-json-gly 固定调用 Gly 的 std.json，tstl-json-lua 与 @inklesspen1rus/tstl-json 依赖独立 Lua 实现。复用 LuaProject 访问器、TSTL 参数转换和 JsonCodec 的 cjson 编码。按 TypeScript 标准库声明识别调用，在 Lua 表丢失数组、字段顺序和 null 信息前保留字面量结构。替换、缩进和循环引用处理集中在 JsonCodec。
+
+   使用 fast-check 生成多层对象、数组、边界标量和参数组合，按种子和序号定位输入。共用正式编译和运行入口，断言每个结果与 Node 输出一致，覆盖抛错和属性省略。
+
+   引擎 cjson 编码 1e21 会截为 9223372036854775807，编码 -1960464.2509765625 时末位变化。字符串及键名保留 cjson 编码。数值复用 Lua 5.4 的 string.format 和 tonumber 确定可往返的十进制精度，按 ECMAScript 的指数范围输出。
+
+.. implementation:: 转换标准库 JSON.stringify 调用
+   :id: impl-json-stringify
+   :status: active
+   :implements: dsn-json-stringify
+
+   GameLibraries 提供运行所需的 SDK，LuaProject 将调用转到 JsonCodec 的内部入口，标量和键名由现有编码接口处理。
+
+.. verification:: 比对游戏脚本与 Node 的 JSON 序列化
+   :id: ver-json-stringify
+   :status: active
+   :implements: impl-json-stringify, dsn-json-stringify
+
+   node:test 通过正式编译链在 Maker Runtime 执行生成的输入，对照 Node 的 JSON.stringify，覆盖可选参数、同名对象、求值次数与循环引用。失败时给出种子、序号、输入和差异。
+
+.. source:: 游戏模板提供 Lua 基础功能类型
+   :id: req-lua-types
+   :status: approved
+   :implements: req-game-install
+
+   模板引入 lua-types，游戏开发需要 Lua 基础功能时可直接使用相应声明。
+
+.. interpretation:: Lua 类型与正式编译目标一致
+   :id: int-lua-types
+   :status: active
+   :implements: req-lua-types
+
+   TS 游戏工作区的源码和测试使用相同的 Lua 标准库版本，从工程的 npm 依赖解析，无需作者添加声明。
+
+.. design:: 用 Lua 5.4 公开声明配置游戏工程
+   :id: dsn-lua-types
+   :status: approved
+   :implements: int-lua-types, dsn-game-install
+
+   对应 TSTL 的 Lua54 目标，沿用 GameConfiguration 的 types 和 MakerPackage 的开发依赖清单，使用 lua-types/5.4。该入口引用 @typescript-to-lua/language-extensions，游戏工程显式安装同一版本。栈帧捕获专用的类型只在运行时模块内生效。
+
+   四个游戏案例的验收脚本继承游戏配置。Node 测试由 tsconfig.node.json 覆盖，避免在游戏的声明检查中混入 Node 对 module 和 require 的全局定义。分别验证两份配置收录的源码和类型诊断。
+
+.. implementation:: 模板和游戏案例加载 Lua 5.4 类型
+   :id: impl-lua-types
+   :status: active
+   :implements: dsn-lua-types
+
+   游戏清单版本从根清单选取，初始化、迁移和测试工程采用同一类型入口。
+
+.. verification:: 验证游戏工程解析和运行 Lua 基础函数
+   :id: ver-lua-types
+   :status: active
+   :implements: impl-lua-types, dsn-lua-types
+
+   检查模板依赖、类型配置和实际声明位置，在 Maker Runtime 中执行标准库函数及多返回值调用。
+
 .. implementation:: Check 命令选择风格检查阶段
    :id: impl-check-stages
    :status: active

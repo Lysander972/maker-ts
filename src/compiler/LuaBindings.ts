@@ -89,6 +89,10 @@ export class LuaBindings {
     )
   }
 
+  /**
+   * @fallback 首次改名还没有记录原名，源码映射使用改名前的标识符。
+   * @fallback 语句原先没有前置注释时，只写本次改名记录。
+   */
   private rename(binding: Binding): void {
     const { declaration, references, shadow, statement }: Binding = binding
     const base: string = declaration.text
@@ -220,6 +224,9 @@ export class LuaBindings {
     else lua.setNodePosition(param, node)
   }
 
+  /**
+   * @fallback Lua AST 省略形参列表表示没有需要绑定的形参。
+   */
   private closure(node: lua.FunctionExpression, scope: Scope, statement: lua.Statement): void {
     const inner: Scope = scope.child()
     for (const param of Option.fromUndefined(node.params).getOr([])) {

@@ -72,10 +72,15 @@ export class CodebaseConfiguration {
       ignores: [...pageFiles, ...entries, ...oopIgnores],
     }).map(
       // 脚本和测试也使用共享规则。完整预设按实现文件生效，工具仓库覆盖 src。
-      (entry: Linter.Config): Linter.Config =>
-        Option.fromUndefined(entry.name).getOr('') === 'static-oop/plugins'
+      (entry: Linter.Config): Linter.Config => {
+        const pluginConfig: boolean = Option.fromUndefined(entry.name).mapOr(
+          false,
+          (name: string): boolean => name === 'static-oop/plugins',
+        )
+        return pluginConfig
           ? { ...entry, files: [sources], ignores: [...entries, ...pageFiles] }
-          : entry,
+          : entry
+      },
     )
     if (pageFiles.length > 0)
       preset.push(
@@ -162,21 +167,35 @@ export class CodebaseConfiguration {
           '@typescript-eslint/no-invalid-void-type': ['error', { allowAsThisParameter: true }],
         },
       },
-      ...preset.map((entry: Linter.Config): Linter.Config =>
-        Option.fromUndefined(entry.name).getOr('') === 'static-oop/typescript'
+      ...preset.map((entry: Linter.Config): Linter.Config => {
+        const typescriptConfig: boolean = Option.fromUndefined(entry.name).mapOr(
+          false,
+          (name: string): boolean => name === 'static-oop/typescript',
+        )
+        return typescriptConfig
           ? {
               ...entry,
               plugins: {
-                ...Option.fromUndefined(entry.plugins).getOr({}),
+                ...Option.fromUndefined(entry.plugins).mapOr(
+                  {},
+                  (
+                    plugins: NonNullable<Linter.Config['plugins']>,
+                  ): NonNullable<Linter.Config['plugins']> => plugins,
+                ),
                 '@typescript-eslint': tseslint.plugin,
               },
               languageOptions: {
-                ...Option.fromUndefined(entry.languageOptions).getOr({}),
+                ...Option.fromUndefined(entry.languageOptions).mapOr(
+                  {},
+                  (
+                    languageOptions: NonNullable<Linter.Config['languageOptions']>,
+                  ): NonNullable<Linter.Config['languageOptions']> => languageOptions,
+                ),
                 parser: tseslint.parser,
               },
             }
-          : entry,
-      ),
+          : entry
+      }),
       {
         files: [...implementation],
         plugins: {

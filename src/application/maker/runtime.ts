@@ -56,6 +56,7 @@ export class MakerRuntime {
   /**
    * @need implementation: impl-maker-workspace-commands
    * @need implementation: impl-case-run
+   * @fallback 安装失败回执未给出原因时，错误消息仍须指出失败的安装操作。
    */
   public static async prepare(
     lib: MakerLibrary,
@@ -64,14 +65,20 @@ export class MakerRuntime {
     signal: Option<AbortSignal>,
   ): Promise<string> {
     if (!target.web) {
-      if (Option.fromUndefined(lib.previewInstallation(project).executable).getOr('').length > 0)
+      if (
+        Option.fromUndefined(lib.previewInstallation(project).executable).mapOr(
+          false,
+          (file: string): boolean => file.length > 0,
+        )
+      )
         return ''
     } else {
       const web: ReturnType<MakerLibrary['webRuntimeInstallation']> = lib.webRuntimeInstallation()
-      const directory: string = Option.fromUndefined(web.directory).getOr('')
+      const directory: Option<string> = Option.fromUndefined(web.directory)
       if (
-        directory.length > 0 &&
-        (!target.validation || lib.validationResources(project, directory).length > 0)
+        directory.isSome() &&
+        directory.value.length > 0 &&
+        (!target.validation || lib.validationResources(project, directory.value).length > 0)
       )
         return ''
     }
@@ -203,7 +210,8 @@ export class MakerRuntime {
       NonNullable<Awaited<ReturnType<MakerLibrary['runSkillValidation']>>['report']>
     > = Option.fromUndefined(outcome.report)
     if (report.isNone()) {
-      console.error(stack.map(MakerOutput.makerText(Option.fromUndefined(outcome.error).getOr(''))))
+      const error: Option<string> = Option.fromUndefined(outcome.error)
+      if (error.isSome()) console.error(stack.map(MakerOutput.makerText(error.value)))
       console.error('Maker 运行验收失败。证据位于 ' + destination)
       return 1
     }

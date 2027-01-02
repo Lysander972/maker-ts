@@ -257,6 +257,9 @@ export class MakerWorkflow {
       ...(action === 'logs' ? { tail: true } : {}),
     }
   }
+  /**
+   * @fallback 刷新时若不存在预览会话目标，留空以跳过引擎预装，由 Maker 返回会话状态。
+   */
   public async runtime(action: string, input: Invocation): Promise<TaskResult> {
     const lib: MakerLibrary = this.library()
     const target: string = MakerProject.target(input.root)
@@ -308,7 +311,7 @@ export class MakerWorkflow {
       owned &&
       session.isSome() &&
       response.ok &&
-      Option.fromUndefined(response.process_alive).getOr(false)
+      Option.fromUndefined(response.process_alive).mapOr(false, (alive: boolean): boolean => alive)
     ) {
       const owner: PreviewOwner = session.get()
       const stop = (): void => {
@@ -388,8 +391,9 @@ export class MakerWorkflow {
       Option.fromUndefined(v.publication),
     )
     if (orientation.isNone() && details.isNone()) return
+    const detailValues: Values = details.mapOr({}, (value: Values): Values => value)
     const publication: Values = {
-      ...details.getOr({}),
+      ...detailValues,
       ...(orientation.isSome()
         ? { screen_orientation: z.enum(['portrait', 'landscape']).parse(orientation.get()) }
         : {}),

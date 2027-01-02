@@ -11,6 +11,9 @@ interface ClassRange {
  * @need implementation: impl-aot-class-calls
  */
 export class LuaClassRanges {
+  /**
+   * @fallback 未写继承或实现子句的类没有父类，按空子句集合查询。
+   */
   public static base(node: ts.ClassDeclaration): Option<ts.ExpressionWithTypeArguments> {
     const clauses: readonly ts.HeritageClause[] = Option.fromUndefined<
       readonly ts.HeritageClause[]
@@ -59,21 +62,24 @@ export class LuaClassRanges {
       else this.children.set(base.value, [node])
     }
     if (this.children.size === 0 || !scripts.some(LuaClassRanges.hasTypeTest)) return
-    let next: number = 1
-    const numberClass = (node: ts.ClassDeclaration): void => {
-      const first: number = next
-      next += 1
+    const numberClass = (node: ts.ClassDeclaration, first: number): number => {
+      let next: number = first + 1
       const derived: Option<ts.ClassDeclaration[]> = Option.fromUndefined(this.children.get(node))
-      if (derived.isSome()) for (const child of derived.value) numberClass(child)
+      if (derived.isSome()) for (const child of derived.value) next = numberClass(child, next)
       this.ranges.set(node, { first, last: next - 1 })
+      return next
     }
-    for (const root of roots) if (this.children.has(root)) numberClass(root)
+    let next: number = 1
+    for (const root of roots) if (this.children.has(root)) next = numberClass(root, next)
   }
 
   private static hasTypeTest(this: void, node: ts.Node): boolean {
     return (
       node.kind === ts.SyntaxKind.InstanceOfKeyword ||
-      Option.fromUndefined(ts.forEachChild(node, LuaClassRanges.hasTypeTest)).getOr(false)
+      Option.fromUndefined(ts.forEachChild(node, LuaClassRanges.hasTypeTest)).mapOr(
+        false,
+        (found: boolean): boolean => found,
+      )
     )
   }
 

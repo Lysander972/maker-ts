@@ -134,6 +134,9 @@ export class MakerOutput {
     return text
   }
 
+  /**
+   * @fallback 异常不带堆栈时，用名称和消息保留错误类型及原因。
+   */
   private static errorFrame(error: Error): string {
     const stack: string = Option.fromUndefined(error.stack).getOr(error.name + ': ' + error.message)
     const decoded: string = MakerOutput.makerText(error.message)

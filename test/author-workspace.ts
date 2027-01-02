@@ -144,7 +144,9 @@ export class AuthorWorkspace {
     const modules = join(root, 'node_modules')
     mkdirSync(modules)
     symlinkSync(resolve('.'), join(modules, 'maker-ts'), 'junction')
-    const project = JSON.parse(MakerPackage.gameManifest())
+    const project: { devDependencies: Record<string, string> } = JSON.parse(
+      MakerPackage.gameManifest(),
+    )
     for (const name of Object.keys(project.devDependencies)) {
       if (name === 'maker-ts') continue
       const target = join(modules, name)

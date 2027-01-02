@@ -186,18 +186,27 @@ export class I18nPlugin implements lua.Plugin {
     )
     const values: lua.Expression[] = []
     let offset: number = 0
-    const marker: RegExp = new RegExp('\\{(\\d+)\\}', 'g')
-    text.replace(marker, (token: string, slot: string, at: number): string => {
-      const index: number = Number(slot)
-      const key: Option<lua.Identifier> = Option.fromUndefined(keys[index])
-      assert.ok(key.isSome())
-      values.push(
-        lua.createStringLiteral(text.slice(offset, at)),
-        lua.createCallExpression(lua.createIdentifier('tostring'), [key.value]),
-      )
-      offset = at + token.length
-      return token
-    })
+    let opening: number = text.indexOf('{', offset)
+    while (opening >= 0) {
+      const closing: number = text.indexOf('}', opening + 1)
+      if (closing < 0) break
+      const token: string = text.slice(opening + 1, closing)
+      const digits: string[] = token.split('')
+      if (
+        digits.length > 0 &&
+        digits.every((digit: string): boolean => digit >= '0' && digit <= '9')
+      ) {
+        const index: number = Number(token)
+        const key: Option<lua.Identifier> = Option.fromUndefined(keys.at(index))
+        assert.ok(key.isSome())
+        values.push(
+          lua.createStringLiteral(text.slice(offset, opening)),
+          lua.createCallExpression(lua.createIdentifier('tostring'), [key.get()]),
+        )
+        offset = closing + 1
+      }
+      opening = text.indexOf('{', opening + 1)
+    }
     const value: lua.Expression = values.reduceRight(
       (right: lua.Expression, left: lua.Expression): lua.Expression =>
         lua.createBinaryExpression(left, right, lua.SyntaxKind.ConcatOperator),

@@ -26,13 +26,16 @@ export class MakerPackage {
 
   /**
    * @need implementation: impl-pnpm
+   * @need implementation: impl-lua-types
    */
   public static gameManifest(maker: string = manifest.version): string {
     const {
       '@lilysandros/eslint-plugin-native-methods': native,
       '@types/node': node,
+      '@typescript-to-lua/language-extensions': extensions,
       jiti,
       jscpd,
+      'lua-types': luaTypes,
       typescript,
       'typescript-eslint': typescriptEslint,
     }: typeof manifest.devDependencies = manifest.devDependencies
@@ -56,9 +59,11 @@ export class MakerPackage {
             '@lilysandros/eslint-plugin-native-methods': native,
             '@lilysandros/requirements-trace': trace,
             '@types/node': node,
+            '@typescript-to-lua/language-extensions': extensions,
             eslint,
             jiti,
             jscpd,
+            'lua-types': luaTypes,
             prettier,
             'maker-ts': maker,
             'static-oop-for-aot': staticOop,

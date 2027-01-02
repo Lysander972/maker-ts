@@ -16,6 +16,7 @@ import assert from 'node:assert/strict'
 import { resolve } from 'node:path'
 import ts from 'typescript'
 import * as lua from 'typescript-to-lua'
+import { transformExpressionList } from 'typescript-to-lua/dist/transformation/visitors/expression-list.js'
 import type { AuthorProject } from './AuthorProject.ts'
 import type { StaticResources } from './StaticResources.ts'
 
@@ -59,11 +60,25 @@ export class LuaProject implements lua.Plugin {
    * TSTL 在类声明之前收集静态字段的展开临时量。将这些语句与表达式一起求值。
    * @need implementation: impl-sdk-probe
    */
-  private static array(
-    this: void,
+  private array(
     node: ts.ArrayLiteralExpression,
     context: lua.TransformationContext,
   ): lua.Expression {
+    if (this.jsonArrays.has(node)) {
+      // JSON 中间的空槽和末尾的 nil 都由显式长度保留，不能使用 Lua 的 # 运算符。
+      const values: lua.Expression[] = transformExpressionList(
+        context,
+        node.elements.map((element: ts.Expression): ts.Expression =>
+          ts.isOmittedExpression(element) ? ts.factory.createIdentifier('undefined') : element,
+        ),
+      )
+      return lua.createTableExpression(
+        values.map((item: lua.Expression): lua.TableFieldExpression =>
+          lua.createTableFieldExpression(item),
+        ),
+        node,
+      )
+    }
     if (
       !ts.isPropertyDeclaration(node.parent) ||
       (ts.getCombinedModifierFlags(node.parent) & ts.ModifierFlags.Static) === 0
@@ -81,6 +96,16 @@ export class LuaProject implements lua.Plugin {
     return lua.createCallExpression(lua.createFunctionExpression(block, []), [], node)
   }
 
+  private static standard(node: ts.Identifier, context: lua.TransformationContext): boolean {
+    return Option.fromUndefined(context.checker.getSymbolAtLocation(node))
+      .flatMap((symbol: ts.Symbol): Option<ts.Declaration> =>
+        Option.fromUndefined(symbol.valueDeclaration),
+      )
+      .mapOr(false, (decl: ts.Declaration): boolean =>
+        context.program.isSourceFileDefaultLibrary(decl.getSourceFile()),
+      )
+  }
+
   /**
    * @need implementation: impl-sdk-probe
    */
@@ -93,13 +118,7 @@ export class LuaProject implements lua.Plugin {
       node.text === 'Number' &&
       ts.isCallExpression(node.parent) &&
       node.parent.arguments.includes(node) &&
-      Option.fromUndefined(context.checker.getSymbolAtLocation(node))
-        .flatMap((symbol: ts.Symbol): Option<ts.Declaration> =>
-          Option.fromUndefined(symbol.valueDeclaration),
-        )
-        .mapOr(false, (decl: ts.Declaration): boolean =>
-          context.program.isSourceFileDefaultLibrary(decl.getSourceFile()),
-        )
+      LuaProject.standard(node, context)
     ) {
       // TSTL 只在直接调用时转换内建 Number。作为回调传递时按目标函数的 this 约定传值。
       const target: Option<ts.Type> = Option.fromUndefined(context.checker.getContextualType(node))
@@ -121,8 +140,122 @@ export class LuaProject implements lua.Plugin {
     }
     return context.superTransformExpression(node)
   }
+  private readonly jsonArrays: WeakSet<ts.ArrayLiteralExpression> = new WeakSet()
+
+  /**
+   * Lua 表无法区分空数组和空对象，也不保留 nil 字段和对象的写入顺序。
+   * 只记录结构，值表达式仍交给 TSTL 求值一次。
+   * @need implementation: impl-json-stringify
+   */
+  private jsonShape(node: ts.Expression, checker: ts.TypeChecker): lua.Expression {
+    const fields: lua.TableFieldExpression[] = []
+    const add = (name: string, value: lua.Expression): void => {
+      fields.push(lua.createTableFieldExpression(value, lua.createStringLiteral(name)))
+    }
+    if (
+      ts.isParenthesizedExpression(node) ||
+      ts.isAsExpression(node) ||
+      ts.isSatisfiesExpression(node)
+    )
+      return this.jsonShape(node.expression, checker)
+    if (ts.isArrayLiteralExpression(node) && !node.elements.some(ts.isSpreadElement)) {
+      add('length', lua.createNumericLiteral(node.elements.length))
+      const items: lua.TableFieldExpression[] = this.jsonItems(node, checker)
+      if (items.length > 0) add('items', lua.createTableExpression(items))
+      return lua.createTableExpression(fields)
+    }
+    if (ts.isObjectLiteralExpression(node)) return this.jsonObject(node, checker)
+    const type: ts.Type = checker.getTypeAtLocation(node)
+    const source: Option<ts.Declaration> = Option.fromUndefined(type.getSymbol()).flatMap(
+      (symbol: ts.Symbol): Option<ts.Declaration> => Option.fromUndefined(symbol.valueDeclaration),
+    )
+    if (source.isSome() && ts.isObjectLiteralExpression(source.value))
+      return this.jsonObject(source.value, checker)
+    if (checker.isArrayType(type) || checker.isTupleType(type))
+      add('array', lua.createBooleanLiteral(true))
+    else if ((type.flags & ts.TypeFlags.Null) !== 0) add('isNull', lua.createBooleanLiteral(true))
+    else return lua.createNilLiteral()
+    return lua.createTableExpression(fields)
+  }
+
+  private jsonItems(
+    node: ts.ArrayLiteralExpression,
+    checker: ts.TypeChecker,
+  ): lua.TableFieldExpression[] {
+    this.jsonArrays.add(node)
+    const items: lua.TableFieldExpression[] = []
+    for (const [index, item] of node.elements.entries()) {
+      const child: lua.Expression = this.jsonShape(item, checker)
+      if (!lua.isNilLiteral(child))
+        items.push(lua.createTableFieldExpression(child, lua.createNumericLiteral(index + 1)))
+    }
+    return items
+  }
+
+  private jsonObject(node: ts.ObjectLiteralExpression, checker: ts.TypeChecker): lua.Expression {
+    const keys: Map<string, lua.Expression> = new Map()
+    const children: lua.TableFieldExpression[] = []
+    for (const property of node.properties) {
+      if (ts.isSpreadAssignment(property) || ts.isComputedPropertyName(property.name))
+        return lua.createNilLiteral()
+      const name: lua.Expression = ts.isNumericLiteral(property.name)
+        ? lua.createNumericLiteral(Number(property.name.text))
+        : lua.createStringLiteral(property.name.text)
+      keys.set(property.name.text, name)
+      if (ts.isPropertyAssignment(property) || ts.isShorthandPropertyAssignment(property)) {
+        const child: lua.Expression = this.jsonShape(
+          ts.isPropertyAssignment(property) ? property.initializer : property.name,
+          checker,
+        )
+        if (!lua.isNilLiteral(child)) children.push(lua.createTableFieldExpression(child, name))
+      }
+    }
+    const ordered: lua.TableFieldExpression[] = Dict.values(Dict.fromEntries([...keys])).map(
+      (key: lua.Expression): lua.TableFieldExpression => lua.createTableFieldExpression(key),
+    )
+    const fields: lua.TableFieldExpression[] = [
+      lua.createTableFieldExpression(
+        lua.createTableExpression(ordered),
+        lua.createStringLiteral('keys'),
+      ),
+    ]
+    if (children.length > 0)
+      fields.push(
+        lua.createTableFieldExpression(
+          lua.createTableExpression(children),
+          lua.createStringLiteral('fields'),
+        ),
+      )
+    return lua.createTableExpression(fields)
+  }
+
+  /**
+   * @need implementation: impl-json-stringify
+   */
+  private call(node: ts.CallExpression, context: lua.TransformationContext): lua.Expression {
+    const target: Option<ts.Identifier> = GameLibraries.jsonTarget(node)
+    if (target.isNone() || !LuaProject.standard(target.value, context))
+      return context.superTransformExpression(node)
+    const first: Option<ts.Expression> = Option.fromUndefined(node.arguments[0])
+    assert.ok(first.isSome())
+    const shape: lua.Expression = this.jsonShape(first.value, context.checker)
+    const sdk: lua.CallExpression = lua.createCallExpression(lua.createIdentifier('require'), [
+      lua.createStringLiteral('maker'),
+    ])
+    const codec: lua.TableIndexExpression = lua.createTableIndexExpression(
+      sdk,
+      lua.createStringLiteral('JsonCodec'),
+    )
+    return lua.createCallExpression(
+      lua.createTableIndexExpression(codec, lua.createStringLiteral('stringify')),
+      [shape, ...transformExpressionList(context, node.arguments)],
+      node,
+    )
+  }
+
   public readonly visitors: lua.Visitors = {
-    ...Dict.fromEntries([[ts.SyntaxKind.ArrayLiteralExpression, LuaProject.array]]),
+    ...Dict.fromEntries([[ts.SyntaxKind.ArrayLiteralExpression, this.array.bind(this)]]),
+    ...Dict.fromEntries([[ts.SyntaxKind.CallExpression, this.call.bind(this)]]),
     ...Dict.fromEntries([[ts.SyntaxKind.Identifier, LuaProject.identifier]]),
     ...Dict.fromEntries([
       [

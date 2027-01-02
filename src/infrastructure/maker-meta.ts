@@ -189,19 +189,21 @@ export class MakerMetadata {
     const data: MetadataProject = MakerMetadata.projectSchema.parse(
       JSON.parse(readFileSync(configuration, 'utf8')),
     )
-    const author: string = data.author
-      .flatMap((v: MetadataAuthor): Option<string> => v.id)
-      .getOr('')
-    const game: string = data.id
+    const author: Option<string> = data.author.flatMap((v: MetadataAuthor): Option<string> => v.id)
+    const game: Option<string> = data.id
       .filter((id: string): boolean => id.length > 0)
       .orElse(data.project_id)
-      .getOr('')
-    if (author.trim().length === 0 || game.trim().length === 0)
+    if (
+      author.isNone() ||
+      game.isNone() ||
+      author.value.trim().length === 0 ||
+      game.value.trim().length === 0
+    )
       throw new MetadataError(
         '.project/project.json 缺少平台分配的 author.id 和 project_id，请在游戏根目录运行 maker-ts init 同步项目资料',
       )
-    this.author = author
-    this.game = game
+    this.author = author.value
+    this.game = game.value
   }
 
   private uuid(): string {
@@ -325,12 +327,13 @@ export class MakerMetadata {
       } else throw error
     }
     this.existing.set(file, data)
-    const id: NonNullable<z.util.JSONType> = Option.fromNullable(data.fields.get('uuid')).getOr('')
+    const id: Option<NonNullable<z.util.JSONType>> = Option.fromNullable(data.fields.get('uuid'))
     if (
-      typeof id === 'string' &&
-      id.length === 24 &&
-      Buffer.from(id, 'base64url').toString('base64url') === id
+      id.isSome() &&
+      typeof id.value === 'string' &&
+      id.value.length === 24 &&
+      Buffer.from(id.value, 'base64url').toString('base64url') === id.value
     )
-      this.record(file, id)
+      this.record(file, id.value)
   }
 }

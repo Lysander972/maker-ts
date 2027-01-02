@@ -111,8 +111,11 @@ export class MakerInitializer {
     const [action = '', field = '']: readonly string[] = args
     const reuse: boolean = args.length === 2 && action === '--app-id'
     const create: boolean = args.length === 3 && action === '--create' && field === '--name'
-    const value: string = Option.fromUndefined(args.at(-1)).getOr('').trim()
-    if ((!reuse && !create) || value.length === 0 || value.startsWith('-')) return Option.None()
+    if (!reuse && !create) return Option.None()
+    const selection: Option<string> = Option.fromUndefined(args.at(-1))
+    if (selection.isNone()) return Option.None()
+    const value: string = selection.value.trim()
+    if (value.length === 0 || value.startsWith('-')) return Option.None()
     return Option.Some({
       args,
       selection: value,

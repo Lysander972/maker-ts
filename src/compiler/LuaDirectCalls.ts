@@ -17,6 +17,9 @@ class DirectPrinter extends lua.LuaPrinter {
     super(host, program, file)
     this.replacements = replacements
   }
+  /**
+   * @fallback 没有已证明的直接调用目标时，打印原始表达式以保留动态分派。
+   */
   public override printExpression(
     expression: lua.Expression,
   ): ReturnType<lua.LuaPrinter['printExpression']> {
@@ -121,6 +124,9 @@ export class LuaDirectCalls implements lua.Plugin {
     ...Dict.fromEntries([[ts.SyntaxKind.CallExpression, this.call.bind(this)]]),
   }
 
+  /**
+   * @fallback 首次遇到该方法的调用点时，为它建立独立的空列表。
+   */
   private call(node: ts.CallExpression, context: lua.TransformationContext): lua.Expression {
     const call: lua.Expression = context.superTransformExpression(node)
     if (

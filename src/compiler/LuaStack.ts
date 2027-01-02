@@ -278,6 +278,11 @@ interface StackModule {
   readonly body: lua.Block
 }
 
+interface GeneratedPosition {
+  row: number
+  recorded: number
+}
+
 interface OriginalPosition {
   readonly source: string
   readonly line: number
@@ -310,10 +315,9 @@ export class StackPrinter extends lua.LuaPrinter {
     const printed: lua.PrintResult['sourceMapNode'] = super.printFile(module.file)
     // SourceNode 在 TSTL 生成 Lua 和 source map 前已有最终位置。行表保持单行，不移动任何映射。
     const fields: lua.TableFieldExpression[] = []
-    let row: number = 1
-    let recorded: number = 0
+    const cursor: GeneratedPosition = { row: 1, recorded: 0 }
     printed.walk((chunk: string, position: OriginalPosition): void => {
-      if (position.line > 0 && row !== recorded) {
+      if (position.line > 0 && cursor.row !== cursor.recorded) {
         const value: string = stack.location(
           this.luaFile,
           position.source,
@@ -323,12 +327,12 @@ export class StackPrinter extends lua.LuaPrinter {
         fields.push(
           lua.createTableFieldExpression(
             lua.createStringLiteral(value),
-            lua.createNumericLiteral(row),
+            lua.createNumericLiteral(cursor.row),
           ),
         )
-        recorded = row
+        cursor.recorded = cursor.row
       }
-      row += chunk.split('\n').length - 1
+      cursor.row += chunk.split('\n').length - 1
     })
     this.entries.add(
       this.joinChunksWithComma(

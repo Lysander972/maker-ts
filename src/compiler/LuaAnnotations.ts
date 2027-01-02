@@ -61,6 +61,11 @@ class AnnotatedPrinter extends StackPrinter {
     )
     return this.concatNodes(annotations.join(newline), newline, code)
   }
+  /**
+   * @fallback 局部声明没有前置注释时，从空列表开始追加类型。
+   * @fallback 解构声明没有尾注时，只追加收窄后的类型。
+   * @fallback 回调赋值没有前置注释时，只输出重载说明。
+   */
   public override printStatement(
     statement: lua.Statement,
   ): ReturnType<lua.LuaPrinter['printStatement']> {
@@ -198,6 +203,7 @@ export class LuaAnnotations implements lua.Plugin {
   /**
    * 把第一层的原生接收者类型保留给 EmmyLua，避免未知参数吞掉错误成员。
    * @need implementation: impl-sdk-probe
+   * @fallback 没有声明节点的符号不属于原生接口，按空声明集查找。
    */
   private nativeInterface(symbol: ts.Symbol): boolean {
     return Option.fromUndefined(symbol.declarations)
@@ -226,6 +232,9 @@ export class LuaAnnotations implements lua.Plugin {
       ? '{ native: ' + name.value.name + ' }'
       : 'table'
   }
+  /**
+   * @fallback 函数原先没有前置注释时，仅输出原生参数注解。
+   */
   private rawParameters(
     node: ts.FunctionDeclaration,
     context: lua.TransformationContext,
@@ -589,6 +598,9 @@ export class LuaAnnotations implements lua.Plugin {
     }
   }
 
+  /**
+   * @fallback 没有声明节点的参数无法归属事件接口，按空声明集匹配。
+   */
   private eventParameters(
     node: ts.ArrowFunction,
     arrow: lua.FunctionExpression,

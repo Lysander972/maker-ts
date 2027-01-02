@@ -801,9 +801,21 @@ function outer() {
 /**
  * @need verification: verification-fallback
  */
-test('nested scripts trigger the language gate and the preset only checks nullish operators', async (t) => {
+test('nested scripts, getOr reasons and mutable arrow captures are checked in their own scopes', async (t) => {
   const root = CheckProject.create(t, {
-    'option.ts': 'function readOption(){return Option.getOrElse(value,()=>0)}\n',
+    'option.ts': `import { Option } from 'static-oop-for-aot'
+function readOption(value: Option<number>) {return value.getOr(0)}
+/** @fallback 空集合的初始计数为零。 */
+function count(value: Option<number>) {return value.getOr(0)}
+function capture() {
+  let i = 0
+  const bad = () => i
+  i += 1
+  const index = i
+  const good = () => index
+  return [bad,good]
+}
+`,
     'main.ts': '/** @fallback 缺失时使用默认名称。 */\nfunction read(){return "name"}\n',
   })
   mkdirSync(join(root, 'src/deep'), { recursive: true })
@@ -814,9 +826,19 @@ test('nested scripts trigger the language gate and the preset only checks nullis
   })
   assert.deepEqual(
     diagnostics
-      .filter((d) => ['static-oop/require-fallback-reason', 'MK058'].includes(d.rule))
-      .map((d) => [d.rule, d.file]),
-    [['MK058', 'src/deep/part.mjs']],
+      .filter((d) =>
+        [
+          'static-oop/require-fallback-reason',
+          'static-oop/no-mutable-arrow-capture',
+          'MK058',
+        ].includes(d.rule),
+      )
+      .map((d) => [d.rule, d.file, d.line]),
+    [
+      ['MK058', 'src/deep/part.mjs', 1],
+      ['static-oop/require-fallback-reason', 'src/option.ts', 2],
+      ['static-oop/no-mutable-arrow-capture', 'src/option.ts', 7],
+    ],
   )
 })
 

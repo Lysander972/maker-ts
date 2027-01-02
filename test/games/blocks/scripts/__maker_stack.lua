@@ -7,6 +7,7 @@ local ____exports = {}
 ---
 -- @noSelf
 -- @need implementation: impl-lua-stack
+-- @need implementation: impl-lua-types
 ____exports.RuntimeStack = __TS__Class()
 local RuntimeStack = ____exports.RuntimeStack
 RuntimeStack.name = "RuntimeStack"
@@ -15,38 +16,46 @@ function RuntimeStack.prototype.____constructor(_self)
 end
 function RuntimeStack.register(key, map)
     RuntimeStack.maps[key] = map
-    RuntimeStack.maps[_G.string.gsub(
+    local module = _G.string.gsub(
         _G.string.sub(key, 1, -5),
         "/",
         "."
-    )] = map
+    )
+    ---@cast module string
+    RuntimeStack.maps[module] = map
 end
 function RuntimeStack.capture(reason)
     local ok, message = _G.pcall(_G.tostring, reason)
+    ---@cast ok boolean
+    ---@cast message string
     ---@type string[]
     local frames = {ok and message or "Lua error", "TypeScript stack:"}
     do
         local level = 2
         while true do
             do
-                local frame = _G.debug.getinfo(level, "Sl")
+                local frame = RuntimeStack.frameAt(level, "Sl")
                 if _G.type(frame) ~= "table" then
                     break
                 end
                 local source = _G.string.gsub(
-                    _G.rawget(frame, "source"),
+                    RuntimeStack.read(frame, "source"),
                     "^@",
                     ""
                 )
+                ---@cast source string
                 local path = _G.string.gsub(source, "\\", "/")
+                ---@cast path string
                 local relative = _G.string.gsub(path, "^.*/scripts/", "")
+                ---@cast relative string
                 local key = _G.string.gsub(relative, "^scripts/", "")
+                ---@cast key string
                 if not (RuntimeStack.maps[key] ~= nil) then
                     goto __continue6
                 end
                 local map = RuntimeStack.maps[key]
                 ---@type number
-                local line = _G.rawget(frame, "currentline")
+                local line = RuntimeStack.read(frame, "currentline")
                 if map[line] ~= nil then
                     frames[#frames + 1] = "  at " .. map[line]
                 end
@@ -68,9 +77,9 @@ function RuntimeStack.run(callback, ...)
     RuntimeStack.active:add(thread)
     local result = _G.table.pack(_G.xpcall(callback, RuntimeStack.capture, ...))
     RuntimeStack.active:delete(thread)
-    if not _G.rawget(result, 1) then
+    if not RuntimeStack.read(result, 1) then
         _G.error(
-            _G.rawget(result, 2),
+            RuntimeStack.read(result, 2),
             0
         )
     end
@@ -104,6 +113,8 @@ function RuntimeStack.handlers(input, ...)
     end
     return result
 end
+RuntimeStack.read = _G.rawget
+RuntimeStack.frameAt = _G.debug.getinfo
 RuntimeStack.maps = {}
 RuntimeStack.active = __TS__New(WeakSet)
 RuntimeStack.wrapped = _G.setmetatable({}, {__mode = "k"})

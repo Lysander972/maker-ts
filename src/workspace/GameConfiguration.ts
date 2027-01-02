@@ -1,10 +1,11 @@
 /**
  * @need implementation: impl-pnpm
  * @need implementation: impl-scaffold-complete
+ * @need implementation: impl-lua-types
  */
 export class GameConfiguration {
   private constructor() {}
-  public static readonly gameTypes: readonly string[] = ['maker-ts']
+  public static readonly gameTypes: readonly string[] = ['maker-ts', 'lua-types/5.4']
   public static readonly nodeTypes: readonly string[] = ['node', ...GameConfiguration.gameTypes]
   private static readonly ts: string = 'src/**/*.ts'
   private static readonly tsx: string = 'src/**/*.tsx'

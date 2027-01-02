@@ -52,7 +52,8 @@ export class GitWorkspaceAdapter implements GitWorkspace {
       line === '/.cli/' || line === '.cli/' ? '/.cli' : line,
     )
     if (!next.some((line: string): boolean => line === '/.cli' || line === '.cli')) {
-      if (Option.fromUndefined(next.at(-1)).getOr('') === '') next[next.length - 1] = '/.cli'
+      const last: Option<string> = Option.fromUndefined(next.at(-1))
+      if (last.isSome() && last.get() === '') next[next.length - 1] = '/.cli'
       else next.push('/.cli')
       next.push('')
     }

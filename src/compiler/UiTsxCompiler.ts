@@ -89,6 +89,9 @@ export class UiTsxCompiler {
       contents: this.toTsx(text, path, assets, Option.Some(resources)),
     }
   }
+  /**
+   * @fallback 布局异常缺少堆栈时，保留包含源码位置的原始错误消息。
+   */
   public compileProgram(
     project: AuthorProject,
     program: ts.Program,
@@ -139,6 +142,7 @@ export class UiTsxCompiler {
   /**
    * 静态页面语法或属性非法。
    * @throws {LayoutError}
+   * @fallback 无位置的文件级诊断从源码首字符报告，避免传入无效偏移。
    */
   public toJson(
     text: string,
@@ -165,7 +169,7 @@ export class UiTsxCompiler {
     if (first.isSome()) {
       const error: ts.Diagnostic = first.value
       const point: ts.LineAndCharacter = source.getLineAndCharacterOfPosition(
-        Option.fromUndefined(error.start).getOr(NaN),
+        Option.fromUndefined(error.start).getOr(0),
       )
       throw new LayoutError(
         file,
@@ -249,7 +253,13 @@ export class UiTsxCompiler {
    * @throws {LayoutError}
    */
   private layout(entry: ts.Statement): ts.Expression {
-    if (ts.isExportAssignment(entry) && !Option.fromUndefined(entry.isExportEquals).getOr(false))
+    if (
+      ts.isExportAssignment(entry) &&
+      Option.fromUndefined(entry.isExportEquals).mapOr(
+        true,
+        (isExportEquals: boolean): boolean => !isExportEquals,
+      )
+    )
       return entry.expression
     if (
       !ts.isFunctionDeclaration(entry) ||
@@ -443,7 +453,8 @@ export class UiTsxCompiler {
     }
     if (
       !ts.isIdentifier(root) ||
-      !ids.assets.mapOr(false, (name: string): boolean => name === root.text) ||
+      ids.assets.isNone() ||
+      ids.assets.value !== root.text ||
       this.events.has(root.text) ||
       ids.resources.isNone()
     )
@@ -692,6 +703,7 @@ export class UiTsxCompiler {
   /**
    * 非法组件、属性或子树。
    * @throws {LayoutError}
+   * @fallback 组件缺少 type 时与显式空值一样交给组件名校验报告错误。
    */
   private print(
     node: ReadonlyMap<string, Option<NonNullable<z.util.JSONType>>>,

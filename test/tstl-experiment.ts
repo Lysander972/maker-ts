@@ -31,9 +31,10 @@ class ExperimentalRuntime implements Plugin {
   public constructor(scripts: string) {
     this.output = resolve(scripts, 'lualib_bundle.lua')
   }
-  public readonly beforeEmit = (
+  /** @fallback 未登记改写的运行库特性保留原文，仍核对其在包中的位置。 */
+  public beforeEmit(
     ...[, , host, files]: Parameters<NonNullable<Plugin['beforeEmit']>>
-  ): ts.Diagnostic[] => {
+  ): ts.Diagnostic[] {
     const bundle: Option<EmitFile> = Option.fromUndefined(
       files.find(
         (file: EmitFile): boolean =>

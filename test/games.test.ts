@@ -14,6 +14,7 @@ import { ESLint } from 'eslint'
 
 /**
  * @need verification: verification-ts-game-cases
+ * @need verification: ver-lua-types
  * @need verification: verification-check-diagnostics
  * @need verification: verification-build-artifact-agents
  */
@@ -27,6 +28,11 @@ for (const name of ['merge', 'snake', 'blocks', 'sudoku']) {
     assert.equal(game.devDependencies['maker-ts'], 'file:../../..', root)
     assert.equal(lock.packages[''].devDependencies['maker-ts'], 'file:../../..', root)
     assert.equal(lock.packages['../../..'].version, manifest.version, root)
+    for (const dependency of ['lua-types', '@typescript-to-lua/language-extensions'] as const) {
+      const expected = manifest.devDependencies[dependency]
+      assert.equal(game.devDependencies[dependency], expected, root)
+      assert.equal(lock.packages['node_modules/' + dependency].version, expected, root)
+    }
     const rules = 'static-oop-for-aot'
     const version = manifest.dependencies[rules]
     assert.equal(game.devDependencies[rules], version, root)
@@ -69,6 +75,28 @@ for (const name of ['merge', 'snake', 'blocks', 'sudoku']) {
       assert.equal(config.options.noUnusedLocals, undefined, project)
       assert.equal(config.options.noUnusedParameters, undefined, project)
       assert.ok(config.options.types?.includes('maker-ts'), project)
+      assert.deepEqual(
+        config.options.types?.filter((type) => type.startsWith('lua-types')),
+        ['lua-types/5.4'],
+        project,
+      )
+      for (const [type, entry] of [
+        ['lua-types/5.4', 'lua-types/5.4.d.ts'],
+        [
+          '@typescript-to-lua/language-extensions',
+          '@typescript-to-lua/language-extensions/index.d.ts',
+        ],
+      ] as const) {
+        const resolution: ts.ResolvedTypeReferenceDirectiveWithFailedLookupLocations =
+          ts.resolveTypeReferenceDirective(type, project, config.options, ts.sys)
+        const declaration = resolution.resolvedTypeReferenceDirective
+        assert.ok(declaration?.resolvedFileName, project)
+        assert.equal(
+          realpathSync(declaration.resolvedFileName),
+          realpathSync(resolve(root, 'node_modules', entry)),
+          project,
+        )
+      }
       const resolveSdk = (host: ts.ModuleResolutionHost) =>
         ts.resolveTypeReferenceDirective('maker-ts', project, config.options, host)
           .resolvedTypeReferenceDirective
@@ -86,6 +114,11 @@ for (const name of ['merge', 'snake', 'blocks', 'sudoku']) {
   })
   test(name + ' 的 TS 和 TSX 只报告同一导入中未被引用的名称', async () => {
     const eslint = new ESLint({ cwd: resolve('test/games', name) })
+    const [lua] = await eslint.lintText(
+      'export class Game { private constructor() {} public static start(): string { return JSON.stringify(math.floor(2.5)) } }',
+      { filePath: 'src/main.ts' },
+    )
+    assert.deepEqual(lua!.messages, [])
     const source = [
       "import type { CheckedException, UncheckedException } from 'static-oop-for-aot'",
       'export interface Port {',
@@ -121,6 +154,8 @@ for (const name of ['merge', 'snake', 'blocks', 'sudoku']) {
     )
     assert.ok(config)
     assert.equal(config.options.jsx, ts.JsxEmit.Preserve)
+    assert.ok(!config.options.types?.includes('node'))
+    assert.ok(!config.options.skipLibCheck)
     const program = ts.createProgram(config.fileNames, config.options)
     for (const file of [
       'src/main.ts',
@@ -129,7 +164,24 @@ for (const name of ['merge', 'snake', 'blocks', 'sudoku']) {
       '_build/types/maker-resources.d.ts',
     ])
       assert.ok(program.getSourceFile(resolve(root, file)), file)
-    const issues = [...config.errors, ...ts.getPreEmitDiagnostics(program)]
+    const nodeConfig = ts.getParsedCommandLineOfConfigFile(
+      resolve(root, 'tsconfig.node.json'),
+      {},
+      {
+        ...ts.sys,
+        onUnRecoverableConfigFileDiagnostic: (issue) =>
+          assert.fail(ts.flattenDiagnosticMessageText(issue.messageText, ' ')),
+      },
+    )
+    assert.ok(nodeConfig)
+    const node = ts.createProgram(nodeConfig.fileNames, nodeConfig.options)
+    assert.ok(node.getSourceFile(resolve(root, 'test/main.test.ts')))
+    const issues = [
+      ...config.errors,
+      ...ts.getPreEmitDiagnostics(program),
+      ...nodeConfig.errors,
+      ...ts.getPreEmitDiagnostics(node),
+    ]
     assert.deepEqual(
       issues.map((issue) => ts.flattenDiagnosticMessageText(issue.messageText, ' ')),
       [],

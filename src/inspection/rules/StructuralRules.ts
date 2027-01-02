@@ -496,7 +496,7 @@ export class RegexConfigurationRules {
         Property(node: ESLintRule.Node): void {
           if (node.type !== 'Property' || node.parent.type !== 'ObjectExpression') return
           const scope: Scope.Scope = context.sourceCode.getScope(node)
-          const key: string = Option.fromNullable(getPropertyName(node, scope)).getOr('')
+          const key: Option<string> = Option.fromNullable(getPropertyName(node, scope))
           const constant: Option<StaticValue> = Option.fromNullable(
             getStaticValue(node.value, scope),
           )
@@ -504,8 +504,9 @@ export class RegexConfigurationRules {
           const value: z.ZodSafeParseResult<string> = z.string().safeParse(constant.value.value)
           if (
             value.success &&
-            (key === 'regex' ||
-              (key === 'selector' &&
+            key.isSome() &&
+            (key.value === 'regex' ||
+              (key.value === 'selector' &&
                 RegexConfigurationRules.selectorUsesRegex(esquery.parse(value.data))))
           ) {
             context.report({ node, message: 'Lint 配置使用正则必须逐处说明豁免理由。' })

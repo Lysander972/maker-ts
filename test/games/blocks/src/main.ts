@@ -19,71 +19,75 @@ interface View {
  * @need implementation: GAME_BLOCKS_IMPL
  */
 export class Game {
+  private board: Board = new Board()
+  private elapsed: number = 0
+  private pointer: number = -1
+  private lastX: number = 0
+  private lastY: number = 0
+  private dragged: boolean = false
+  private viewportWidth: number = 0
+  private viewportHeight: number = 0
+  private pitch: number = 0
   private constructor() {}
   public static start(): View {
     UI.Init({ theme: 'default-dark', scale: UI.Scale.DESIGN_SHORT_SIDE(480) })
-    let board: Board = new Board()
-    let elapsed: number = 0
-    let pointer: number = -1
-    let lastX: number = 0
-    let lastY: number = 0
-    let dragged: boolean = false
+    const game: Game = new Game()
     const stop = (): void => {
-      pointer = -1
+      game.pointer = -1
     }
     const down = function (this: void, event: PointerEvent): void {
-      if (!board.playing() || pointer !== -1 || event.button !== 0) return
-      pointer = event.pointerId
-      lastX = event.x
-      lastY = event.y
-      dragged = false
+      if (!game.board.playing() || game.pointer !== -1 || event.button !== 0) return
+      game.pointer = event.pointerId
+      game.lastX = event.x
+      game.lastY = event.y
+      game.dragged = false
     }
     const cancel = function (this: void, event: PointerEvent): void {
-      if (pointer === event.pointerId) stop()
+      if (game.pointer === event.pointerId) stop()
     }
     const move = function (this: void, event: PointerEvent): void {
-      if (pointer !== event.pointerId) return
+      if (game.pointer !== event.pointerId) return
       if (event.buttons !== 1) {
         stop()
         return
       }
-      const dx: number = event.x - lastX
-      const dy: number = event.y - lastY
-      if (Math.abs(dx) > pitch / 4 || Math.abs(dy) > pitch / 4) dragged = true
-      const horizontal: number = Math.floor(Math.abs(dx) / pitch)
+      const dx: number = event.x - game.lastX
+      const dy: number = event.y - game.lastY
+      if (Math.abs(dx) > game.pitch / 4 || Math.abs(dy) > game.pitch / 4) game.dragged = true
+      const horizontal: number = Math.floor(Math.abs(dx) / game.pitch)
       const direction: number = dx < 0 ? -1 : 1
-      const vertical: number = Math.floor(dy / pitch)
-      for (let i: number = 0; i < horizontal; i += 1) board.slide(direction)
-      lastX += direction * horizontal * pitch
-      if (dy < 0) lastY = event.y
+      const vertical: number = Math.floor(dy / game.pitch)
+      for (let i: number = 0; i < horizontal; i += 1) game.board.slide(direction)
+      game.lastX += direction * horizontal * game.pitch
+      if (dy < 0) game.lastY = event.y
       for (let i: number = 0; i < vertical; i += 1) {
-        board.tick()
-        lastY += pitch
+        game.board.tick()
+        game.lastY += game.pitch
       }
       if (horizontal > 0 || vertical > 0) paint()
     }
     const up = function (this: void, event: PointerEvent): void {
-      if (pointer !== event.pointerId) return
+      if (game.pointer !== event.pointerId) return
       stop()
       if (
-        !dragged &&
-        Math.abs(event.x - lastX) < pitch / 4 &&
-        Math.abs(event.y - lastY) < pitch / 4
+        !game.dragged &&
+        Math.abs(event.x - game.lastX) < game.pitch / 4 &&
+        Math.abs(event.y - game.lastY) < game.pitch / 4
       ) {
-        board.rotate()
+        game.board.rotate()
         paint()
       }
     }
     const page: Page = UI.LoadJSON(Screen, {
       toggle: (): void => {
         stop()
-        board.toggle()
+        game.board.toggle()
         paint()
       },
       reset: (): void => {
         stop()
-        board = new Board()
-        elapsed = 0
+        game.board = new Board()
+        game.elapsed = 0
         paint()
       },
       down,
@@ -93,12 +97,12 @@ export class Game {
     })
     const cells: Widget[] = []
     const paint = (): void => {
-      page.Find('stats').SetText(board.stats())
-      page.Find('hint').SetText(board.message())
-      page.Find('play').SetText(board.playing() ? '暂停' : '开始')
-      const landing: number[] = board.landing()
+      page.Find('stats').SetText(game.board.stats())
+      page.Find('hint').SetText(game.board.message())
+      page.Find('play').SetText(game.board.playing() ? '暂停' : '开始')
+      const landing: number[] = game.board.landing()
       cells.forEach((cell: Widget, i: number): void => {
-        const color: string = board.color(i)
+        const color: string = game.board.color(i)
         const ghost: boolean = landing.includes(i) && color === '#1c2340'
         cell.SetBackgroundColor(ghost ? '#203c54' : color)
         cell.SetStyle({
@@ -114,31 +118,28 @@ export class Game {
       cells.push(cell)
       page.Find('grid').AddChild(cell)
     }
-    let viewportWidth: number = 0
-    let viewportHeight: number = 0
-    let pitch: number = 0
     const layout = (): void => {
-      viewportWidth = UI.GetWidth()
-      viewportHeight = UI.GetHeight()
-      const wide: boolean = viewportWidth >= viewportHeight * 1.16
+      game.viewportWidth = UI.GetWidth()
+      game.viewportHeight = UI.GetHeight()
+      const wide: boolean = game.viewportWidth >= game.viewportHeight * 1.16
       const controls: number = wide
-        ? Math.max(284, Math.min(340, Math.floor(viewportWidth * 0.42)))
-        : viewportWidth - 32
+        ? Math.max(284, Math.min(340, Math.floor(game.viewportWidth * 0.42)))
+        : game.viewportWidth - 32
       const lower: number = 58
-      const maxWidth: number = viewportWidth - 32 - (wide ? controls + 28 : 0)
-      const compact: boolean = !wide && viewportHeight < 600
+      const maxWidth: number = game.viewportWidth - 32 - (wide ? controls + 28 : 0)
+      const compact: boolean = !wide && game.viewportHeight < 600
       const header: number = compact ? 70 : 106
-      const maxHeight: number = viewportHeight - 32 - (wide ? 0 : header + 12 + lower)
-      pitch = Math.floor(Math.min((maxWidth - 14) / 8, (maxHeight - 14) / 12))
-      const width: number = pitch * 8 + 14
-      const height: number = pitch * 12 + 14
+      const maxHeight: number = game.viewportHeight - 32 - (wide ? 0 : header + 12 + lower)
+      game.pitch = Math.floor(Math.min((maxWidth - 14) / 8, (maxHeight - 14) / 12))
+      const width: number = game.pitch * 8 + 14
+      const height: number = game.pitch * 12 + 14
       const left: number = Math.floor((maxWidth - width) / 2) + 16
       const top: number = wide
-        ? Math.floor((viewportHeight - height) / 2)
+        ? Math.floor((game.viewportHeight - height) / 2)
         : 16 + header + Math.floor((maxHeight - height) / 2)
       const side: number = wide ? left + width + 28 : 16
       const space: number = wide
-        ? (viewportHeight - 94 - lower) / 2
+        ? (game.viewportHeight - 94 - lower) / 2
         : Math.min(52, (maxHeight - height) / 4)
       const heading: number = wide ? Math.floor(space) - 14 : top - header - Math.floor(space)
       const actions: number = wide ? heading + 122 : top + height + 12 + Math.floor(space)
@@ -155,10 +156,10 @@ export class Game {
       page.Find('actions').SetStyle({ left: side, top: actions, width: controls })
       cells.forEach((cell: Widget, i: number): void => {
         cell.SetStyle({
-          left: 8 + (i % 8) * pitch,
-          top: 8 + Math.floor(i / 8) * pitch,
-          width: pitch - 3,
-          height: pitch - 3,
+          left: 8 + (i % 8) * game.pitch,
+          top: 8 + Math.floor(i / 8) * game.pitch,
+          width: game.pitch - 3,
+          height: game.pitch - 3,
         })
       })
     }
@@ -167,11 +168,11 @@ export class Game {
     paint()
     const taps = (): boolean => {
       if (Input.instance.GetKeyPress(Key.KEY_LEFT) || Input.instance.GetKeyPress(Key.KEY_A)) {
-        board.slide(-1)
+        game.board.slide(-1)
         return true
       }
       if (Input.instance.GetKeyPress(Key.KEY_RIGHT) || Input.instance.GetKeyPress(Key.KEY_D)) {
-        board.slide(1)
+        game.board.slide(1)
         return true
       }
       if (
@@ -179,42 +180,42 @@ export class Game {
         Input.instance.GetKeyPress(Key.KEY_W) ||
         Input.instance.GetKeyPress(Key.KEY_X)
       ) {
-        board.rotate()
+        game.board.rotate()
         return true
       }
       if (Input.instance.GetKeyPress(Key.KEY_SPACE)) {
-        board.drop()
+        game.board.drop()
         return true
       }
       if (Input.instance.GetKeyPress(Key.KEY_P)) {
         stop()
-        board.toggle()
+        game.board.toggle()
         return true
       }
       if (!Input.instance.GetKeyPress(Key.KEY_R)) return false
       stop()
-      board = new Board()
-      elapsed = 0
+      game.board = new Board()
+      game.elapsed = 0
       return true
     }
     const fall = (dt: number): boolean => {
-      if (!board.playing()) return false
-      elapsed += dt
+      if (!game.board.playing()) return false
+      game.elapsed += dt
       const interval: number =
         Input.instance.GetKeyDown(Key.KEY_DOWN) || Input.instance.GetKeyDown(Key.KEY_S)
           ? 0.05
           : 0.55
-      if (elapsed < interval) return false
-      elapsed = 0
-      board.tick()
+      if (game.elapsed < interval) return false
+      game.elapsed = 0
+      game.board.tick()
       return true
     }
     Events.SubscribeToEvent('Update', (): void => {
-      if (UI.GetWidth() !== viewportWidth || UI.GetHeight() !== viewportHeight) layout()
+      if (UI.GetWidth() !== game.viewportWidth || UI.GetHeight() !== game.viewportHeight) layout()
       const tapped: boolean = taps()
       const dropped: boolean = fall(Time.instance.GetTimeStep())
       if (tapped || dropped) paint()
     })
-    return { page, down, move, cancel, up, cells, state: (): Board => board }
+    return { page, down, move, cancel, up, cells, state: (): Board => game.board }
   }
 }

@@ -95,14 +95,17 @@ export class RuntimeReport {
     const complete: boolean =
       report.frames_completed >= frames &&
       counts.lua_errors === 0 &&
-      Option.fromUndefined(counts.js_errors).getOr(0) === 0 &&
+      Option.fromUndefined(counts.js_errors).mapOr(true, (count: number): boolean => count === 0) &&
       counts.resource_errors === 0 &&
       report.missing_resources.length === 0 &&
       Option.fromUndefined(report.missing_engine_resources).mapOr(
         true,
         (items: readonly z.util.JSONType[]): boolean => items.length === 0,
       ) &&
-      Option.fromUndefined(report.test_result).getOr('') !== 'FAILED'
+      Option.fromUndefined(report.test_result).mapOr(
+        true,
+        (result: string): boolean => result !== 'FAILED',
+      )
     const onlySpikes: boolean =
       software &&
       report.result === 'FAIL' &&

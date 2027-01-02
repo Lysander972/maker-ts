@@ -75,9 +75,8 @@ export class Board {
   }
   public enter(n: number): void {
     if (this.done || this.fixed(this.selected)) return
-    const digit: Option<number> = Option.fromPredicate(n, (value: number): boolean => value !== 0)
     try {
-      if (digit.isSome()) this.validate(digit.value)
+      if (n !== 0) this.validate(n)
     } catch (error: unknown) {
       if (error instanceof DigitConflict) {
         this.note = error.hint()
@@ -86,7 +85,7 @@ export class Board {
         throw error
       }
     }
-    this.digits[this.selected] = digit.getOr(0)
+    this.digits[this.selected] = n
     this.done = !this.digits.includes(0)
     this.note = this.done ? '全部正确，解题成功！' : '点格后点数字，或按键盘 1-9'
   }

@@ -61,6 +61,9 @@ class UiSync {
     )
   }
 
+  /**
+   * @fallback 当前文件没有 Prettier 配置时，使用格式化器默认选项。
+   */
   private static async apply(
     name: string,
     members: ReadonlySet<string>,

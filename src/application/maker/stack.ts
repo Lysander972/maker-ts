@@ -74,14 +74,21 @@ export class RuntimeStack implements SourceMapReceiver {
   /** @format-exempt Runtime 单行栈使用 [string "模块"]:行 或 文件.lua:行:列。 */
   public map(text: string): string {
     return text.replace(
-      /(?:\[string "([^"]+)"\]|@?([^\s"[\]]+\.lua)):(\d+)(?::(\d+))?/g,
-      (raw: string, ...groups: readonly string[]): string => {
-        const name: string = Option.fromUndefined(groups[0])
-          .getOr(Option.fromUndefined(groups[1]).getOr(''))
-          .replaceAll('\\', '/')
-        const marker: number = name.lastIndexOf('/scripts/')
+      /(\[string "[^"]+"\]|@?[^\s"[\]]+\.lua):(\d+)(?::(\d+))?/g,
+      (raw: string, sourcePath: string, line: string, columnText: string): string => {
+        const name: string = sourcePath.startsWith('[string "')
+          ? sourcePath.slice(9, -2)
+          : sourcePath.startsWith('@')
+            ? sourcePath.slice(1)
+            : sourcePath
+        const normalized: string = name.replaceAll('\\', '/')
+        const marker: number = normalized.lastIndexOf('/scripts/')
         const script: string =
-          marker >= 0 ? name.slice(marker + 9) : name.startsWith('scripts/') ? name.slice(8) : name
+          marker >= 0
+            ? normalized.slice(marker + 9)
+            : normalized.startsWith('scripts/')
+              ? normalized.slice(8)
+              : normalized
         const file: string = 'scripts/' + (script.endsWith('.lua') ? script : script + '.lua')
         if (this.sourceMaps.isNone()) {
           const load: Option<() => ReadonlyMap<string, string>> = Option.fromUndefined(
@@ -101,10 +108,10 @@ export class RuntimeStack implements SourceMapReceiver {
         )
         if (payload.isNone() || payload.get().length === 0) return raw
         const source: MappedScript = this.script(file, payload.get())
-        const row: number = Number(Option.fromUndefined(groups[2]).getOr('')) - 1
+        const row: number = Number(line) - 1
         const lua: Option<string> = Option.fromUndefined(source.lines[row])
         if (lua.isNone()) return raw
-        const offset: number = Option.fromUndefined(groups[3]).mapOr(
+        const offset: number = Option.fromUndefined(columnText).mapOr(
           lua.get().length - lua.get().trimStart().length,
           (column: string): number => Number(column) - 1,
         )

@@ -64,15 +64,15 @@ export class Board {
   public landing(): number[] {
     let row: number = this.y
     while (this.fits(this.x, row + 1, this.shape)) row += 1
-    return this.shape.map((p: number): number => p + this.x + row * 8)
+    const offset: number = this.x + row * 8
+    return this.shape.map((p: number): number => p + offset)
   }
   public slide(dx: number): void {
     if (this.active && this.fits(this.x + dx, this.y, this.shape)) this.x += dx
   }
   public rotate(): void {
     if (!this.active) return
-    let height: number = 0
-    for (const p of this.shape) height = Math.max(height, Math.floor(p / 8))
+    const height: number = Math.floor(Math.max(...this.shape) / 8)
     const rotated: number[] = this.shape.map(
       (p: number): number => (p % 8) * 8 + height - Math.floor(p / 8),
     )

@@ -1,3 +1,4 @@
+/// <reference types="lua-types/5.4" resolution-mode="require" />
 import * as ApiMath from './math.js'
 import * as ApiResources from './resources.js'
 import * as ApiScene from './scene.js'
@@ -9,6 +10,15 @@ import * as ApiValues from './values.js'
 import * as ApiServices from './services.js'
 import * as Raw from 'maker/internal'
 import { SdkReturn } from './checkSdkReturn.js'
+
+interface JsonShape {
+  isNull?: boolean
+  array?: boolean
+  length?: number
+  items?: JsonShape[]
+  keys?: (string | number)[]
+  fields?: Record<string, JsonShape>
+}
 
 /**
  * 将 CloudValue 编码为 JSON 文本，或从文本解析值。
@@ -44,12 +54,154 @@ export class JsonCodec {
       )
     return JsonCodec.scalar(value.native)
   }
+  /**
+   * @internal
+   * @need implementation: impl-json-stringify
+   */
+  public static stringify(
+    this: void,
+    shape: JsonShape | undefined,
+    input: unknown,
+    replacer?: ((this: unknown, key: string, value: unknown) => unknown) | (number | string)[],
+    space?: string | number,
+  ): string | undefined {
+    const gap =
+      typeof space === 'string'
+        ? space.slice(0, 10)
+        : typeof space === 'number'
+          ? ' '.repeat(Math.max(0, Math.min(10, Math.floor(space))))
+          : ''
+    const properties = Array.isArray(replacer)
+      ? replacer
+          .map((item) => String(item))
+          .filter((item, index, keys) => keys.indexOf(item) === index)
+      : undefined
+    const active = new WeakSet<object>()
+    // TSTL 将 null 和 undefined 都编译为 nil。回调原样返回 null 时保留它，显式返回 undefined 时省略字段。
+    const nullValue = {}
+    const convert = (value: unknown, key: string): unknown => {
+      if (
+        typeof value === 'object' &&
+        value !== null &&
+        'toJSON' in value &&
+        typeof value.toJSON === 'function'
+      )
+        return (value as { toJSON(key: string): unknown }).toJSON(key)
+      return value
+    }
+    const members = (
+      value: object,
+      hint: JsonShape | undefined,
+      next: string,
+      encode: typeof write,
+    ): string[] => {
+      const parts: string[] = []
+      const record = value as Record<string, unknown>
+      // Lua 表区分数字键和文本键。顺序来自源码和运行时，查值使用实际键。
+      const names: Record<string, string | number> = {}
+      const keys: string[] = []
+      for (const name of (hint?.keys ?? []).concat(Object.keys(record))) {
+        const key = String(name)
+        if (names[key] === undefined) keys.push(key)
+        names[key] = name
+      }
+      for (const key of properties ?? keys) {
+        const name = names[key] ?? key
+        const field = encode(value, key, record[name], hint?.fields?.[name], next)
+        if (field !== undefined)
+          parts.push(JsonCodec.scalar(key) + (gap.length > 0 ? ': ' : ':') + field)
+      }
+      return parts
+    }
+    const container = (
+      value: object,
+      hint: JsonShape | undefined,
+      indent: string,
+      encode: typeof write,
+    ): string => {
+      if (active.has(value)) throw new TypeError('Converting circular structure to JSON')
+      active.add(value)
+      const next = indent + gap
+      const array =
+        hint?.length !== undefined ||
+        hint?.array ||
+        (hint?.keys === undefined && Array.isArray(value) && value.length > 0)
+      const parts: string[] = array ? [] : members(value, hint, next, encode)
+      if (array) {
+        const values = value as unknown[]
+        const length = hint?.length ?? values.length
+        for (let i = 0; i < length; i++)
+          parts.push(encode(value, String(i), values[i], hint?.items?.[i], next) ?? 'null')
+      }
+      active.delete(value)
+      const body =
+        gap.length > 0 && parts.length > 0
+          ? '\n' + next + parts.join(',\n' + next) + '\n' + indent
+          : parts.join(',')
+      return array ? '[' + body + ']' : '{' + body + '}'
+    }
+    function write(
+      holder: object,
+      key: string,
+      raw: unknown,
+      hint: JsonShape | undefined,
+      indent: string,
+    ): string | undefined {
+      let value = convert(raw, key)
+      if (typeof replacer === 'function') {
+        value = replacer.call(holder, key, value === undefined && hint?.isNull ? nullValue : value)
+        if (value === nullValue) return 'null'
+        if (value === undefined) return undefined
+      }
+      if (value !== raw) hint = undefined
+      if (value === undefined) return hint?.isNull ? 'null' : undefined
+      if (typeof value === 'function') return undefined
+      if (typeof value === 'number') return JsonCodec.numberText(value)
+      if (typeof value !== 'object' || value === null) return JsonCodec.scalar(value)
+      return container(value, hint, indent, write)
+    }
+    return write({ '': input }, '', input, shape, '')
+  }
+  /**
+   * @internal
+   * cjson 将超出整数范围的值截为 int64，部分小数的末位也会变化。
+   * 用 Lua 的 %g 找出能还原原值的最短精度，再按 ECMAScript 的指数区间排版。
+   * @need implementation: impl-json-stringify
+   */
+  private static numberText(value: number): string {
+    if (!Number.isFinite(value)) return 'null'
+    if (value === 0) return '0'
+    if (value < 0) return '-' + JsonCodec.numberText(-value)
+    if (Number.isInteger(value) && value <= Number.MAX_SAFE_INTEGER)
+      return string.format('%.0f', value)
+    let precision = 1
+    let text = string.format('%.1g', value)
+    while (precision < 17 && tonumber(text) !== value) {
+      precision++
+      text = string.format('%.' + String(precision) + 'g', value)
+    }
+    const separator = text.indexOf('e')
+    if (separator < 0) return text
+    const exponent = Number(text.slice(separator + 1))
+    const mantissa = text.slice(0, separator)
+    if (exponent < -6 || exponent >= 21)
+      return mantissa + 'e' + (exponent > 0 ? '+' : '') + String(exponent)
+    const [digits] = string.gsub(mantissa, '%.', '')
+    if (exponent < 0) return '0.' + '0'.repeat(-1 - exponent) + digits
+    return digits + '0'.repeat(exponent + 1 - digits.length)
+  }
   private static scalar(value: unknown): string {
-    return SdkReturn.check(
+    const encoded = SdkReturn.check<string>(
       Raw.cjson.encode(value),
       'cjson.encode .emmylua/__manual_types.d.lua:279 #1',
       { kind: 'string' },
     )
+    if (typeof value !== 'string') return encoded
+    // cjson 的控制字符转义使用大写十六进制。偶数个反斜杠表示原文中的字面文本。
+    const [text] = string.gsub(encoded, '(\\+)(u00[01][A-F])', (slashes, escape) =>
+      slashes.length % 2 === 1 ? slashes + escape.toLowerCase() : slashes + escape,
+    )
+    return text
   }
   /**
    * Decode a JSON string into a Lua value.

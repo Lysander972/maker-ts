@@ -1,6 +1,6 @@
 {
   "name": "maker-ts",
-  "version": "0.1.37",
+  "version": "0.1.38",
   "license": "LGPL-3.0-only",
   "private": true,
   "devEngines": {
@@ -59,7 +59,7 @@
     "prettier": "3.9.10",
     "saxes": "6.0.0",
     "sharp": "0.35.6",
-    "static-oop-for-aot": "0.15.0",
+    "static-oop-for-aot": "0.17.0",
     "tsx": "4.23.13",
     "zod": "4.6.4"
   },
@@ -70,6 +70,7 @@
     "@types/luaparse": "^0.2.13",
     "@types/node": "24.11.1",
     "@types/pngjs": "6.0.5",
+    "@typescript-to-lua/language-extensions": "1.19.0",
     "bundle-require": "5.1.0",
     "dependency-cruiser": "18.2.0",
     "esbuild": "0.28.1",
@@ -82,6 +83,7 @@
     "graphology-types": "0.24.8",
     "jiti": "2.6.1",
     "jscpd": "5.4.3",
+    "lua-types": "2.15.0",
     "luaparse": "0.3.1",
     "npm": "11.19.0",
     "pngjs": "7.0.0",

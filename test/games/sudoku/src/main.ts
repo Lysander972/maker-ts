@@ -20,28 +20,32 @@ interface View {
  * @need implementation: GAME_SUDOKU_IMPL
  */
 export class Game {
+  private board: Board = new Board()
+  private viewportWidth: number = 0
+  private viewportHeight: number = 0
+  private pitch: number = 0
   private constructor() {}
   public static start(): View {
     UI.Init({ theme: 'default-dark', scale: UI.Scale.DESIGN_SHORT_SIDE(480) })
-    let board: Board = new Board()
+    const game: Game = new Game()
     const page: Page = UI.LoadJSON(Screen, {
       erase: (): void => {
-        board.enter(0)
+        game.board.enter(0)
         paint()
       },
       reset: (): void => {
-        board = new Board()
+        game.board = new Board()
         paint()
       },
     })
     const cells: Button[] = []
     const digits: Button[] = []
     const paint = (): void => {
-      page.Find('stats').SetText(board.stats())
-      page.Find('hint').SetText(board.message())
+      page.Find('stats').SetText(game.board.stats())
+      page.Find('hint').SetText(game.board.message())
       cells.forEach((cell: Button, i: number): void => {
-        cell.SetBackgroundColor(board.color(i))
-        const value: number = board.value(i)
+        cell.SetBackgroundColor(game.board.color(i))
+        const value: number = game.board.value(i)
         cell.SetText(value === 0 ? '' : String(value))
       })
     }
@@ -62,7 +66,7 @@ export class Game {
         fontWeight: 'bold',
       })
       cell.OnEvent('click', (): void => {
-        board.select(index)
+        game.board.select(index)
         paint()
       })
       cells.push(cell)
@@ -84,40 +88,37 @@ export class Game {
         textColor: '#ffffff',
       })
       key.OnEvent('click', (): void => {
-        board.enter(value)
+        game.board.enter(value)
         paint()
       })
       digits.push(key)
       page.Find('digits').AddChild(key)
     }
-    let viewportWidth: number = 0
-    let viewportHeight: number = 0
-    let pitch: number = 0
     const layout = (): void => {
-      viewportWidth = UI.GetWidth()
-      viewportHeight = UI.GetHeight()
-      const wide: boolean = viewportWidth >= viewportHeight * 1.24
+      game.viewportWidth = UI.GetWidth()
+      game.viewportHeight = UI.GetHeight()
+      const wide: boolean = game.viewportWidth >= game.viewportHeight * 1.24
       const controls: number = wide
-        ? Math.max(284, Math.min(340, Math.floor(viewportWidth * 0.42)))
-        : viewportWidth - 32
-      const rows: number = wide || viewportHeight >= 800 ? 3 : 1
+        ? Math.max(284, Math.min(340, Math.floor(game.viewportWidth * 0.42)))
+        : game.viewportWidth - 32
+      const rows: number = wide || game.viewportHeight >= 800 ? 3 : 1
       const keyHeight: number = rows === 3 ? 52 : 50
       const keypad: number = rows * keyHeight + (rows - 1) * 8
       const lower: number = keypad + 74
-      const maxWidth: number = viewportWidth - 32 - (wide ? controls + 28 : 0)
-      const compact: boolean = !wide && viewportHeight < 600
+      const maxWidth: number = game.viewportWidth - 32 - (wide ? controls + 28 : 0)
+      const compact: boolean = !wide && game.viewportHeight < 600
       const header: number = compact ? 70 : 106
-      const maxHeight: number = viewportHeight - 32 - (wide ? 0 : header + 12 + lower)
-      pitch = Math.floor(Math.min((maxWidth - 20) / 9, (maxHeight - 20) / 9))
-      const width: number = pitch * 9 + 20
-      const height: number = pitch * 9 + 20
+      const maxHeight: number = game.viewportHeight - 32 - (wide ? 0 : header + 12 + lower)
+      game.pitch = Math.floor(Math.min((maxWidth - 20) / 9, (maxHeight - 20) / 9))
+      const width: number = game.pitch * 9 + 20
+      const height: number = game.pitch * 9 + 20
       const left: number = Math.floor((maxWidth - width) / 2) + 16
       const top: number = wide
-        ? Math.floor((viewportHeight - height) / 2)
+        ? Math.floor((game.viewportHeight - height) / 2)
         : 16 + header + Math.floor((maxHeight - height) / 2)
       const side: number = wide ? left + width + 28 : 16
       const space: number = wide
-        ? (viewportHeight - 94 - lower) / 2
+        ? (game.viewportHeight - 94 - lower) / 2
         : Math.min(52, (maxHeight - height) / 4)
       const heading: number = wide ? Math.floor(space) - 14 : top - header - Math.floor(space)
       const actions: number = wide ? heading + 122 : top + height + 12 + Math.floor(space)
@@ -143,14 +144,14 @@ export class Game {
           height: keyHeight,
         })
       })
-      const offset = (i: number): number => 6 + i * pitch + Math.floor(i / 3) * 4
+      const offset = (i: number): number => 6 + i * game.pitch + Math.floor(i / 3) * 4
       cells.forEach((cell: Button, i: number): void => {
         const style: CellStyle = {
           left: offset(i % 9),
           top: offset(Math.floor(i / 9)),
-          width: pitch - 2,
-          height: pitch - 2,
-          fontSize: Math.floor(pitch * 0.48),
+          width: game.pitch - 2,
+          height: game.pitch - 2,
+          fontSize: Math.floor(game.pitch * 0.48),
         }
         cell.SetStyle(style)
       })
@@ -159,13 +160,13 @@ export class Game {
     layout()
     paint()
     Events.SubscribeToEvent('Update', (): void => {
-      if (UI.GetWidth() !== viewportWidth || UI.GetHeight() !== viewportHeight) layout()
+      if (UI.GetWidth() !== game.viewportWidth || UI.GetHeight() !== game.viewportHeight) layout()
       for (let n: number = 1; n <= 9; n += 1) {
         if (
           Input.instance.GetKeyPress(Key.KEY_1 + (n - 1)) ||
           Input.instance.GetKeyPress(Key.KEY_KP_1 + (n - 1))
         ) {
-          board.enter(n)
+          game.board.enter(n)
           paint()
           return
         }
@@ -176,18 +177,18 @@ export class Game {
         Input.instance.GetKeyPress(Key.KEY_BACKSPACE) ||
         Input.instance.GetKeyPress(Key.KEY_DELETE)
       ) {
-        board.enter(0)
+        game.board.enter(0)
         paint()
         return
       }
-      if (Input.instance.GetKeyPress(Key.KEY_LEFT)) board.step(-1, 0)
-      else if (Input.instance.GetKeyPress(Key.KEY_RIGHT)) board.step(1, 0)
-      else if (Input.instance.GetKeyPress(Key.KEY_UP)) board.step(0, -1)
-      else if (Input.instance.GetKeyPress(Key.KEY_DOWN)) board.step(0, 1)
-      else if (Input.instance.GetKeyPress(Key.KEY_R)) board = new Board()
+      if (Input.instance.GetKeyPress(Key.KEY_LEFT)) game.board.step(-1, 0)
+      else if (Input.instance.GetKeyPress(Key.KEY_RIGHT)) game.board.step(1, 0)
+      else if (Input.instance.GetKeyPress(Key.KEY_UP)) game.board.step(0, -1)
+      else if (Input.instance.GetKeyPress(Key.KEY_DOWN)) game.board.step(0, 1)
+      else if (Input.instance.GetKeyPress(Key.KEY_R)) game.board = new Board()
       else return
       paint()
     })
-    return { page, cells, digits, state: (): Board => board }
+    return { page, cells, digits, state: (): Board => game.board }
   }
 }

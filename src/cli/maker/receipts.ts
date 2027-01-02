@@ -60,6 +60,9 @@ export class ReceiptFields {
  * 只在响应边界解开 MCP 文本。下游按命令读取有用字段，保留原始对象供工作台使用。
  * @need implementation: impl-maker-workspace-commands
  */
+interface ReceiptStatus {
+  failed: boolean
+}
 export interface Render {
   (value: ReceiptFields, input: ReceiptFields, advise: (result: ReceiptFields) => void): string
 }
@@ -564,6 +567,9 @@ export class MakerReceipt {
     )
   }
 
+  /**
+   * @fallback 未列出提交阶段提示的模式只展示实际提交回执。
+   */
   public static submission(
     this: void,
     v: ReceiptFields,
@@ -644,7 +650,7 @@ export class MakerReceipt {
     const hints: Set<string> = new Set<string>()
     const envelope: ReceiptFields = MakerReceipt.record(result)
     const request: ReceiptFields = MakerReceipt.record(input)
-    let failed: boolean = envelope.matches('isError', true)
+    const status: ReceiptStatus = { failed: envelope.matches('isError', true) }
     const advise = (value: ReceiptFields): void => {
       for (const hint of MakerReceipt.guidance(value).split('\n'))
         if (hint.length > 0) hints.add(MakerReceipt.plainMessage(renderText(hint)))
@@ -668,7 +674,7 @@ export class MakerReceipt {
       unpack(MakerReceipt.record(value))
     }
     const unpack = (v: ReceiptFields): void => {
-      if (v.matches('isError', true)) failed = true
+      if (v.matches('isError', true)) status.failed = true
       advise(v)
       const message: string = v.rawText('message')
       const results: Option<NonNullable<z.util.JSONType>> = v.json('results')
@@ -708,9 +714,9 @@ export class MakerReceipt {
             file.object('download').matches('success', false) ||
             file.text('localPersistenceError').length > 0,
         )
-      if (error) failed = true
+      if (error) status.failed = true
       const summary: string = render(v, request, advise)
-      const diagnostic: string = failed ? MakerReceipt.problem(v) : v.text('message')
+      const diagnostic: string = status.failed ? MakerReceipt.problem(v) : v.text('message')
       const detail: string = MakerReceipt.lines(
         summary,
         MakerReceipt.plainMessage(renderText(diagnostic)),
@@ -726,13 +732,13 @@ export class MakerReceipt {
       [...messages].flatMap((m: string): string[] => m.split('\n')),
     )
     return {
-      ok: !failed,
+      ok: !status.failed,
       summary: MakerReceipt.firstText(
         MakerReceipt.lines(
           ...messages,
           ...[...hints].filter((hint: string): boolean => !shown.has(hint)),
         ),
-        failed ? 'Maker 操作失败' : '操作完成',
+        status.failed ? 'Maker 操作失败' : '操作完成',
       ),
     }
   }
@@ -791,6 +797,9 @@ export class MakerReceipt {
     }
   }
 
+  /**
+   * @fallback 状态和日志查询没有操作完成提示，留空以直接展示查询结果。
+   */
   public static runtime(action: string, value: Values): string {
     const v: ReceiptFields = MakerReceipt.record(value)
     const state: ReceiptFields = v.object('installation')
