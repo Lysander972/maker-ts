@@ -1,8 +1,7 @@
 import { Option } from 'static-oop-for-aot';
 import { Node, LuaScriptInstance, Scene } from './scene.js';
-import { VariantMap, type File, type VectorBuffer, Deserializer, Serializer } from './resources.js';
+import { VariantMap, type File, type VectorBuffer, Deserializer, Serializer, EngineObject } from './resources.js';
 import { CloudValue } from './services.js';
-import { EngineObject } from './pointers.js';
 import { StringHash } from './math.js';
 /**
  * Internal event handler class (not directly used in Lua scripting)
@@ -72,15 +71,8 @@ export declare class ScriptInstance {
     UnsubscribeFromAllEventsExcept(names: ReadonlyArray<string>): void;
     /** 检查是否已订阅指定事件，可按发送者限定范围。 */
     HasSubscribedToEvent(name: string, sender?: Node): boolean;
-    /**
-     * Create a new script object class that inherits from LuaScriptObject
-     * Usage:
-     *   MyClass = ScriptObject()
-     *   function MyClass:Start() ... end
-     *   function MyClass:Update(timeStep) ... end
-     * @returns A new script object class
-     */
-    static create(): ScriptInstance;
+    /** 声明可按名称挂载到节点的脚本原型。 */
+    static register(name: string): void;
     /** 在节点上创建脚本对象。创建失败时返回空 Option。 */
     static createOnNode(...args: [node: Node, type: string]): Option<ScriptInstance>;
     /** 在节点上创建脚本对象。创建失败时返回空 Option。 */

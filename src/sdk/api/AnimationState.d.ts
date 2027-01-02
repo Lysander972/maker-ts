@@ -47,12 +47,20 @@ declare module 'maker/internal' {
     GetBlendMode(): AnimationBlendMode
   }
   const AnimationState: {
+    /** @luaParameterTypes AnimatedModel,Animation */
     (model: AnimatedModel, animation: Animation): AnimationState
+    /** @luaParameterTypes Node,Animation */
     (node: Node, animation: Animation): AnimationState
     (): AnimationState
-    /** @noSelf */
+    /**
+     * @luaParameterTypes AnimatedModel,Animation
+     * @noSelf
+     */
     'new'(model: AnimatedModel, animation: Animation): AnimationState
-    /** @noSelf */
+    /**
+     * @luaParameterTypes Node,Animation
+     * @noSelf
+     */
     'new'(node: Node, animation: Animation): AnimationState
     /** @noSelf */
     'new'(): AnimationState

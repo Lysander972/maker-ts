@@ -1,15 +1,14 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { DevKit } from '../src/sdk/DevKit.ts'
+import { MakerVendor } from '../src/infrastructure/maker/vendor.ts'
 import { UiPatches } from './maker-ui-patches.ts'
-import type { MakerUiInput } from './maker-ui.ts'
+import { MakerUiInput } from './maker-ui.ts'
 
 /**
  * @need verification: verification-author-types
  */
-const root = 'workspaces/maker-empty-sdk/'
-export const raw: ReturnType<typeof MakerUiInput.read> = JSON.parse(
-  readFileSync(root + 'ui.json', 'utf8'),
-)
+export const kit = await DevKit.load(MakerVendor.load())
+export const raw = MakerUiInput.read(kit)
 export const input = UiPatches.apply(raw)
 const layout = 'number | `${number}%` | "auto"'
 const color = 'string | readonly [number,number,number,number?]'
@@ -58,7 +57,11 @@ export class UiContract {
     if (type.endsWith('?')) return UiContract.valueType(type.slice(0, -1)) + ' | undefined'
     if (type in input.components) {
       if (type === 'Button' || type === 'Widget') return 'MakerRuntime' + type
-      return 'MakerRuntimeWidget & { readonly props: Maker' + type + 'Props }'
+      return (
+        'MakerRuntimeWidget & {\n/** 当前控件实例的属性集合。 */\nreadonly props: Maker' +
+        type +
+        'Props }'
+      )
     }
     assert.ok(
       type.replace('UI.', '').charAt(0).toUpperCase() === type.replace('UI.', '').charAt(0),

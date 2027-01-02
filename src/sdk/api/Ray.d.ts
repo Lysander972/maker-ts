@@ -16,12 +16,20 @@ declare module 'maker/internal' {
     Transformed(transform: Matrix3x4): Ray
   }
   const Ray: {
+    /** @luaParameterTypes Vector3,Vector3 */
     (origin: Vector3, direction: Vector3): Ray
+    /** @luaParameterTypes Ray */
     (ray: Ray): Ray
     (): Ray
-    /** @noSelf */
+    /**
+     * @luaParameterTypes Vector3,Vector3
+     * @noSelf
+     */
     'new'(origin: Vector3, direction: Vector3): Ray
-    /** @noSelf */
+    /**
+     * @luaParameterTypes Ray
+     * @noSelf
+     */
     'new'(ray: Ray): Ray
     /** @noSelf */
     'new'(): Ray

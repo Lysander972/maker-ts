@@ -596,16 +596,21 @@ export class StaticResources {
     const source: string = declaration.getSourceFile().fileName
     if (source.endsWith('.tsx') && !node.getSourceFile().fileName.endsWith('.tsx'))
       return [this.diagnostic(node.expression, '静态页面请通过 UI.LoadJSON 加载')]
-    const resource: Option<string> = StaticResources.resourceMethod(declaration)
-    if (resource.isNone()) return []
-    const method: string = resource.value
-    if (!StaticResources.fileMethods.has(method) && !StaticResources.resourceMethods.has(method))
-      return []
-    const argument: Option<ts.Expression> = Option.fromUndefined(
-      node.arguments[StaticResources.fileMethods.has(method) ? 0 : 1],
-    )
+    const index: Option<number> = StaticResources.assetArgument(declaration)
+    if (index.isNone()) return []
+    assert.ok(ts.isMethodDeclaration(declaration))
+    const method: string = declaration.name.getText()
+    const argument: Option<ts.Expression> = Option.fromUndefined(node.arguments[index.value])
     if (argument.isNone() || this.isAsset(argument.value, checker)) return []
     return [this.diagnostic(argument.value, method + ' 的文件资源须从 maker/assets 静态索引取值')]
+  }
+  public static assetArgument(
+    declaration: NonNullable<ts.Signature['declaration']>,
+  ): Option<number> {
+    const resource: Option<string> = StaticResources.resourceMethod(declaration)
+    if (resource.isNone()) return Option.None()
+    if (StaticResources.fileMethods.has(resource.value)) return Option.Some(0)
+    return StaticResources.resourceMethods.has(resource.value) ? Option.Some(1) : Option.None()
   }
   private static readonly fileMethods: ReadonlySet<string> = new Set([
     'GetFile',

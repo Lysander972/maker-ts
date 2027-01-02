@@ -8,7 +8,7 @@ import type { MakerApiEntry } from '../MakerApiFacts.ts'
 // ---@return boolean
 // ---@param indendation? string
 // ---@return string
-// ---@return JSONValue
+// ---@return JSONValue # const
 // ---@param fileName string
 // ---@param indentation? string
 // ---@return boolean
@@ -79,7 +79,7 @@ export class SourceFacts {
       documentation: '',
       invocation: 'instance',
       declaration: 'JSONFile:GetRoot() end',
-      annotations: ['@return JSONValue'],
+      annotations: ['@return JSONValue # const'],
     },
     {
       source: '.emmylua/JSONFile.d.lua',

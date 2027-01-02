@@ -1,291 +1,72 @@
-import * as ApiMath from './math.js'
-import * as ApiResources from './resources.js'
+import {
+  Animatable,
+  EngineObject,
+  RefCounted,
+  Variant,
+  Animation,
+  AnimationSet2D,
+  Audio,
+  AudioBiquadEffect,
+  AudioBuffer,
+  AudioCompressorEffect,
+  AudioEffect,
+  AudioGainEffect,
+  AudioReverbEffect,
+  AudioSoftClipEffect,
+  BlendSpace1D,
+  BlendSpace2D,
+  BlendSpaceBase,
+  BlendSpaceResource,
+  CPUTexture,
+  CascadeParticleSystem,
+  ColorLUT,
+  File,
+  FileSystem,
+  Font,
+  Geometry,
+  Image,
+  IndexBuffer,
+  JSONFile,
+  Material,
+  Model,
+  ObjectAnimation,
+  PackageFile,
+  ParticleEffect,
+  ParticleEffect2D,
+  Pass,
+  PrefabResource,
+  Resource,
+  ResourceWithMetadata,
+  Serializable,
+  Sound,
+  Sprite2D,
+  SpriteSheet2D,
+  SurfaceShader,
+  SvgElement,
+  SvgInstance,
+  SvgResource,
+  Technique,
+  Texture,
+  Texture2D,
+  Texture2DArray,
+  Texture3D,
+  TextureCube,
+  TmxFile2D,
+  ValueAnimation,
+  VertexBuffer,
+  VideoTexture,
+  VoxelModel,
+  WaterViewState,
+  XMLFile,
+} from './resources.js'
+
 import * as Raw from 'maker/internal'
 import { SdkReturn } from './checkSdkReturn.js'
-import * as Resources from './resources.js'
+
 import * as SceneObjects from './scene.js'
 import * as Rendering from './rendering.js'
 import * as Services from './services.js'
 import * as Widgets from './widgets.js'
-import * as Events from './events.js'
-import { ObjectAnimation, ValueAnimation, Variant } from './resources.js'
-/**
- * 由引擎按引用计数管理生命周期的对象。
- * @need implementation: impl-sdk-option-boundary
- * @need implementation: impl-sdk-return-contract
- */
-export class RefCounted {
-  /** @internal */
-  public readonly native: Raw.RefCounted
-  private constructor(value: Raw.RefCounted) {
-    this.native = value
-  }
-  /** @internal */
-  public static wrap(value: Raw.RefCounted): RefCounted {
-    return new RefCounted(value)
-  }
-  /**
-   * Manually delete the C++ object (tolua++ method)
-   * This is needed for objects returned from functions that transfer ownership to Lua
-   */
-  public delete(): void {
-    this.native.delete()
-  }
-}
-
-/**
- * 支持事件收发和类型查询的引擎对象。
- * @need implementation: impl-sdk-option-boundary
- * @need implementation: impl-sdk-return-contract
- */
-export class EngineObject {
-  /** @internal */
-  public readonly native: Raw.Object
-  private constructor(value: Raw.Object) {
-    this.native = value
-  }
-  /** @internal */
-  public static wrap(value: Raw.Object): EngineObject {
-    return new EngineObject(value)
-  }
-  /** The EngineObject type name. */
-  public get typeName(): string {
-    return this.native.typeName
-  }
-  /** The EngineObject category. */
-  public get category(): string {
-    return this.native.category
-  }
-  /** 返回引擎注册的类型名称。 */
-  public GetTypeName(): string {
-    return Services.FontManager.objectTypeName(this.native)
-  }
-  /** Return EngineObject category. */
-  public GetCategory(): string {
-    return SdkReturn.check(
-      this.native.GetCategory(),
-      'Object:GetCategory .emmylua/Object.d.lua:17 #1',
-      { kind: 'string' },
-    )
-  }
-  /** Set EngineObject block events. */
-  public SetBlockEvents(block: boolean): void {
-    const [result] = this.native.SetBlockEvents(block)
-    SdkReturn.check(result, 'Object:SetBlockEvents .emmylua/Object.d.lua:21 #1', { kind: 'nil' })
-  }
-  /** Return EngineObject block events. */
-  public GetBlockEvents(): boolean {
-    return SdkReturn.check(
-      this.native.GetBlockEvents(),
-      'Object:GetBlockEvents .emmylua/Object.d.lua:24 #1',
-      { kind: 'boolean' },
-    )
-  }
-  /** 释放当前对象持有的资源。 */
-  public Dispose(): void {
-    const [result] = this.native.Dispose()
-    SdkReturn.check(result, 'Object:Dispose .emmylua/Object.d.lua:27 #1', {
-      kind: 'nil',
-    })
-  }
-  /** Check for subscribed to event on EngineObject. */
-  public HasSubscribedToEvent(eventName: string): boolean {
-    return SdkReturn.check(
-      this.native.HasSubscribedToEvent(eventName),
-      'Object:HasSubscribedToEvent .emmylua/Object.d.lua:36 #1',
-      { kind: 'boolean' },
-    )
-  }
-  /** The EngineObject type. */
-  public get type(): ApiMath.StringHash {
-    return ApiMath.StringHash.read(this.native.type)
-  }
-
-  /** 返回当前值的类型标识。 */
-  public GetType(): ApiMath.StringHash {
-    return ApiMath.StringHash.read(
-      SdkReturn.check(this.native.GetType(), 'Object:GetType .emmylua/Object.d.lua:11 #1', {
-        kind: 'union',
-        alternatives: [{ kind: 'StringHash', classes: ['StringHash'] }, { kind: 'string' }],
-      }),
-    )
-  }
-
-  /** Check for subscribed to event from on EngineObject. */
-  public HasSubscribedToEventFrom(sender: EngineObject, eventName: string): boolean {
-    return SdkReturn.check(
-      this.native.HasSubscribedToEvent(sender.native, eventName),
-      'Object:HasSubscribedToEvent .emmylua/Object.d.lua:41 #1',
-      { kind: 'boolean' },
-    )
-  }
-
-  /** Send EngineObject event. */
-  public SendEvent(name: string, data?: Resources.VariantMap): void {
-    const [result] = this.native.SendEvent(name, data?.native)
-    SdkReturn.check(result, 'Object:SendEvent .emmylua/Object.d.lua:32 #1', { kind: 'nil' })
-  }
-}
-
-/**
- * Animatable，继承自 Serializable。
- * @need implementation: impl-sdk-option-boundary
- * @need implementation: impl-sdk-return-contract
- */
-export class Animatable {
-  /** @internal */
-  public readonly native: Raw.Animatable
-  private constructor(value: Raw.Animatable) {
-    this.native = value
-  }
-  /** @internal */
-  public static wrap(value: Raw.Animatable): Animatable {
-    return new Animatable(value)
-  }
-  /** 是否启用了动画。 */
-  public get animationEnabled(): boolean {
-    return this.native.animationEnabled
-  }
-  /** Enable or disable animation for Animatable. */
-  public set animationEnabled(value: boolean) {
-    this.native.animationEnabled = value
-  }
-  /** The Animatable object animation. */
-  public get objectAnimation(): ObjectAnimation {
-    return ObjectAnimation.wrap(this.native.objectAnimation)
-  }
-  /** Set the Animatable object animation. */
-  public set objectAnimation(value: ObjectAnimation) {
-    this.native.objectAnimation = value.native
-  }
-  /** Set Animatable animation enabled. */
-  public SetAnimationEnabled(enable: boolean): void {
-    const [result] = this.native.SetAnimationEnabled(enable)
-    SdkReturn.check(result, 'Animatable:SetAnimationEnabled .emmylua/Animatable.d.lua:12 #1', {
-      kind: 'nil',
-    })
-  }
-  /** Set Animatable animation time. */
-  public SetAnimationTime(time: number): void {
-    const [result] = this.native.SetAnimationTime(time)
-    SdkReturn.check(result, 'Animatable:SetAnimationTime .emmylua/Animatable.d.lua:16 #1', {
-      kind: 'nil',
-    })
-  }
-  /** Set Animatable object animation. */
-  public SetObjectAnimation(objectAnimation: ObjectAnimation): void {
-    const [result] = this.native.SetObjectAnimation(objectAnimation.native)
-    SdkReturn.check(result, 'Animatable:SetObjectAnimation .emmylua/Animatable.d.lua:20 #1', {
-      kind: 'nil',
-    })
-  }
-  /** Set Animatable attribute animation. */
-  public SetAttributeAnimation(
-    name: string,
-    attributeAnimation: ValueAnimation,
-    ...options: [wrapMode?: number, speed?: number]
-  ): void {
-    const [result] = this.native.SetAttributeAnimation(name, attributeAnimation.native, ...options)
-    SdkReturn.check(result, 'Animatable:SetAttributeAnimation .emmylua/Animatable.d.lua:27 #1', {
-      kind: 'nil',
-    })
-  }
-  /** Set Animatable attribute animation wrap mode. */
-  public SetAttributeAnimationWrapMode(name: string, wrapMode: number): void {
-    const [result] = this.native.SetAttributeAnimationWrapMode(name, wrapMode)
-    SdkReturn.check(
-      result,
-      'Animatable:SetAttributeAnimationWrapMode .emmylua/Animatable.d.lua:32 #1',
-      { kind: 'nil' },
-    )
-  }
-  /** Set Animatable attribute animation speed. */
-  public SetAttributeAnimationSpeed(name: string, speed: number): void {
-    const [result] = this.native.SetAttributeAnimationSpeed(name, speed)
-    SdkReturn.check(
-      result,
-      'Animatable:SetAttributeAnimationSpeed .emmylua/Animatable.d.lua:37 #1',
-      { kind: 'nil' },
-    )
-  }
-  /** Set Animatable attribute animation time. */
-  public SetAttributeAnimationTime(name: string, time: number): void {
-    const [result] = this.native.SetAttributeAnimationTime(name, time)
-    SdkReturn.check(
-      result,
-      'Animatable:SetAttributeAnimationTime .emmylua/Animatable.d.lua:42 #1',
-      {
-        kind: 'nil',
-      },
-    )
-  }
-  /** Remove Animatable object animation. */
-  public RemoveObjectAnimation(): void {
-    const [result] = this.native.RemoveObjectAnimation()
-    SdkReturn.check(result, 'Animatable:RemoveObjectAnimation .emmylua/Animatable.d.lua:45 #1', {
-      kind: 'nil',
-    })
-  }
-  /** Remove Animatable attribute animation. */
-  public RemoveAttributeAnimation(name: string): void {
-    const [result] = this.native.RemoveAttributeAnimation(name)
-    SdkReturn.check(result, 'Animatable:RemoveAttributeAnimation .emmylua/Animatable.d.lua:49 #1', {
-      kind: 'nil',
-    })
-  }
-  /** Return Animatable animation enabled. */
-  public GetAnimationEnabled(): boolean {
-    return SdkReturn.check(
-      this.native.GetAnimationEnabled(),
-      'Animatable:GetAnimationEnabled .emmylua/Animatable.d.lua:52 #1',
-      { kind: 'boolean' },
-    )
-  }
-  /** Return Animatable object animation. */
-  public GetObjectAnimation(): ObjectAnimation {
-    return ObjectAnimation.wrap(
-      SdkReturn.check(
-        this.native.GetObjectAnimation(),
-        'Animatable:GetObjectAnimation .emmylua/Animatable.d.lua:55 #1',
-        { kind: 'ObjectAnimation', classes: ['ObjectAnimation'] },
-      ),
-    )
-  }
-  /** Return Animatable attribute animation. */
-  public GetAttributeAnimation(name: string): ValueAnimation {
-    return ValueAnimation.wrap(
-      SdkReturn.check(
-        this.native.GetAttributeAnimation(name),
-        'Animatable:GetAttributeAnimation .emmylua/Animatable.d.lua:59 #1',
-        { kind: 'ValueAnimation', classes: ['ValueAnimation'] },
-      ),
-    )
-  }
-  /** Return Animatable attribute animation wrap mode. */
-  public GetAttributeAnimationWrapMode(name: string): number {
-    return SdkReturn.check(
-      this.native.GetAttributeAnimationWrapMode(name),
-      'Animatable:GetAttributeAnimationWrapMode .emmylua/Animatable.d.lua:63 #1',
-      { kind: 'integer' },
-    )
-  }
-  /** Return Animatable attribute animation speed. */
-  public GetAttributeAnimationSpeed(name: string): number {
-    return SdkReturn.check(
-      this.native.GetAttributeAnimationSpeed(name),
-      'Animatable:GetAttributeAnimationSpeed .emmylua/Animatable.d.lua:67 #1',
-      { kind: 'number' },
-    )
-  }
-  /** Return Animatable attribute animation time. */
-  public GetAttributeAnimationTime(name: string): number {
-    return SdkReturn.check(
-      this.native.GetAttributeAnimationTime(name),
-      'Animatable:GetAttributeAnimationTime .emmylua/Animatable.d.lua:71 #1',
-      { kind: 'number' },
-    )
-  }
-}
 
 /**
  * Parameter context，继承自 Object。
@@ -293,6 +74,10 @@ export class Animatable {
  * @need implementation: impl-sdk-return-contract
  */
 export class ParameterContext {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): EngineObject {
+    return EngineObject.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.ParameterContext
   private constructor(value: Raw.ParameterContext) {
@@ -415,7 +200,7 @@ export class ParameterContext {
     })
   }
   /** 写入当前值。 */
-  public SetValue(name: string, value: ApiResources.Variant): void {
+  public SetValue(name: string, value: Variant): void {
     const [result] = this.native.SetValue(name, value.native)
     SdkReturn.check(result, 'ParameterContext:SetValue .emmylua/ParameterContext.d.lua:69 #1', {
       kind: 'nil',
@@ -426,7 +211,7 @@ export class ParameterContext {
   public DefineParameter(
     name: string,
     kind: number,
-    value?: Resources.Variant,
+    value?: Variant,
     min?: number,
     max?: number,
   ): void {
@@ -450,49 +235,49 @@ interface PointerTypes {
   /** 以类型名 AnimatedSprite2D 查询时返回的引擎对象类型。 */
   readonly AnimatedSprite2D: SceneObjects.AnimatedSprite2D
   /** 以类型名 Animation 查询时返回的引擎对象类型。 */
-  readonly Animation: Resources.Animation
+  readonly Animation: Animation
   /** 以类型名 AnimationController 查询时返回的引擎对象类型。 */
   readonly AnimationController: SceneObjects.AnimationController
   /** 以类型名 AnimationSet2D 查询时返回的引擎对象类型。 */
-  readonly AnimationSet2D: Resources.AnimationSet2D
+  readonly AnimationSet2D: AnimationSet2D
   /** 以类型名 AnimationStateMachine 查询时返回的引擎对象类型。 */
   readonly AnimationStateMachine: SceneObjects.AnimationStateMachine
   /** 以类型名 Audio 查询时返回的引擎对象类型。 */
-  readonly Audio: Resources.Audio
+  readonly Audio: Audio
   /** 以类型名 AudioBiquadEffect 查询时返回的引擎对象类型。 */
-  readonly AudioBiquadEffect: Resources.AudioBiquadEffect
+  readonly AudioBiquadEffect: AudioBiquadEffect
   /** 以类型名 AudioBuffer 查询时返回的引擎对象类型。 */
-  readonly AudioBuffer: Resources.AudioBuffer
+  readonly AudioBuffer: AudioBuffer
   /** 以类型名 AudioCompressorEffect 查询时返回的引擎对象类型。 */
-  readonly AudioCompressorEffect: Resources.AudioCompressorEffect
+  readonly AudioCompressorEffect: AudioCompressorEffect
   /** 以类型名 AudioEffect 查询时返回的引擎对象类型。 */
-  readonly AudioEffect: Resources.AudioEffect
+  readonly AudioEffect: AudioEffect
   /** 以类型名 AudioGainEffect 查询时返回的引擎对象类型。 */
-  readonly AudioGainEffect: Resources.AudioGainEffect
+  readonly AudioGainEffect: AudioGainEffect
   /** 以类型名 AudioReverbEffect 查询时返回的引擎对象类型。 */
-  readonly AudioReverbEffect: Resources.AudioReverbEffect
+  readonly AudioReverbEffect: AudioReverbEffect
   /** 以类型名 AudioSoftClipEffect 查询时返回的引擎对象类型。 */
-  readonly AudioSoftClipEffect: Resources.AudioSoftClipEffect
+  readonly AudioSoftClipEffect: AudioSoftClipEffect
   /** 以类型名 BillboardSet 查询时返回的引擎对象类型。 */
   readonly BillboardSet: SceneObjects.BillboardSet
   /** 以类型名 BlendSpace1D 查询时返回的引擎对象类型。 */
-  readonly BlendSpace1D: Resources.BlendSpace1D
+  readonly BlendSpace1D: BlendSpace1D
   /** 以类型名 BlendSpace2D 查询时返回的引擎对象类型。 */
-  readonly BlendSpace2D: Resources.BlendSpace2D
+  readonly BlendSpace2D: BlendSpace2D
   /** 以类型名 BlendSpaceBase 查询时返回的引擎对象类型。 */
-  readonly BlendSpaceBase: Resources.BlendSpaceBase
+  readonly BlendSpaceBase: BlendSpaceBase
   /** 以类型名 BlendSpaceResource 查询时返回的引擎对象类型。 */
-  readonly BlendSpaceResource: Resources.BlendSpaceResource
+  readonly BlendSpaceResource: BlendSpaceResource
   /** 以类型名 BorderImage 查询时返回的引擎对象类型。 */
   readonly BorderImage: Widgets.BorderImage
   /** 以类型名 Button 查询时返回的引擎对象类型。 */
   readonly Button: Widgets.Button
   /** 以类型名 CPUTexture 查询时返回的引擎对象类型。 */
-  readonly CPUTexture: Resources.CPUTexture
+  readonly CPUTexture: CPUTexture
   /** 以类型名 Camera 查询时返回的引擎对象类型。 */
   readonly Camera: SceneObjects.Camera
   /** 以类型名 CascadeParticleSystem 查询时返回的引擎对象类型。 */
-  readonly CascadeParticleSystem: Resources.CascadeParticleSystem
+  readonly CascadeParticleSystem: CascadeParticleSystem
   /** 以类型名 CascadeParticleSystemInstance 查询时返回的引擎对象类型。 */
   readonly CascadeParticleSystemInstance: SceneObjects.CascadeParticleSystemInstance
   /** 以类型名 CharacterComponent 查询时返回的引擎对象类型。 */
@@ -514,7 +299,7 @@ interface PointerTypes {
   /** 以类型名 CollisionShape2D 查询时返回的引擎对象类型。 */
   readonly CollisionShape2D: SceneObjects.CollisionShape2D
   /** 以类型名 ColorLUT 查询时返回的引擎对象类型。 */
-  readonly ColorLUT: Resources.ColorLUT
+  readonly ColorLUT: ColorLUT
   /** 以类型名 Component 查询时返回的引擎对象类型。 */
   readonly Component: SceneObjects.Component
   /** 以类型名 ComputeBuffer 查询时返回的引擎对象类型。 */
@@ -590,17 +375,17 @@ interface PointerTypes {
   /** 以类型名 FFTWaterSurface 查询时返回的引擎对象类型。 */
   readonly FFTWaterSurface: SceneObjects.FFTWaterSurface
   /** 以类型名 File 查询时返回的引擎对象类型。 */
-  readonly File: Resources.File
+  readonly File: File
   /** 以类型名 FileSelector 查询时返回的引擎对象类型。 */
   readonly FileSelector: Services.FileSelector
   /** 以类型名 FileSystem 查询时返回的引擎对象类型。 */
-  readonly FileSystem: Resources.FileSystem
+  readonly FileSystem: FileSystem
   /** 以类型名 Font 查询时返回的引擎对象类型。 */
-  readonly Font: Resources.Font
+  readonly Font: Font
   /** 以类型名 FontManager 查询时返回的引擎对象类型。 */
   readonly FontManager: Services.FontManager
   /** 以类型名 Geometry 查询时返回的引擎对象类型。 */
-  readonly Geometry: Resources.Geometry
+  readonly Geometry: Geometry
   /** 以类型名 GerstnerWaterSurface 查询时返回的引擎对象类型。 */
   readonly GerstnerWaterSurface: SceneObjects.GerstnerWaterSurface
   /** 以类型名 Graphics 查询时返回的引擎对象类型。 */
@@ -622,13 +407,13 @@ interface PointerTypes {
   /** 以类型名 IKSolver 查询时返回的引擎对象类型。 */
   readonly IKSolver: SceneObjects.IKSolver
   /** 以类型名 Image 查询时返回的引擎对象类型。 */
-  readonly Image: Resources.Image
+  readonly Image: Image
   /** 以类型名 IndexBuffer 查询时返回的引擎对象类型。 */
-  readonly IndexBuffer: Resources.IndexBuffer
+  readonly IndexBuffer: IndexBuffer
   /** 以类型名 Input 查询时返回的引擎对象类型。 */
   readonly Input: Services.Input
   /** 以类型名 JSONFile 查询时返回的引擎对象类型。 */
-  readonly JSONFile: Resources.JSONFile
+  readonly JSONFile: JSONFile
   /** 以类型名 KawaiiPhysics 查询时返回的引擎对象类型。 */
   readonly KawaiiPhysics: SceneObjects.KawaiiPhysics
   /** 以类型名 KinematicCharacterController 查询时返回的引擎对象类型。 */
@@ -650,7 +435,7 @@ interface PointerTypes {
   /** 以类型名 LuaScriptInstance 查询时返回的引擎对象类型。 */
   readonly LuaScriptInstance: SceneObjects.LuaScriptInstance
   /** 以类型名 Material 查询时返回的引擎对象类型。 */
-  readonly Material: Resources.Material
+  readonly Material: Material
   /** 以类型名 Menu 查询时返回的引擎对象类型。 */
   readonly Menu: Widgets.Menu
   /** 以类型名 MergedStaticModel 查询时返回的引擎对象类型。 */
@@ -658,7 +443,7 @@ interface PointerTypes {
   /** 以类型名 MessageBox 查询时返回的引擎对象类型。 */
   readonly MessageBox: Widgets.MessageBox
   /** 以类型名 Model 查询时返回的引擎对象类型。 */
-  readonly Model: Resources.Model
+  readonly Model: Model
   /** 以类型名 NamedPipe 查询时返回的引擎对象类型。 */
   readonly NamedPipe: Services.NamedPipe
   /** 以类型名 NavArea 查询时返回的引擎对象类型。 */
@@ -674,7 +459,7 @@ interface PointerTypes {
   /** 以类型名 Object 查询时返回的引擎对象类型。 */
   readonly Object: EngineObject
   /** 以类型名 ObjectAnimation 查询时返回的引擎对象类型。 */
-  readonly ObjectAnimation: Resources.ObjectAnimation
+  readonly ObjectAnimation: ObjectAnimation
   /** 以类型名 Obstacle 查询时返回的引擎对象类型。 */
   readonly Obstacle: SceneObjects.Obstacle
   /** 以类型名 Octree 查询时返回的引擎对象类型。 */
@@ -682,21 +467,21 @@ interface PointerTypes {
   /** 以类型名 OffMeshConnection 查询时返回的引擎对象类型。 */
   readonly OffMeshConnection: SceneObjects.OffMeshConnection
   /** 以类型名 PackageFile 查询时返回的引擎对象类型。 */
-  readonly PackageFile: Resources.PackageFile
+  readonly PackageFile: PackageFile
   /** 以类型名 Paintable 查询时返回的引擎对象类型。 */
   readonly Paintable: SceneObjects.Paintable
   /** 以类型名 ParameterContext 查询时返回的引擎对象类型。 */
   readonly ParameterContext: ParameterContext
   /** 以类型名 ParticleEffect 查询时返回的引擎对象类型。 */
-  readonly ParticleEffect: Resources.ParticleEffect
+  readonly ParticleEffect: ParticleEffect
   /** 以类型名 ParticleEffect2D 查询时返回的引擎对象类型。 */
-  readonly ParticleEffect2D: Resources.ParticleEffect2D
+  readonly ParticleEffect2D: ParticleEffect2D
   /** 以类型名 ParticleEmitter 查询时返回的引擎对象类型。 */
   readonly ParticleEmitter: SceneObjects.ParticleEmitter
   /** 以类型名 ParticleEmitter2D 查询时返回的引擎对象类型。 */
   readonly ParticleEmitter2D: SceneObjects.ParticleEmitter2D
   /** 以类型名 Pass 查询时返回的引擎对象类型。 */
-  readonly Pass: Resources.Pass
+  readonly Pass: Pass
   /** 以类型名 PhysicsWorld 查询时返回的引擎对象类型。 */
   readonly PhysicsWorld: SceneObjects.PhysicsWorld
   /** 以类型名 PhysicsWorld2D 查询时返回的引擎对象类型。 */
@@ -706,7 +491,7 @@ interface PointerTypes {
   /** 以类型名 PrefabReference 查询时返回的引擎对象类型。 */
   readonly PrefabReference: SceneObjects.PrefabReference
   /** 以类型名 PrefabResource 查询时返回的引擎对象类型。 */
-  readonly PrefabResource: Resources.PrefabResource
+  readonly PrefabResource: PrefabResource
   /** 以类型名 ProceduralGeometry 查询时返回的引擎对象类型。 */
   readonly ProceduralGeometry: Rendering.ProceduralGeometry
   /** 以类型名 ProceduralSky 查询时返回的引擎对象类型。 */
@@ -720,9 +505,9 @@ interface PointerTypes {
   /** 以类型名 Renderer2D 查询时返回的引擎对象类型。 */
   readonly Renderer2D: SceneObjects.Renderer2D
   /** 以类型名 Resource 查询时返回的引擎对象类型。 */
-  readonly Resource: Resources.Resource
+  readonly Resource: Resource
   /** 以类型名 ResourceWithMetadata 查询时返回的引擎对象类型。 */
-  readonly ResourceWithMetadata: Resources.ResourceWithMetadata
+  readonly ResourceWithMetadata: ResourceWithMetadata
   /** 以类型名 RibbonTrail 查询时返回的引擎对象类型。 */
   readonly RibbonTrail: SceneObjects.RibbonTrail
   /** 以类型名 RigidBody 查询时返回的引擎对象类型。 */
@@ -738,7 +523,7 @@ interface PointerTypes {
   /** 以类型名 ScrollView 查询时返回的引擎对象类型。 */
   readonly ScrollView: Widgets.ScrollView
   /** 以类型名 Serializable 查询时返回的引擎对象类型。 */
-  readonly Serializable: Events.Serializable
+  readonly Serializable: Serializable
   /** 以类型名 SkinTextureBuffer 查询时返回的引擎对象类型。 */
   readonly SkinTextureBuffer: SceneObjects.SkinTextureBuffer
   /** 以类型名 SkyAtmosphere 查询时返回的引擎对象类型。 */
@@ -750,7 +535,7 @@ interface PointerTypes {
   /** 以类型名 Slider 查询时返回的引擎对象类型。 */
   readonly Slider: Widgets.Slider
   /** 以类型名 Sound 查询时返回的引擎对象类型。 */
-  readonly Sound: Resources.Sound
+  readonly Sound: Sound
   /** 以类型名 SoundListener 查询时返回的引擎对象类型。 */
   readonly SoundListener: SceneObjects.SoundListener
   /** 以类型名 SoundSource 查询时返回的引擎对象类型。 */
@@ -768,9 +553,9 @@ interface PointerTypes {
   /** 以类型名 Sprite 查询时返回的引擎对象类型。 */
   readonly Sprite: SceneObjects.Sprite
   /** 以类型名 Sprite2D 查询时返回的引擎对象类型。 */
-  readonly Sprite2D: Resources.Sprite2D
+  readonly Sprite2D: Sprite2D
   /** 以类型名 SpriteSheet2D 查询时返回的引擎对象类型。 */
-  readonly SpriteSheet2D: Resources.SpriteSheet2D
+  readonly SpriteSheet2D: SpriteSheet2D
   /** 以类型名 StaticModel 查询时返回的引擎对象类型。 */
   readonly StaticModel: SceneObjects.StaticModel
   /** 以类型名 StaticModelGroup 查询时返回的引擎对象类型。 */
@@ -782,15 +567,15 @@ interface PointerTypes {
   /** 以类型名 StretchableSprite2D 查询时返回的引擎对象类型。 */
   readonly StretchableSprite2D: SceneObjects.StretchableSprite2D
   /** 以类型名 SurfaceShader 查询时返回的引擎对象类型。 */
-  readonly SurfaceShader: Resources.SurfaceShader
+  readonly SurfaceShader: SurfaceShader
   /** 以类型名 SvgElement 查询时返回的引擎对象类型。 */
-  readonly SvgElement: Resources.SvgElement
+  readonly SvgElement: SvgElement
   /** 以类型名 SvgInstance 查询时返回的引擎对象类型。 */
-  readonly SvgInstance: Resources.SvgInstance
+  readonly SvgInstance: SvgInstance
   /** 以类型名 SvgResource 查询时返回的引擎对象类型。 */
-  readonly SvgResource: Resources.SvgResource
+  readonly SvgResource: SvgResource
   /** 以类型名 Technique 查询时返回的引擎对象类型。 */
-  readonly Technique: Resources.Technique
+  readonly Technique: Technique
   /** 以类型名 Terrain 查询时返回的引擎对象类型。 */
   readonly Terrain: SceneObjects.Terrain
   /** 以类型名 TerrainPatch 查询时返回的引擎对象类型。 */
@@ -800,15 +585,15 @@ interface PointerTypes {
   /** 以类型名 Text3D 查询时返回的引擎对象类型。 */
   readonly Text3D: SceneObjects.Text3D
   /** 以类型名 Texture 查询时返回的引擎对象类型。 */
-  readonly Texture: Resources.Texture
+  readonly Texture: Texture
   /** 以类型名 Texture2D 查询时返回的引擎对象类型。 */
-  readonly Texture2D: Resources.Texture2D
+  readonly Texture2D: Texture2D
   /** 以类型名 Texture2DArray 查询时返回的引擎对象类型。 */
-  readonly Texture2DArray: Resources.Texture2DArray
+  readonly Texture2DArray: Texture2DArray
   /** 以类型名 Texture3D 查询时返回的引擎对象类型。 */
-  readonly Texture3D: Resources.Texture3D
+  readonly Texture3D: Texture3D
   /** 以类型名 TextureCube 查询时返回的引擎对象类型。 */
-  readonly TextureCube: Resources.TextureCube
+  readonly TextureCube: TextureCube
   /** 以类型名 TileMap2D 查询时返回的引擎对象类型。 */
   readonly TileMap2D: SceneObjects.TileMap2D
   /** 以类型名 TileMapLayer2D 查询时返回的引擎对象类型。 */
@@ -816,7 +601,7 @@ interface PointerTypes {
   /** 以类型名 Time 查询时返回的引擎对象类型。 */
   readonly Time: Services.Time
   /** 以类型名 TmxFile2D 查询时返回的引擎对象类型。 */
-  readonly TmxFile2D: Resources.TmxFile2D
+  readonly TmxFile2D: TmxFile2D
   /** 以类型名 ToolTip 查询时返回的引擎对象类型。 */
   readonly ToolTip: Widgets.ToolTip
   /** 以类型名 UI 查询时返回的引擎对象类型。 */
@@ -826,15 +611,15 @@ interface PointerTypes {
   /** 以类型名 UIElement 查询时返回的引擎对象类型。 */
   readonly UIElement: SceneObjects.UIElement
   /** 以类型名 UISelectable 查询时返回的引擎对象类型。 */
-  readonly UISelectable: Widgets.UISelectable
+  readonly UISelectable: SceneObjects.UISelectable
   /** 以类型名 ValueAnimation 查询时返回的引擎对象类型。 */
-  readonly ValueAnimation: Resources.ValueAnimation
+  readonly ValueAnimation: ValueAnimation
   /** 以类型名 VertexBuffer 查询时返回的引擎对象类型。 */
-  readonly VertexBuffer: Resources.VertexBuffer
+  readonly VertexBuffer: VertexBuffer
   /** 以类型名 VideoPlayer 查询时返回的引擎对象类型。 */
   readonly VideoPlayer: Rendering.VideoPlayer
   /** 以类型名 VideoTexture 查询时返回的引擎对象类型。 */
-  readonly VideoTexture: Resources.VideoTexture
+  readonly VideoTexture: VideoTexture
   /** 以类型名 View3D 查询时返回的引擎对象类型。 */
   readonly View3D: Widgets.View3D
   /** 以类型名 VolumetricCloud 查询时返回的引擎对象类型。 */
@@ -846,7 +631,7 @@ interface PointerTypes {
   /** 以类型名 VoxelConstraint 查询时返回的引擎对象类型。 */
   readonly VoxelConstraint: SceneObjects.VoxelConstraint
   /** 以类型名 VoxelModel 查询时返回的引擎对象类型。 */
-  readonly VoxelModel: Resources.VoxelModel
+  readonly VoxelModel: VoxelModel
   /** 以类型名 VoxelPhysicsWorld 查询时返回的引擎对象类型。 */
   readonly VoxelPhysicsWorld: SceneObjects.VoxelPhysicsWorld
   /** 以类型名 VoxelRollingContact 查询时返回的引擎对象类型。 */
@@ -860,7 +645,7 @@ interface PointerTypes {
   /** 以类型名 WaterSurface 查询时返回的引擎对象类型。 */
   readonly WaterSurface: SceneObjects.WaterSurface
   /** 以类型名 WaterViewState 查询时返回的引擎对象类型。 */
-  readonly WaterViewState: Resources.WaterViewState
+  readonly WaterViewState: WaterViewState
   /** 以类型名 WaterWorld 查询时返回的引擎对象类型。 */
   readonly WaterWorld: SceneObjects.WaterWorld
   /** 以类型名 Window 查询时返回的引擎对象类型。 */
@@ -870,7 +655,7 @@ interface PointerTypes {
   /** 以类型名 WorldPartitionComponent 查询时返回的引擎对象类型。 */
   readonly WorldPartitionComponent: SceneObjects.WorldPartitionComponent
   /** 以类型名 XMLFile 查询时返回的引擎对象类型。 */
-  readonly XMLFile: Resources.XMLFile
+  readonly XMLFile: XMLFile
   /** 以类型名 Zone 查询时返回的引擎对象类型。 */
   readonly Zone: SceneObjects.Zone
 }
@@ -887,10 +672,10 @@ export class Pointers {
    * @need implementation: impl-sdk-return-contract
    */
   public static GetVariantPointer<K extends keyof PointerTypes>(
-    value: Resources.Variant,
+    value: Variant,
     type: K,
   ): PointerTypes[K]
-  public static GetVariantPointer(value: Resources.Variant, type: keyof PointerTypes) {
+  public static GetVariantPointer(value: Variant, type: keyof PointerTypes) {
     switch (type) {
       case 'AimOffset':
         return SceneObjects.AimOffset.wrap(
@@ -1057,7 +842,7 @@ export class Pointers {
           ),
         )
       case 'Animation':
-        return Resources.Animation.wrap(
+        return Animation.wrap(
           SdkReturn.check(
             value.native.GetPtr('Animation'),
             'Variant:GetPtr .emmylua/Variant.d.lua:129 #1',
@@ -1073,7 +858,7 @@ export class Pointers {
           ),
         )
       case 'AnimationSet2D':
-        return Resources.AnimationSet2D.wrap(
+        return AnimationSet2D.wrap(
           SdkReturn.check(
             value.native.GetPtr('AnimationSet2D'),
             'Variant:GetPtr .emmylua/Variant.d.lua:129 #1',
@@ -1089,7 +874,7 @@ export class Pointers {
           ),
         )
       case 'Audio':
-        return Resources.Audio.wrap(
+        return Audio.wrap(
           SdkReturn.check(
             value.native.GetPtr('Audio'),
             'Variant:GetPtr .emmylua/Variant.d.lua:129 #1',
@@ -1097,7 +882,7 @@ export class Pointers {
           ),
         )
       case 'AudioBiquadEffect':
-        return Resources.AudioBiquadEffect.wrap(
+        return AudioBiquadEffect.wrap(
           SdkReturn.check(
             value.native.GetPtr('AudioBiquadEffect'),
             'Variant:GetPtr .emmylua/Variant.d.lua:129 #1',
@@ -1105,7 +890,7 @@ export class Pointers {
           ),
         )
       case 'AudioBuffer':
-        return Resources.AudioBuffer.wrap(
+        return AudioBuffer.wrap(
           SdkReturn.check(
             value.native.GetPtr('AudioBuffer'),
             'Variant:GetPtr .emmylua/Variant.d.lua:129 #1',
@@ -1113,7 +898,7 @@ export class Pointers {
           ),
         )
       case 'AudioCompressorEffect':
-        return Resources.AudioCompressorEffect.wrap(
+        return AudioCompressorEffect.wrap(
           SdkReturn.check(
             value.native.GetPtr('AudioCompressorEffect'),
             'Variant:GetPtr .emmylua/Variant.d.lua:129 #1',
@@ -1121,7 +906,7 @@ export class Pointers {
           ),
         )
       case 'AudioEffect':
-        return Resources.AudioEffect.wrap(
+        return AudioEffect.wrap(
           SdkReturn.check(
             value.native.GetPtr('AudioEffect'),
             'Variant:GetPtr .emmylua/Variant.d.lua:129 #1',
@@ -1139,7 +924,7 @@ export class Pointers {
           ),
         )
       case 'AudioGainEffect':
-        return Resources.AudioGainEffect.wrap(
+        return AudioGainEffect.wrap(
           SdkReturn.check(
             value.native.GetPtr('AudioGainEffect'),
             'Variant:GetPtr .emmylua/Variant.d.lua:129 #1',
@@ -1147,7 +932,7 @@ export class Pointers {
           ),
         )
       case 'AudioReverbEffect':
-        return Resources.AudioReverbEffect.wrap(
+        return AudioReverbEffect.wrap(
           SdkReturn.check(
             value.native.GetPtr('AudioReverbEffect'),
             'Variant:GetPtr .emmylua/Variant.d.lua:129 #1',
@@ -1155,7 +940,7 @@ export class Pointers {
           ),
         )
       case 'AudioSoftClipEffect':
-        return Resources.AudioSoftClipEffect.wrap(
+        return AudioSoftClipEffect.wrap(
           SdkReturn.check(
             value.native.GetPtr('AudioSoftClipEffect'),
             'Variant:GetPtr .emmylua/Variant.d.lua:129 #1',
@@ -1171,7 +956,7 @@ export class Pointers {
           ),
         )
       case 'BlendSpace1D':
-        return Resources.BlendSpace1D.wrap(
+        return BlendSpace1D.wrap(
           SdkReturn.check(
             value.native.GetPtr('BlendSpace1D'),
             'Variant:GetPtr .emmylua/Variant.d.lua:129 #1',
@@ -1179,7 +964,7 @@ export class Pointers {
           ),
         )
       case 'BlendSpace2D':
-        return Resources.BlendSpace2D.wrap(
+        return BlendSpace2D.wrap(
           SdkReturn.check(
             value.native.GetPtr('BlendSpace2D'),
             'Variant:GetPtr .emmylua/Variant.d.lua:129 #1',
@@ -1187,7 +972,7 @@ export class Pointers {
           ),
         )
       case 'BlendSpaceBase':
-        return Resources.BlendSpaceBase.wrap(
+        return BlendSpaceBase.wrap(
           SdkReturn.check(
             value.native.GetPtr('BlendSpaceBase'),
             'Variant:GetPtr .emmylua/Variant.d.lua:129 #1',
@@ -1195,7 +980,7 @@ export class Pointers {
           ),
         )
       case 'BlendSpaceResource':
-        return Resources.BlendSpaceResource.wrap(
+        return BlendSpaceResource.wrap(
           SdkReturn.check(
             value.native.GetPtr('BlendSpaceResource'),
             'Variant:GetPtr .emmylua/Variant.d.lua:129 #1',
@@ -1235,7 +1020,7 @@ export class Pointers {
           ),
         )
       case 'CPUTexture':
-        return Resources.CPUTexture.wrap(
+        return CPUTexture.wrap(
           SdkReturn.check(
             value.native.GetPtr('CPUTexture'),
             'Variant:GetPtr .emmylua/Variant.d.lua:129 #1',
@@ -1251,7 +1036,7 @@ export class Pointers {
           ),
         )
       case 'CascadeParticleSystem':
-        return Resources.CascadeParticleSystem.wrap(
+        return CascadeParticleSystem.wrap(
           SdkReturn.check(
             value.native.GetPtr('CascadeParticleSystem'),
             'Variant:GetPtr .emmylua/Variant.d.lua:129 #1',
@@ -1349,7 +1134,7 @@ export class Pointers {
           ),
         )
       case 'ColorLUT':
-        return Resources.ColorLUT.wrap(
+        return ColorLUT.wrap(
           SdkReturn.check(
             value.native.GetPtr('ColorLUT'),
             'Variant:GetPtr .emmylua/Variant.d.lua:129 #1',
@@ -1813,7 +1598,7 @@ export class Pointers {
           ),
         )
       case 'File':
-        return Resources.File.wrap(
+        return File.wrap(
           SdkReturn.check(
             value.native.GetPtr('File'),
             'Variant:GetPtr .emmylua/Variant.d.lua:129 #1',
@@ -1829,7 +1614,7 @@ export class Pointers {
           ),
         )
       case 'FileSystem':
-        return Resources.FileSystem.wrap(
+        return FileSystem.wrap(
           SdkReturn.check(
             value.native.GetPtr('FileSystem'),
             'Variant:GetPtr .emmylua/Variant.d.lua:129 #1',
@@ -1837,7 +1622,7 @@ export class Pointers {
           ),
         )
       case 'Font':
-        return Resources.Font.wrap(
+        return Font.wrap(
           SdkReturn.check(
             value.native.GetPtr('Font'),
             'Variant:GetPtr .emmylua/Variant.d.lua:129 #1',
@@ -1853,7 +1638,7 @@ export class Pointers {
           ),
         )
       case 'Geometry':
-        return Resources.Geometry.wrap(
+        return Geometry.wrap(
           SdkReturn.check(
             value.native.GetPtr('Geometry'),
             'Variant:GetPtr .emmylua/Variant.d.lua:129 #1',
@@ -1941,7 +1726,7 @@ export class Pointers {
           ),
         )
       case 'Image':
-        return Resources.Image.wrap(
+        return Image.wrap(
           SdkReturn.check(
             value.native.GetPtr('Image'),
             'Variant:GetPtr .emmylua/Variant.d.lua:129 #1',
@@ -1949,7 +1734,7 @@ export class Pointers {
           ),
         )
       case 'IndexBuffer':
-        return Resources.IndexBuffer.wrap(
+        return IndexBuffer.wrap(
           SdkReturn.check(
             value.native.GetPtr('IndexBuffer'),
             'Variant:GetPtr .emmylua/Variant.d.lua:129 #1',
@@ -1965,7 +1750,7 @@ export class Pointers {
           ),
         )
       case 'JSONFile':
-        return Resources.JSONFile.wrap(
+        return JSONFile.wrap(
           SdkReturn.check(
             value.native.GetPtr('JSONFile'),
             'Variant:GetPtr .emmylua/Variant.d.lua:129 #1',
@@ -2056,7 +1841,7 @@ export class Pointers {
           ),
         )
       case 'Material':
-        return Resources.Material.wrap(
+        return Material.wrap(
           SdkReturn.check(
             value.native.GetPtr('Material'),
             'Variant:GetPtr .emmylua/Variant.d.lua:129 #1',
@@ -2088,7 +1873,7 @@ export class Pointers {
           ),
         )
       case 'Model':
-        return Resources.Model.wrap(
+        return Model.wrap(
           SdkReturn.check(
             value.native.GetPtr('Model'),
             'Variant:GetPtr .emmylua/Variant.d.lua:129 #1',
@@ -2358,7 +2143,7 @@ export class Pointers {
           ),
         )
       case 'ObjectAnimation':
-        return Resources.ObjectAnimation.wrap(
+        return ObjectAnimation.wrap(
           SdkReturn.check(
             value.native.GetPtr('ObjectAnimation'),
             'Variant:GetPtr .emmylua/Variant.d.lua:129 #1',
@@ -2390,7 +2175,7 @@ export class Pointers {
           ),
         )
       case 'PackageFile':
-        return Resources.PackageFile.wrap(
+        return PackageFile.wrap(
           SdkReturn.check(
             value.native.GetPtr('PackageFile'),
             'Variant:GetPtr .emmylua/Variant.d.lua:129 #1',
@@ -2414,7 +2199,7 @@ export class Pointers {
           ),
         )
       case 'ParticleEffect':
-        return Resources.ParticleEffect.wrap(
+        return ParticleEffect.wrap(
           SdkReturn.check(
             value.native.GetPtr('ParticleEffect'),
             'Variant:GetPtr .emmylua/Variant.d.lua:129 #1',
@@ -2422,7 +2207,7 @@ export class Pointers {
           ),
         )
       case 'ParticleEffect2D':
-        return Resources.ParticleEffect2D.wrap(
+        return ParticleEffect2D.wrap(
           SdkReturn.check(
             value.native.GetPtr('ParticleEffect2D'),
             'Variant:GetPtr .emmylua/Variant.d.lua:129 #1',
@@ -2446,7 +2231,7 @@ export class Pointers {
           ),
         )
       case 'Pass':
-        return Resources.Pass.wrap(
+        return Pass.wrap(
           SdkReturn.check(
             value.native.GetPtr('Pass'),
             'Variant:GetPtr .emmylua/Variant.d.lua:129 #1',
@@ -2486,7 +2271,7 @@ export class Pointers {
           ),
         )
       case 'PrefabResource':
-        return Resources.PrefabResource.wrap(
+        return PrefabResource.wrap(
           SdkReturn.check(
             value.native.GetPtr('PrefabResource'),
             'Variant:GetPtr .emmylua/Variant.d.lua:129 #1',
@@ -2764,7 +2549,7 @@ export class Pointers {
           ),
         )
       case 'Resource':
-        return Resources.Resource.wrap(
+        return Resource.wrap(
           SdkReturn.check(
             value.native.GetPtr('Resource'),
             'Variant:GetPtr .emmylua/Variant.d.lua:129 #1',
@@ -2810,7 +2595,7 @@ export class Pointers {
           ),
         )
       case 'ResourceWithMetadata':
-        return Resources.ResourceWithMetadata.wrap(
+        return ResourceWithMetadata.wrap(
           SdkReturn.check(
             value.native.GetPtr('ResourceWithMetadata'),
             'Variant:GetPtr .emmylua/Variant.d.lua:129 #1',
@@ -2888,7 +2673,7 @@ export class Pointers {
           ),
         )
       case 'Serializable':
-        return Events.Serializable.wrap(
+        return Serializable.wrap(
           SdkReturn.check(
             value.native.GetPtr('Serializable'),
             'Variant:GetPtr .emmylua/Variant.d.lua:129 #1',
@@ -3069,7 +2854,7 @@ export class Pointers {
           ),
         )
       case 'Sound':
-        return Resources.Sound.wrap(
+        return Sound.wrap(
           SdkReturn.check(
             value.native.GetPtr('Sound'),
             'Variant:GetPtr .emmylua/Variant.d.lua:129 #1',
@@ -3141,7 +2926,7 @@ export class Pointers {
           ),
         )
       case 'Sprite2D':
-        return Resources.Sprite2D.wrap(
+        return Sprite2D.wrap(
           SdkReturn.check(
             value.native.GetPtr('Sprite2D'),
             'Variant:GetPtr .emmylua/Variant.d.lua:129 #1',
@@ -3149,7 +2934,7 @@ export class Pointers {
           ),
         )
       case 'SpriteSheet2D':
-        return Resources.SpriteSheet2D.wrap(
+        return SpriteSheet2D.wrap(
           SdkReturn.check(
             value.native.GetPtr('SpriteSheet2D'),
             'Variant:GetPtr .emmylua/Variant.d.lua:129 #1',
@@ -3209,7 +2994,7 @@ export class Pointers {
           ),
         )
       case 'SurfaceShader':
-        return Resources.SurfaceShader.wrap(
+        return SurfaceShader.wrap(
           SdkReturn.check(
             value.native.GetPtr('SurfaceShader'),
             'Variant:GetPtr .emmylua/Variant.d.lua:129 #1',
@@ -3217,7 +3002,7 @@ export class Pointers {
           ),
         )
       case 'SvgElement':
-        return Resources.SvgElement.wrap(
+        return SvgElement.wrap(
           SdkReturn.check(
             value.native.GetPtr('SvgElement'),
             'Variant:GetPtr .emmylua/Variant.d.lua:129 #1',
@@ -3225,7 +3010,7 @@ export class Pointers {
           ),
         )
       case 'SvgInstance':
-        return Resources.SvgInstance.wrap(
+        return SvgInstance.wrap(
           SdkReturn.check(
             value.native.GetPtr('SvgInstance'),
             'Variant:GetPtr .emmylua/Variant.d.lua:129 #1',
@@ -3233,7 +3018,7 @@ export class Pointers {
           ),
         )
       case 'SvgResource':
-        return Resources.SvgResource.wrap(
+        return SvgResource.wrap(
           SdkReturn.check(
             value.native.GetPtr('SvgResource'),
             'Variant:GetPtr .emmylua/Variant.d.lua:129 #1',
@@ -3241,7 +3026,7 @@ export class Pointers {
           ),
         )
       case 'Technique':
-        return Resources.Technique.wrap(
+        return Technique.wrap(
           SdkReturn.check(
             value.native.GetPtr('Technique'),
             'Variant:GetPtr .emmylua/Variant.d.lua:129 #1',
@@ -3281,7 +3066,7 @@ export class Pointers {
           ),
         )
       case 'Texture':
-        return Resources.Texture.wrap(
+        return Texture.wrap(
           SdkReturn.check(
             value.native.GetPtr('Texture'),
             'Variant:GetPtr .emmylua/Variant.d.lua:129 #1',
@@ -3299,7 +3084,7 @@ export class Pointers {
           ),
         )
       case 'Texture2D':
-        return Resources.Texture2D.wrap(
+        return Texture2D.wrap(
           SdkReturn.check(
             value.native.GetPtr('Texture2D'),
             'Variant:GetPtr .emmylua/Variant.d.lua:129 #1',
@@ -3307,7 +3092,7 @@ export class Pointers {
           ),
         )
       case 'Texture2DArray':
-        return Resources.Texture2DArray.wrap(
+        return Texture2DArray.wrap(
           SdkReturn.check(
             value.native.GetPtr('Texture2DArray'),
             'Variant:GetPtr .emmylua/Variant.d.lua:129 #1',
@@ -3315,7 +3100,7 @@ export class Pointers {
           ),
         )
       case 'Texture3D':
-        return Resources.Texture3D.wrap(
+        return Texture3D.wrap(
           SdkReturn.check(
             value.native.GetPtr('Texture3D'),
             'Variant:GetPtr .emmylua/Variant.d.lua:129 #1',
@@ -3323,7 +3108,7 @@ export class Pointers {
           ),
         )
       case 'TextureCube':
-        return Resources.TextureCube.wrap(
+        return TextureCube.wrap(
           SdkReturn.check(
             value.native.GetPtr('TextureCube'),
             'Variant:GetPtr .emmylua/Variant.d.lua:129 #1',
@@ -3355,7 +3140,7 @@ export class Pointers {
           ),
         )
       case 'TmxFile2D':
-        return Resources.TmxFile2D.wrap(
+        return TmxFile2D.wrap(
           SdkReturn.check(
             value.native.GetPtr('TmxFile2D'),
             'Variant:GetPtr .emmylua/Variant.d.lua:129 #1',
@@ -3422,7 +3207,7 @@ export class Pointers {
           ),
         )
       case 'UISelectable':
-        return Widgets.UISelectable.wrap(
+        return SceneObjects.UISelectable.wrap(
           SdkReturn.check(
             value.native.GetPtr('UISelectable'),
             'Variant:GetPtr .emmylua/Variant.d.lua:129 #1',
@@ -3430,7 +3215,7 @@ export class Pointers {
           ),
         )
       case 'ValueAnimation':
-        return Resources.ValueAnimation.wrap(
+        return ValueAnimation.wrap(
           SdkReturn.check(
             value.native.GetPtr('ValueAnimation'),
             'Variant:GetPtr .emmylua/Variant.d.lua:129 #1',
@@ -3438,7 +3223,7 @@ export class Pointers {
           ),
         )
       case 'VertexBuffer':
-        return Resources.VertexBuffer.wrap(
+        return VertexBuffer.wrap(
           SdkReturn.check(
             value.native.GetPtr('VertexBuffer'),
             'Variant:GetPtr .emmylua/Variant.d.lua:129 #1',
@@ -3454,7 +3239,7 @@ export class Pointers {
           ),
         )
       case 'VideoTexture':
-        return Resources.VideoTexture.wrap(
+        return VideoTexture.wrap(
           SdkReturn.check(
             value.native.GetPtr('VideoTexture'),
             'Variant:GetPtr .emmylua/Variant.d.lua:129 #1',
@@ -3502,7 +3287,7 @@ export class Pointers {
           ),
         )
       case 'VoxelModel':
-        return Resources.VoxelModel.wrap(
+        return VoxelModel.wrap(
           SdkReturn.check(
             value.native.GetPtr('VoxelModel'),
             'Variant:GetPtr .emmylua/Variant.d.lua:129 #1',
@@ -3566,7 +3351,7 @@ export class Pointers {
           ),
         )
       case 'WaterViewState':
-        return Resources.WaterViewState.wrap(
+        return WaterViewState.wrap(
           SdkReturn.check(
             value.native.GetPtr('WaterViewState'),
             'Variant:GetPtr .emmylua/Variant.d.lua:129 #1',
@@ -3606,7 +3391,7 @@ export class Pointers {
           ),
         )
       case 'XMLFile':
-        return Resources.XMLFile.wrap(
+        return XMLFile.wrap(
           SdkReturn.check(
             value.native.GetPtr('XMLFile'),
             'Variant:GetPtr .emmylua/Variant.d.lua:129 #1',

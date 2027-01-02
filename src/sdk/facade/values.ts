@@ -247,51 +247,6 @@ export class FileSelectorEntryValue {
 }
 
 /**
- * Kawaii physics collision limit base value data record.
- * @need implementation: impl-sdk-option-boundary
- * @need implementation: impl-sdk-return-contract
- */
-
-export class KawaiiPhysicsCollisionLimitBaseValue {
-  /** @internal */
-  public readonly native: Raw.KawaiiPhysicsCollisionLimitBase
-  private constructor(value: Raw.KawaiiPhysicsCollisionLimitBase) {
-    this.native = value
-  }
-  /** @internal */
-  public static wrap(
-    value: Raw.KawaiiPhysicsCollisionLimitBase,
-  ): KawaiiPhysicsCollisionLimitBaseValue {
-    return new KawaiiPhysicsCollisionLimitBaseValue(value)
-  }
-  /** 驱动碰撞限制的骨骼，序列化字段为 Driving Bone。 */
-  public get drivingBone(): string {
-    return this.native.drivingBone
-  }
-  /** 相对驱动骨骼的位置偏移，序列化字段为 Offset Location。 */
-  public get offsetLocation(): ApiMath.Vector3 {
-    return ApiMath.Vector3.wrap(this.native.offsetLocation)
-  }
-  /** 相对驱动骨骼的旋转偏移，序列化字段为 Offset Rotation。 */
-  public get offsetRotation(): ApiMath.Quaternion {
-    return ApiMath.Quaternion.wrap(this.native.offsetRotation)
-  }
-  /** 根据各字段构造 KawaiiPhysicsCollisionLimitBaseValue 值。 */
-  public static create(
-    drivingBone: string,
-    offsetLocation: ApiMath.Vector3,
-    offsetRotation: ApiMath.Quaternion,
-  ): KawaiiPhysicsCollisionLimitBaseValue {
-    const value: Raw.KawaiiPhysicsCollisionLimitBase = {
-      drivingBone: drivingBone,
-      offsetLocation: offsetLocation.native,
-      offsetRotation: offsetRotation.native,
-    }
-    return KawaiiPhysicsCollisionLimitBaseValue.wrap(value)
-  }
-}
-
-/**
  * Model morph data record.
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
@@ -634,6 +589,10 @@ export class JSONArrayValue {
  */
 
 export class LuaFileValue {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): ApiResources.Resource {
+    return ApiResources.Resource.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.LuaFile
   private constructor(value: Raw.LuaFile) {

@@ -225,6 +225,7 @@ declare module 'maker/internal' {
     offset: number
   }
   const VertexElement: {
+    /** @luaParameterTypes VertexElementType,VertexElementSemantic,number,boolean */
     (
       type: VertexElementType,
       semantic: VertexElementSemantic,
@@ -232,7 +233,10 @@ declare module 'maker/internal' {
       perInstance?: boolean,
     ): VertexElement
     (): VertexElement
-    /** @noSelf */
+    /**
+     * @luaParameterTypes VertexElementType,VertexElementSemantic,number,boolean
+     * @noSelf
+     */
     'new'(
       type: VertexElementType,
       semantic: VertexElementSemantic,

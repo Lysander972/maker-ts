@@ -18,7 +18,13 @@ export class TypeScriptDeclarationSerializer {
   /**
    * @need implementation: impl-sdk-option-boundary
    */
-  public effective(entries: readonly MakerApiEntry[]): MakerApiEntry[] {
+  public effective(original: readonly MakerApiEntry[]): MakerApiEntry[] {
+    // 上游标记的废弃签名只保留在原文事实中，避免对外发布旧调用。
+    const entries: MakerApiEntry[] = original.filter(
+      (item: MakerApiEntry): boolean =>
+        !item.annotations.some((a: string): boolean => a.startsWith('@deprecated')) &&
+        !item.documentation.startsWith('@deprecated'),
+    )
     this.indexTypes(entries)
     const groups: Map<string, MakerApiEntry[]> = Map.groupBy(
       entries,
@@ -118,11 +124,14 @@ export class TypeScriptDeclarationSerializer {
     )
   }
 
+  private overloadType(annotation: string): string {
+    return annotation.slice(10, (annotation + ' # ').indexOf(' # '))
+  }
   private overloadsAfterSelf(item: MakerApiEntry): MakerApiEntry {
     const seen: Set<string> = new Set()
     const annotations: string[] = item.annotations.filter((line: string): boolean => {
       if (!line.startsWith('@overload ')) return true
-      const key: string = this.functionType(line.slice(10), ': ')
+      const key: string = this.functionType(this.overloadType(line), ': ')
       if (seen.has(key)) return false
       seen.add(key)
       return true
@@ -215,6 +224,7 @@ export class TypeScriptDeclarationSerializer {
     e: MakerApiEntry,
     signature: string,
     parameters: readonly string[] = [],
+    originalTypes: readonly string[] = [],
   ): string {
     // 原文中的 @ 是说明文字，只有转为 JSDoc 的标签参与 TypeScript 语义。
     const lines: string[] = [e.documentation.replaceAll('@', '&#64;')]
@@ -230,8 +240,12 @@ export class TypeScriptDeclarationSerializer {
     }
     const descriptions: string[] = results.filter((text: string): boolean => text !== '')
     if (descriptions.length > 0) lines.push('@returns ' + descriptions.join('、'))
+    if (originalTypes.length > 0) lines.push('@luaParameterTypes ' + originalTypes.join(','))
     if (e.invocation === MakerInvocation.Static && e.kind === MakerApiKind.Function)
       lines.push('@noSelf')
+    return this.withDocs(lines, signature)
+  }
+  private withDocs(lines: readonly string[], signature: string): string {
     const text: string = lines
       .filter((line: string): boolean => line !== '')
       .join('\n')
@@ -257,6 +271,7 @@ export class TypeScriptDeclarationSerializer {
         lines.push(this.documented(e, `type ${e.name} = ${alias};`))
       }
       if (e.kind === MakerApiKind.Class) {
+        lines.push(...this.constReference(e))
         lines.push(this.documented(e, this.renderInterface(e, groups, this.instances)))
         this.instances.add(e.name)
       }
@@ -268,6 +283,22 @@ export class TypeScriptDeclarationSerializer {
       }
     }
     return lines
+  }
+  private constReference(e: MakerApiEntry): string[] {
+    const marker: string = ' # const members '
+    if (!e.declaration.includes(marker)) return []
+    const keys: string[] = e.declaration
+      .slice(e.declaration.indexOf(marker) + marker.length)
+      .split(',')
+    return [
+      'type Const' +
+        e.name +
+        '=Readonly<Pick<' +
+        e.name +
+        ',' +
+        keys.map((key: string): string => JSON.stringify(key)).join('|') +
+        '>>;',
+    ]
   }
   private indexTypes(entries: readonly MakerApiEntry[]): void {
     this.types.clear()
@@ -324,7 +355,7 @@ export class TypeScriptDeclarationSerializer {
     const statics: string[] = members
       .filter(
         (m: MakerApiEntry): boolean =>
-          m.invocation === MakerInvocation.Static || !this.types.has(e.name),
+          m.invocation !== MakerInvocation.Instance || !this.types.has(e.name),
       )
       .map((m: MakerApiEntry): string => this.member(m))
     const calls: string[] = this.overloads(e, '')
@@ -337,22 +368,14 @@ export class TypeScriptDeclarationSerializer {
           item.name !== 'new' &&
           (item.kind !== MakerApiKind.Function || item.invocation === MakerInvocation.Static),
       )
-    const type: string = moduleTable ? e.name : this.valueType(e)
+    const binding: string = moduleTable ? e.name : this.valueType(e)
+    const optional: boolean = binding.endsWith(' | undefined')
+    const type: string = optional ? binding.slice(0, -' | undefined'.length) : binding
     const value: string =
       [...calls, ...statics].length > 0
         ? `${type === '{}' ? '' : type + ' & '}{\n${[...calls, ...statics].join('\n')}}`
         : type
-    // Timer.d.lua 声明了冒号方法，Runtime 的纪元毫秒接口以全局 Time 为接收者。
-    if (
-      e.name === 'Time' &&
-      e.source === '.emmylua/Timer.d.lua' &&
-      members.some(
-        (method: MakerApiEntry): boolean =>
-          method.name === 'GetTimeSinceEpochMs' && method.invocation === MakerInvocation.Instance,
-      )
-    )
-      return `declare const Time: Pick<Time, 'GetTimeSinceEpochMs'>${value === '{}' ? '' : ' & ' + value};`
-    return `declare const ${e.name}: ${value};`
+    return `declare const ${e.name}: ${value}${optional ? ' | undefined' : ''};`
   }
   /** @fallback EmmyLua permits classes and constants without members. */
   private members(groups: ReadonlyMap<string, MakerApiEntry[]>, name: string): MakerApiEntry[] {
@@ -382,7 +405,9 @@ export class TypeScriptDeclarationSerializer {
     return (
       name +
       ':' +
-      this.typeScriptType(annotation) +
+      (e.declaration.endsWith(' # const')
+        ? 'Const' + this.typeScriptType(annotation)
+        : this.typeScriptType(annotation)) +
       (name.startsWith('[') ? ' | ((...args: never[]) => unknown)' : '') +
       ';'
     )
@@ -399,12 +424,34 @@ export class TypeScriptDeclarationSerializer {
     return e.annotations
       .filter((a: string): boolean => a.startsWith('@overload '))
       .map((a: string): string => {
-        const type: string = a.slice(10)
+        const type: string = this.overloadType(a)
         const open: number = type.indexOf('(')
         const close: number = this.closingParenthesis(type, open)
         const params: string[] = this.callbackParameters(type.slice(open + 1, close))
+        const qualifier: string = ' # const '
+        if (a.includes(qualifier)) {
+          const name: string = a.slice(a.indexOf(qualifier) + qualifier.length)
+          const index: number = params.findIndex((param: string): boolean =>
+            param.startsWith(name + ':'),
+          )
+          const entry: Option<string> = Option.fromUndefined(params[index])
+          assert.ok(entry.isSome(), a)
+          const param: string = entry.value
+          params[index] = name + ': Const' + param.slice(param.indexOf(':') + 1).trim()
+        }
         const signature: string = this.renderFunction(params, type.slice(close + 1).trim(), ': ')
-        return this.documented(e, name + signature + ';', params)
+
+        const originalTypes: string[] = this.splitParameters(type.slice(open + 1, close))
+          .filter((p: string): boolean => p !== '' && !p.trimStart().startsWith('self:'))
+          .map((p: string): string => p.slice(p.indexOf(':') + 1).trim())
+        return this.documented(
+          e,
+          name + signature + ';',
+          params,
+          originalTypes.some((t: string): boolean => t === 'integer' || this.types.has(t))
+            ? originalTypes
+            : [],
+        )
       })
   }
   private signatureParameters(e: MakerApiEntry): string[] {
@@ -416,7 +463,8 @@ export class TypeScriptDeclarationSerializer {
       .split(',')
       .map((p: string): string => p.trim())
       .filter((p: string): boolean => p.length > 0)
-    if (annotations.length === 0) return names.map((param: string): string => param + ':unknown')
+    if (e.invocation === MakerInvocation.Class) names.shift()
+
     const byName: Map<string, string> = new Map(
       annotations.map((line: string): [string, string] => [
         line.slice(7, (line + ' ').indexOf(' ', 7)).replace('?', ''),
@@ -439,7 +487,11 @@ export class TypeScriptDeclarationSerializer {
     for (const a of e.annotations) {
       if (a.startsWith('@return '))
         for (const value of this.returnTypes(a.slice(8)))
-          returns.push(this.typeScriptType(this.annotationType(value)))
+          returns.push(
+            a.endsWith(' # const')
+              ? 'Const' + this.typeScriptType(this.annotationType(value))
+              : this.typeScriptType(this.annotationType(value)),
+          )
     }
     const result: string = this.resultType(returns)
     return [
@@ -485,7 +537,7 @@ export class TypeScriptDeclarationSerializer {
     if (normalized.endsWith('?'))
       return '(' + this.typeScriptType(normalized.slice(0, -1)) + ') | undefined'
     if (normalized === 'function' || normalized === 'lua_Function')
-      return '((...args: unknown[]) => unknown)'
+      return '((this: void, ...args: unknown[]) => unknown)'
     if (normalized === 'false' || normalized === 'true') return normalized
     if (normalized === 'nil') return 'undefined'
     if (normalized === 'integer' || normalized === 'number') return 'number'
@@ -498,7 +550,8 @@ export class TypeScriptDeclarationSerializer {
 
     if (normalized.startsWith('"') || normalized.startsWith("'")) return normalized
     if (normalized === 'T') return normalized
-    return 'unknown'
+    if (normalized === 'any') return 'unknown'
+    return assert.fail('未声明的 Lua 类型 ' + normalized)
   }
 
   private tableType(value: string): string {
@@ -550,7 +603,10 @@ export class TypeScriptDeclarationSerializer {
   private functionType(value: string, separator: string = ' => '): string {
     const open: number = value.indexOf('(')
     const close: number = this.closingParenthesis(value, open)
-    const params: string[] = this.callbackParameters(value.slice(open + 1, close))
+    const params: string[] = this.callbackParameters(
+      value.slice(open + 1, close),
+      separator === ' => ',
+    )
     return this.renderFunction(params, value.slice(close + 1).trim(), separator)
   }
 
@@ -568,14 +624,15 @@ export class TypeScriptDeclarationSerializer {
     return `(${separator === ' => ' ? callback : parameters})${separator}${result}`
   }
 
-  private callbackParameters(value: string): string[] {
+  private callbackParameters(value: string, keepReceiver: boolean = false): string[] {
     if (value.trim() === '') return []
     const parameters: string[] = []
     for (const parameter of this.splitParameters(value)) {
       const separator: number = parameter.indexOf(':')
       const declaredName: string =
         separator < 0 ? parameter.trim() : parameter.slice(0, separator).trim()
-      if (declaredName === 'self') continue
+      // 原生方法的无类型 self 已由冒号调用传入，回调的具名类型参数占用实际参数槽。
+      if (declaredName === 'self' && (!keepReceiver || separator < 0)) continue
       parameters.push(
         this.parameter(
           separator < 0 ? declaredName : declaredName + ' ' + parameter.slice(separator + 1).trim(),

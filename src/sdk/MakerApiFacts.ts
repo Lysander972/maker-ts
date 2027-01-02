@@ -13,6 +13,7 @@ export class MakerApiKind {
 export class MakerInvocation {
   private constructor() {}
   public static readonly Global: string = 'global'
+  public static readonly Class: string = 'class'
   public static readonly Instance: string = 'instance'
   public static readonly Static: string = 'static'
 }

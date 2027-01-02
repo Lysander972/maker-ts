@@ -819,6 +819,41 @@ maker-ts 工具链需求基线
 
    SDK 同步应根据锁定的声明输入生成确定性快照；使用相同输入重复同步时不应产生任何变更。
 
+.. source:: 直接从 Maker 上游取得 SDK 输入
+   :id: req-sdk-upstream
+   :status: approved
+   :implements: feat-maker-toolchain-1
+
+   去掉冗余的参考工程和原文副本。原先依赖它们的功能直接通过上游 Maker 获取所需内容，并能识别上游更新。一般读取在内存中处理，避免重复获取和计算，按需输出供查阅。
+
+.. interpretation:: SDK 维护共用一个可核验的来源
+   :id: int-sdk-upstream
+   :status: active
+   :implements: req-sdk-upstream, req-maker-sdk-snapshot-reproducibility-1
+
+   SDK 生成、UI 同步、诊断和测试共用锁定版本的声明、库和引擎文档。同步时查询上游当前版本并报告差异。同一进程的并发读取和重复读取共用结果。游戏使用发行包中的生成结果。
+
+.. design:: 按 SDK 锁获取官方开发包
+   :id: dsn-sdk-upstream
+   :status: approved
+   :implements: int-sdk-upstream
+
+   maker-mcp 的项目安装流程会初始化工程并安装技能。内置库复用其版本查询、版本地址、开发包下载及 yauzl 的 fromBufferPromise。按 maker-sdk.lock.json 的 sourceVersion 获取归档并核验 SHA-256。声明、库与文档在内存中读取，按进程共享加载任务和补丁结果。仅显式同步输出生效声明，Lua 语言服务通过 didOpen 接收内存文档。同步查询上游版本，普通编译和检查直接使用已生成的类型与事实。
+
+.. implementation:: 使用官方开发包原文
+   :id: impl-sdk-upstream
+   :status: active
+   :implements: dsn-sdk-upstream
+
+   内置库提供上游接口，维护命令和验证入口共用开发包，UI 分析直接读取实际文件。
+
+.. verification:: 核对 SDK 来源与版本差异
+   :id: ver-sdk-upstream
+   :status: active
+   :implements: impl-sdk-upstream
+
+   核验真实开发包、版本与文件内容、失败的获取、并发复用、旧副本残留、补丁差异、UI 和文档检查结果。
+
 .. source:: 运行时依赖审计
    :id: req-maker-runtime-dependency-audit-1
    :status: approved
@@ -915,7 +950,7 @@ maker-ts 工具链需求基线
    :status: approved
    :implements: req-cli-init-1, req-cli-build-1, req-cli-import-ui-1, req-workspace-mapping-ownership-1, interpretation-tsx-ui-json-lossless
 
-   游戏工程在根目录绑定 Maker，scripts/ 与 built-assets/ 为普通产物目录。``workspaces/maker-empty/`` 是工具仓库的平台参考样本。构建从配置枚举和模块加载两个环节排除产物树。
+   游戏工程在根目录绑定 Maker，scripts/ 与 built-assets/ 为普通产物目录。构建从配置枚举和模块加载两个环节排除产物树。
 
    构建应确定性地生成 `.ui.json` 和 Lua 文件。目标位置遵循 Maker 官方规范；未规定时按 TSX 源文件相对位置映射。UI 双向转译遵循 `dsn-tsx-ui-json-lossless`，往返验证固定契约内的信息无损。所有玩法脚本均从 TypeScript 重新生成，产物目录不得提供玩法源码。工具仓库 CI 应使用锁定版本重新构建并检测生成产物是否发生偏移；只有 Maker 构建要求时，提交中才包含生成产物。
 
@@ -1354,44 +1389,7 @@ Maker 声明与自包含初始化
    :status: approved
    :implements: feat-maker-toolchain-1
 
-   | 按照需求追踪上的规划 首先开始做的是对 Maker\\workspaces\\maker-empty 的分析,禁止什么都不做的提前停止的罢工行为 需要的是行动
-   |
-   | 1. 需要在内部CLI上做到分析这些数据结构并且产出json并且套上TS壳 作为API声明的依据
-   |
-   | 然后是实现序列化输出 使得API声明可以被TS形式输出
-   |
-   | 2. 需要接通init操作后的脚手架搭建流水线 包括API声明的DTS写入/TS强约束配置写入(但不是啥都照搬)/Git hooks写入和普通编译产物目录的建立
-   | 3. 需要通过测试,向测试的虚拟文件系统的写入最终结果符合要求: API全部条目打通一个不多一个不少,位置排布正确且无语法错误,且通过prettier验证;自举工具需要被搬迁的部分能够按照白名单转移且语法正确通过prettier检查,自举工具中没让搬迁的部分一丁点都不能出现
-   |
-   |
-   |
-   | 消除恶意歪曲产物
-   |
-   | 需求明确说把参考内容处理为当前库所自包含的一部分 禁止额外的什么指定外部url之类的扭曲数据源的行为
-   |
-   | 根本没有什么冗余的参数 铲掉
-   |
-   | 按照需求追踪上的规划 首先开始做的是对 Maker\\workspaces\\maker-empty 的分析,禁止什么都不做的提前停止的罢工行为 需要的是行动
-   |
-   | 1. 需要在内部CLI上做到分析这些数据结构并且产出json并且套上TS壳 作为API声明的依据
-   |
-   | 然后是实现序列化输出 使得API声明可以被TS形式输出
-   |
-   | 2. 需要接通init操作后的脚手架搭建流水线 包括API声明的DTS写入/TS强约束配置写入(但不是啥都照搬)/Git hooks写入和普通编译产物目录的建立
-   | 3. 需要通过测试,向测试的虚拟文件系统的写入最终结果符合要求: API全部条目打通一个不多一个不少,位置排布正确且无语法错误,且通过prettier验证;自举工具需要被搬迁的部分能够按照白名单转移且语法正确通过prettier检查,自举工具中没让搬迁的部分一丁点都不能出现
-   |
-   |
-   |
-   | 消除恶意歪曲产物
-   |
-   |
-   |
-   | 需求明确说把参考内容处理为当前库所自包含的一部分 禁止额外的什么指定外部url之类的扭曲数据源的行为
-   |
-   |
-   | 需求要被落实
-   |
-   | 库内要的不是序列化json是套ts皮的json,直接静态可解析的
+   内部 CLI 从 Maker 声明提取可静态解析的 TypeScript 字面量，生成完整的 API 声明。发行包自包含所需声明，不要求用户提供来源地址。init 建立类型配置、Git 钩子和编译目录。测试核对条目、路径、语法、格式和迁移白名单，拒绝遗漏及多余文件。
 
 .. interpretation:: 声明和初始化共享仓库内的参考数据
    :id: interpretation-sdk-init-maker
@@ -1407,7 +1405,7 @@ Maker 声明与自包含初始化
 
    依据 Timer.d.lua 和 Runtime 的调用验证，Time 全局对象公开 GetTimeSinceEpochMs，沿用原方法签名和接收者。time 实例继续用于逐帧时间。
 
-   保存 maker-empty 的 .emmylua 声明和 dev-kit 版本。sync-sdk 按来源生成只含对象、数组及基本字面量的静态 TS 分块，由 maker-facts.ts 汇总。raw.d.ts 索引同源分块，原始声明共享 maker/internal 模块。发行包交付该索引、API 声明分块、手写封装、公开签名和 Lua 运算符声明。游戏通过 maker 模块读取手写 ESM 的公开导出。游戏 tsconfig 通过 maker-ts 的类型入口加载 API 和 UI 声明。工作区仅生成项目资源和页面节点声明。SDK 事实、版本锁和生成器由工具维护。分析器保留在工具仓库。游戏根目录由本地 Git 初始化。测试对照原始行和声明语法树，核对完整路径和文件内容。
+   使用锁定版本的上游开发包原文。sync-sdk 按来源生成只含对象、数组及基本字面量的静态 TS 分块，由 maker-facts.ts 汇总。raw.d.ts 索引同源分块，原始声明共享 maker/internal 模块。发行包交付该索引、API 声明分块、手写封装、公开签名和 Lua 运算符声明。游戏通过 maker 模块读取手写 ESM 的公开导出。游戏 tsconfig 通过 maker-ts 的类型入口加载 API 和 UI 声明。工作区仅生成项目资源和页面节点声明。SDK 事实、版本锁和生成器由工具维护。分析器保留在工具仓库。游戏根目录由本地 Git 初始化。测试对照原始行和声明语法树，核对完整路径和文件内容。
 
 .. source:: 识别 Lua 实际返回值与声明范围的偏差
    :id: req-sdk-return-contract
@@ -1479,6 +1477,41 @@ Maker 声明与自包含初始化
 
    分层检查正反例，按签名核对实际生成 Lua，通过运行日志比较 Node 与 Maker Runtime 的可观察值，失败时保留来源及复现输入。
 
+.. source:: EmmyLua 全级别零诊断
+   :id: req-sdk-clean-lua
+   :status: approved
+   :implements: feat-maker-toolchain-1
+
+   第一层直编与第二层级联编译的最终 Lua 必须清零 EmmyLua 的错误、警告和提示。
+
+.. interpretation:: 全部实际诊断进入门禁
+   :id: int-sdk-clean-lua
+   :status: active
+   :implements: req-sdk-clean-lua
+
+   保留语言服务器的原始诊断级别和规则。检查第一层、手写封装、公开调用、运行库和验收入口。负例单独验证。
+
+.. design:: 从类型与生成来源消除诊断
+   :id: dsn-sdk-clean-lua
+   :status: approved
+   :implements: int-sdk-clean-lua, dsn-sdk-probe
+
+   保留厂商原文中的废弃标记，生效签名只提供现行入口。按 TypeScript 的实际绑定给解构和重载保留类型。复用 TSTL 的插件和 luaparse 对 Lua 5.4 产物核对，不改依赖源码，不降低诊断级别。所有正例按完整诊断数组断言。
+
+.. implementation:: SDK 全级别 Lua 检查
+   :id: impl-sdk-clean-lua
+   :status: active
+   :implements: dsn-sdk-clean-lua
+
+   类型生成器与正式编译器保留可供语言服务器检查的绑定和调用。
+
+.. verification:: EmmyLua 正反例
+   :id: ver-sdk-clean-lua
+   :status: active
+   :implements: impl-sdk-clean-lua
+
+   错误成员必须触发诊断，正常用例逐文件验证零诊断。
+
 .. source:: SDK 手工补丁与 Lua 原文逐条对应
    :id: req-sdk-patches
    :status: approved
@@ -1491,14 +1524,14 @@ Maker 声明与自包含初始化
    :status: active
    :implements: req-sdk-patches
 
-   保留原版快照。补丁原文失配、重复登记、额外改动、遗漏或过期产物均使检查失败。
+   以同一开发包的原文核对补丁。补丁原文失配、重复登记、额外改动、遗漏或过期产物均使检查失败。
 
 .. design:: 按文件和原文行号登记替换
    :id: dsn-sdk-patches
    :status: approved
    :implements: int-sdk-patches, dsn-sdk-probe
 
-   SdkPatches 以原文坐标和替换前后行登记项目修正。sync-sdk 将生效源码写入 _build/sdk/.emmylua，保留原始行号，类型事实及 LSP 共用生效内容。对整个目录独立逐行比较并与注册表双向核对。上游随附的 manual 文件属于原版输入。
+   SdkPatches 以原文坐标和替换前后行登记项目修正。sync-sdk 将生效源码写入 _build/sdk/.emmylua，保留原始行号，类型事实及 LSP 共用生效内容。在内存中逐行比较全部声明并与注册表双向核对，显式同步时核对写入结果。上游随附的 manual 文件属于原版输入。
 
 .. implementation:: 集中应用 SDK 声明修正
    :id: impl-sdk-patches
@@ -1513,6 +1546,41 @@ Maker 声明与自包含初始化
    :implements: impl-sdk-patches
 
    比较文件集合及所有差异行，验证缺失、重复、失配和未登记改动。
+
+.. source:: SDK 补丁须有持续有效的真实引擎复现凭证
+   :id: req-sdk-patch-evidence
+   :status: approved
+   :implements: feat-maker-toolchain-1
+
+   引擎 Lua SDK 的上游可能随时变更。任何以 Lua SDK 声明缺陷或不可靠行为为依据的手工补丁，必须有真实引擎中复现该用例的 case 作为存在凭证。保鲜和验证工具作为测试的一部分。找不到证据或缺陷无法复现时测试必须失败。AGENTS.md 明确这项约束。
+
+.. interpretation:: 逐条证明原声明缺陷与修正行为
+   :id: int-sdk-patch-evidence
+   :status: active
+   :implements: req-sdk-patch-evidence, int-sdk-patches
+
+   每条补丁与可执行用例双向关联。本次测试直接调用当前真实引擎的原始 Lua API，核对原声明所述契约的具体矛盾及补丁所述行为。静态检查、历史日志和模拟调用均不能作为真实复现凭证。缺少、重复、失配、未执行的凭证和过期补丁均失败。
+
+.. design:: 在现有无头运行入口执行补丁用例
+   :id: dsn-sdk-patch-evidence
+   :status: approved
+   :implements: int-sdk-patch-evidence, dsn-sdk-patches
+
+   复用 node:test、SdkPatches、WebEngine、MakerAdapter 和 RuntimeReport。用例保存补丁原文及替换内容，独立核对当前注册表，避免补丁改变而沿用旧凭证。已安装的原版声明与 SDK 快照逐文件比对，复现输入须匹配实际接收者与重载。原始 Lua API 的调用输入和断言直接送入现有引擎内存文件系统，不创建额外工程。每次记录当前 SDK 原文哈希、引擎版本和文件哈希、逐条用例结果及实际复现输入。默认测试与 test:sdk 均执行真实引擎用例。证据写入 _build/sdk/patch-evidence.json，失败时保留诊断，历史证据不参与本次通过判定。
+
+.. implementation:: SDK 补丁用例与证据核对
+   :id: impl-sdk-patch-evidence
+   :status: active
+   :implements: dsn-sdk-patch-evidence
+
+   test/sdk-patch-evidence.ts 登记逐条凭证，核对补丁与用例的一一对应并生成引擎断言。test/sdk-patches.test.ts 执行当前引擎并核对完整结果，输出本次报告。AGENTS.md 登记持续复现要求。
+
+.. verification:: 缺失、失配与过期补丁均失败
+   :id: ver-sdk-patch-evidence
+   :status: active
+   :implements: impl-sdk-patch-evidence
+
+   node:test 覆盖缺少用例、重复或多余用例、补丁原文或修正失配、未执行或失败结果。真实引擎逐条验证当前补丁，原缺陷消失或正例失败均拒绝通过，报告定位到补丁文件、行号与用例输入。
 
 .. source:: SDK 对外声明提供 JSDoc
    :id: req-sdk-jsdoc
@@ -2067,7 +2135,7 @@ UI 双向转换
 
    页面按节点 ID 查找 Spine、或按组件名批量查找 Spine 时，返回类型保留控件的动画与轨道接口。通用控件查询仍使用基础控件类型。
 
-   静态测试读取随 SDK 版本保存的 UI 输入，按组件合并 Inspector 属性与运行时 Props 注解，按运行时实现补充 Inspector 未列出的能力。用 TypeScript 检查最终标签的属性及事件。运行时测试从 maker-empty 提取相同输入并逐项对照。测试期间只读基线，差异按来源和成员报告。
+   静态测试从锁定开发包读取 UI 输入，按组件合并 Inspector 属性与运行时 Props 注解，按运行时实现补充 Inspector 未列出的能力。用 TypeScript 检查最终标签的属性及事件。从同一来源核对组件、文档、使用情况和参数差异。测试期间只读基线，差异按来源和成员报告。
 
    对 .emmylua、urhox-libs、engine-docs 递归枚举，核对参数注解、定义、属性读写、枚举、调用和文档签名。按版本输出 MAKER_LUA_ISSUES.md，测试比较完整报告，故障注入独立于案例数据。
 

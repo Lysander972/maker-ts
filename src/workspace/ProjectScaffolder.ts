@@ -346,6 +346,7 @@ export class ProjectScaffolder {
       'lua-ui-to-json/references/nanovg.md',
       'maker-game-change/SKILL.md',
       'maker-hd2d-scene-workflow/SKILL.md',
+      'maker-i18n-workflow/SKILL.md',
       'maker-project-check/SKILL.md',
       'maker-scene-furniture-workflow/SKILL.md',
       'maker-scene-furniture-workflow/assets/royal-room-recipe.json',

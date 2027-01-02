@@ -1,4 +1,8 @@
-import {SdkPatches} from '../src/sdk/SdkPatches.ts'
+import { SdkPatches } from '../src/sdk/SdkPatches.ts'
+import { DevKit } from '../src/sdk/DevKit.ts'
+import lock from '../src/sdk/maker-sdk.lock.json' with { type: 'json' }
+import { MakerVendor } from '../src/infrastructure/maker/vendor.ts'
+import { existsSync } from 'node:fs'
 import { SdkReturn, SdkReturnTypeError } from '../src/sdk/facade/checkSdkReturn.ts'
 import { spawnSync } from 'node:child_process'
 import { BuildCommand } from '../src/application/BuildCommand.ts'
@@ -19,11 +23,41 @@ import { mkdirSync, readdirSync, writeFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { SdkArchitecture, SdkSource } from './sdk-architecture.ts'
 
-const root = resolve(SdkPatches.output,'..')
-const sources = readdirSync(join(root, '.emmylua'), { recursive: true, encoding: 'utf8' })
-  .filter((p) => p.endsWith('.d.lua'))
-  .map((p) => '.emmylua/' + p.replaceAll('\\', '/'))
-  .sort()
+const vendor = MakerVendor.load()
+const request = DevKit.load(vendor)
+const concurrent = DevKit.load(vendor)
+const kit = await request
+const sources = [...kit.declarations.keys()].map((file) => '.emmylua/' + file)
+
+/**
+ * @need verification: ver-sdk-upstream
+ */
+test('SDK 原文按锁校验，同一进程的并发与后续调用复用同一份输入', async () => {
+  assert.equal(existsSync('workspaces'), false, 'workspaces')
+  assert.equal(existsSync('_build/sdk/upstream'), false, '_build/sdk/upstream')
+  assert.equal(request, concurrent)
+  assert.equal(await DevKit.load(vendor), kit)
+  assert.equal(kit.version, lock.sourceVersion)
+  assert.equal(kit.archiveHash, lock.archiveHash)
+  assert.equal(kit.files.get('.emmylua/Timer.d.lua'), kit.originals.get('Timer.d.lua'))
+  assert.ok(kit.files.has('urhox-libs/UI/init.lua'))
+  assert.ok(kit.files.has('engine-docs/recipes/ui-widgets.md'))
+})
+
+/**
+ * @need verification: ver-sdk-upstream
+ */
+test('SDK 上游缺失或归档内容错误时不读取本地输出', async () => {
+  const error = new Error('开发包不可用')
+  const missing = { ...vendor, downloadDevKit: () => Promise.reject<Buffer>(error) }
+  const rejected = DevKit.load(missing)
+  await assert.rejects(rejected, error)
+  const next = DevKit.load(missing)
+  assert.notEqual(next, rejected)
+  await assert.rejects(next, error)
+  const corrupt = { ...vendor, downloadDevKit: () => Promise.resolve(Buffer.from('invalid')) }
+  await assert.rejects(DevKit.load(corrupt), (cause) => String(cause).includes(lock.sourceVersion))
+})
 
 const moduleSource = ts.createSourceFile(
   'maker-facts.ts',
@@ -36,27 +70,42 @@ const facts = MakerFacts.data
 const declaration = await new TypeScriptDeclarationSerializer().serialize(facts)
 const dts = 'src/sdk/raw.d.ts'
 
-
 /**
  * @need verification: ver-sdk-patches
  */
-test('补丁与原版 Lua 的每一行差异一一对应',()=>{
- const originals=readdirSync(SdkPatches.original,{recursive:true,encoding:'utf8'}).filter(p=>p.endsWith('.d.lua')).sort()
- const generated=readdirSync(SdkPatches.output,{recursive:true,encoding:'utf8'}).sort()
- assert.deepEqual(generated,originals)
- const diff=[]
- for(const file of originals){
- const before=SdkSource.read(join(SdkPatches.original,file)).split('\n')
- const after=SdkSource.read(join(SdkPatches.output,file)).split('\n')
- assert.equal(after.length,before.length,file)
- for(const [index,line] of before.entries())if(line!==after[index])diff.push({file,line:index+1,before:line,after:after[index]})
- }
- assert.deepEqual(diff,SdkPatches.registry.toSorted((a,b)=>a.file<b.file?-1:a.file>b.file?1:a.line-b.line))
- const patch=SdkPatches.registry[0]!
- const input=new Map([[patch.file,SdkSource.read(join(SdkPatches.original,patch.file))]])
- assert.throws(()=>SdkPatches.apply(input,[patch,patch]),/重复补丁/)
- assert.throws(()=>SdkPatches.apply(input,[{...patch,before:''}]),/原文失配/)
- assert.throws(()=>SdkPatches.apply(new Map(),[patch]),/缺少原文/)
+test('补丁与原版 Lua 的每一行差异一一对应', () => {
+  const originals = [...kit.originals.keys()]
+  const generated = [...kit.declarations.keys()]
+  assert.deepEqual(generated, originals)
+  const diff = []
+  for (const file of originals) {
+    const before = kit.originals.get(file)!.split('\n')
+    const after = kit.declarations.get(file)!.split('\n')
+    assert.equal(after.length, before.length, file)
+    for (const [index, line] of before.entries())
+      if (line !== after[index])
+        diff.push({ file, line: index + 1, before: line, after: after[index] })
+  }
+  assert.deepEqual(
+    diff,
+    SdkPatches.registry.toSorted((a, b) =>
+      a.file < b.file ? -1 : a.file > b.file ? 1 : a.line - b.line,
+    ),
+  )
+  const patch = SdkPatches.registry[0]!
+  const input = new Map([[patch.file, kit.originals.get(patch.file)!]])
+  assert.throws(
+    () => SdkPatches.apply(input, [patch, patch]),
+    (error) => String(error).includes('重复补丁'),
+  )
+  assert.throws(
+    () => SdkPatches.apply(input, [{ ...patch, before: '' }]),
+    (error) => String(error).includes('原文失配'),
+  )
+  assert.throws(
+    () => SdkPatches.apply(new Map(), [patch]),
+    (error) => String(error).includes('缺少原文'),
+  )
 })
 
 test('facts are a typed static literal matching the complete SDK and lock', () => {
@@ -84,17 +133,19 @@ test('facts are a typed static literal matching the complete SDK and lock', () =
         ts.isArrayLiteralExpression(field.initializer),
     )
     entries.push(...field.initializer.elements.map(SdkSource.literal))
-    for (const line of SdkSource.read(join(root, sources[index]!))
+    for (const line of kit.declarations
+      .get(sources[index]!.slice(9))!
       .split('\n')
       .filter((l) => l.includes('--')))
       assert.ok(text.includes('// ' + line.trimEnd()), path + ' ' + line)
   }
   assert.deepEqual(entries, facts.entries)
-  assert.deepEqual(facts, new LuaDeclarationAnalyzer().analyze())
+  assert.deepEqual(facts, new LuaDeclarationAnalyzer(kit.version).analyze(kit.declarations))
   for (const [path, text] of declaration)
     assert.equal(text, SdkSource.read('src/sdk/' + path), path)
   assert.deepEqual(JSON.parse(SdkSource.read('src/sdk/maker-sdk.lock.json')), {
     sourceVersion: facts.sourceVersion,
+    archiveHash: kit.archiveHash,
     declarationHash: facts.declarationHash,
     generatorVersion: JSON.parse(SdkSource.read('package.json')).version,
   })
@@ -122,7 +173,7 @@ test('source locations and every declaration, receiver and overload agree with t
     origins.get(key)!.push(item)
   }
   for (const source of sources) {
-    const text = SdkSource.read(join(root, source))
+    const text = kit.declarations.get(source.slice(9))!
     for (const [i, raw] of text.split('\n').entries()) {
       const line = raw.trim()
       const parts = line.split(' ').filter(Boolean)
@@ -156,7 +207,7 @@ test('source locations and every declaration, receiver and overload agree with t
     if (kind === 'class' || kind === 'alias') {
       const key = kind + ' ' + name.split('<')[0]
       expected.push(key)
-      if(item.declaration.includes(' # const members '))expected.push('alias Const'+name)
+      if (item.declaration.includes(' # const members ')) expected.push('alias Const' + name)
       expectSignature(key, item)
       continue
     }
@@ -282,8 +333,12 @@ test('source locations and every declaration, receiver and overload agree with t
       for (const variable of statement.declarationList.declarations) {
         const name = variable.name.getText()
         record(name, statement)
-        const binding=ts.isUnionTypeNode(variable.type!)?variable.type!.types.find(t=>ts.isParenthesizedTypeNode(t))?.type ?? variable.type! : variable.type!
-        const type = ts.isIntersectionTypeNode(binding)?binding.types.at(-1)!:binding
+        let binding = variable.type!
+        if (ts.isUnionTypeNode(binding)) {
+          const signature = binding.types.find(ts.isParenthesizedTypeNode)
+          if (signature) binding = signature.type
+        }
+        const type = ts.isIntersectionTypeNode(binding) ? binding.types.at(-1)! : binding
         if (ts.isTypeLiteralNode(type))
           for (const member of type.members)
             record(
@@ -835,8 +890,8 @@ export class Game {
  node.CreateComponent('Camera').SetFov(45)
  if(node.GetComponent('Camera').GetFov()!==45)throw new Error('camera')
  const zone=node.CreateComponent('Zone')
- zone.SetFogStart(8)
- if(node.GetComponent('Zone').GetFogStart()!==8)throw new Error('zone')
+ zone.SetDepthFogStart(8)
+ if(node.GetComponent('Zone').GetDepthFogStart()!==8)throw new Error('zone')
  const viewport=Viewport.create(scene,node.GetComponent('Camera'))
  Renderer.instance.SetViewport(0,viewport)
  if(Renderer.instance.GetViewport(0).GetCamera().GetFov()!==45)throw new Error('viewport')
@@ -1208,7 +1263,7 @@ test('SDK 类型化检查拒绝独立函数、常量和模块内的顶层值', (
 })
 
 test('SDK 公开入口只导出手写 ESM，所有平台签名都有实现', (t) => {
-  const report = SdkArchitecture.inspect(facts.entries)
+  const report = SdkArchitecture.inspect(facts.entries, kit.declarations)
   for (const [name, docs] of Object.entries(report.documentation)) {
     t.diagnostic(name + ' JSDoc ' + docs.covered + ' / ' + docs.total)
   }

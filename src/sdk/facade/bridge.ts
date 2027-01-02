@@ -27,8 +27,26 @@ export class JsonCodec {
    * @returns The JSON string
    */
   public static encode(value: ApiServices.CloudValue): string {
+    const array = value.asArray()
+    if (array.isSome()) return '[' + array.value.map((v) => JsonCodec.encode(v)).join(',') + ']'
+    const keys = value.keys()
+    if (keys.isSome())
+      return (
+        '{' +
+        keys.value
+          .map((key) => {
+            const field = value.field(key)
+            if (field.isNone()) throw new Error('缺少 JSON 字段 ' + key)
+            return JsonCodec.scalar(key) + ':' + JsonCodec.encode(field.value)
+          })
+          .join(',') +
+        '}'
+      )
+    return JsonCodec.scalar(value.native)
+  }
+  private static scalar(value: unknown): string {
     return SdkReturn.check(
-      Raw.cjson.encode(value.native),
+      Raw.cjson.encode(value),
       'cjson.encode .emmylua/__manual_types.d.lua:279 #1',
       { kind: 'string' },
     )
@@ -40,11 +58,60 @@ export class JsonCodec {
    * @returns The decoded Lua value
    */
   public static decode(text: string): ApiServices.CloudValue {
-    return ApiServices.CloudValue.wrap(
-      SdkReturn.check(Raw.cjson.decode(text), 'cjson.decode .emmylua/__manual_types.d.lua:286 #1', {
-        kind: 'any',
-      }),
+    const decoded = JsonCodec.parse(text)
+    // cjson 把 [] 和 {} 都变成空表，null 变成 nil 并删除字段。仅在原文包含这些值时标记后再解码。
+    if (!text.includes('null') && !text.includes('[')) return ApiServices.CloudValue.wrap(decoded)
+    const fragments: string[] = []
+    let start = 0
+    let tagged = false
+    for (let i = 0; i < text.length; i++) {
+      const ch = text.charAt(i)
+      if (ch === '"') {
+        fragments.push(text.slice(start, i + 1), '_')
+        start = i + 1
+        i = JsonCodec.stringEnd(text, i)
+      } else if (ch === 'n') {
+        fragments.push(text.slice(start, i), '"null"')
+        i += 3
+        start = i + 1
+        tagged = true
+      } else if (ch === '[') {
+        let closing = i + 1
+        while (closing < text.length && text.charAt(closing) <= ' ') closing++
+        if (text.charAt(closing) === ']') {
+          fragments.push(text.slice(start, i), '"array"')
+          i = Math.floor(closing)
+          start = i + 1
+          tagged = true
+        }
+      }
+    }
+    if (!tagged) return ApiServices.CloudValue.wrap(decoded)
+    fragments.push(text.slice(start))
+    return JsonCodec.restore(JsonCodec.parse(fragments.join('')))
+  }
+  private static stringEnd(text: string, opening: number): number {
+    let i = opening
+    while (++i < text.length && text.charAt(i) !== '"') if (text.charAt(i) === '\\') i++
+    return Math.floor(i)
+  }
+  private static parse(text: string): unknown {
+    return SdkReturn.check(
+      Raw.cjson.decode(text),
+      'cjson.decode .emmylua/__manual_types.d.lua:286 #1',
+      { kind: 'any' },
     )
+  }
+  private static restore(value: unknown): ApiServices.CloudValue {
+    if (value === 'null') return JsonCodec.nullValue()
+    if (value === 'array') return ApiServices.CloudValue.array([])
+    if (typeof value === 'string') return ApiServices.CloudValue.text(value.slice(1))
+    if (typeof value !== 'object' || value === null) return ApiServices.CloudValue.wrap(value)
+    if (Array.isArray(value) && value.length > 0)
+      return ApiServices.CloudValue.array(value.map((item: unknown) => JsonCodec.restore(item)))
+    const fields: Record<string, ApiServices.CloudValue> = {}
+    for (const [key, item] of Object.entries(value)) fields[key.slice(1)] = JsonCodec.restore(item)
+    return ApiServices.CloudValue.record(fields)
   }
   /** 取得表示 JSON 空值的 CloudValue。 */
   public static nullValue(): ApiServices.CloudValue {
@@ -299,9 +366,9 @@ export class VariantFields {
     )
   }
   /** 按键从 VariantMap 读取 Ptr 值。 */
-  public static GetPtr(values: ApiResources.VariantMap, key: string): ApiPointers.RefCounted {
+  public static GetPtr(values: ApiResources.VariantMap, key: string): ApiResources.RefCounted {
     const entry = VariantFields.entry(values, key) as Raw.VariantWithPtr
-    return ApiPointers.RefCounted.wrap(
+    return ApiResources.RefCounted.wrap(
       SdkReturn.check(entry.GetPtr(), 'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:84 #1', {
         kind: 'RefCounted',
         classes: [
@@ -881,13 +948,13 @@ export class VariantValues {
   private constructor() {}
   /** 读取 JSONValue 的空数组值。 */
   public static readJSONValueEmptyArray(
-    receiver: ApiResources.JSONValue,
+    receiver: ApiResources.ReadonlyJSONValue,
   ): ApiValues.JSONArrayValue {
     return ApiValues.JSONArrayValue.wrap(receiver.native.emptyArray)
   }
   /** 读取 JSONValue 的空对象值。 */
   public static readJSONValueEmptyObject(
-    receiver: ApiResources.JSONValue,
+    receiver: ApiResources.ReadonlyJSONValue,
   ): ApiValues.JSONObjectValue {
     return ApiValues.JSONObjectValue.wrap(receiver.native.emptyObject)
   }
@@ -908,7 +975,9 @@ export class VariantValues {
     SdkReturn.check(result, 'JSONValue:SetObject .emmylua/JSONValue.d.lua:103 #1', { kind: 'nil' })
   }
   /** 读取 JSONValue 的数组内容。 */
-  public static JSONValueGetArray(receiver: ApiResources.JSONValue): ApiValues.JSONArrayValue {
+  public static JSONValueGetArray(
+    receiver: ApiResources.ReadonlyJSONValue,
+  ): ApiValues.JSONArrayValue {
     return ApiValues.JSONArrayValue.wrap(
       SdkReturn.check(
         receiver.native.GetArray(),
@@ -918,7 +987,9 @@ export class VariantValues {
     )
   }
   /** 读取 JSONValue 的对象内容。 */
-  public static JSONValueGetObject(receiver: ApiResources.JSONValue): ApiValues.JSONObjectValue {
+  public static JSONValueGetObject(
+    receiver: ApiResources.ReadonlyJSONValue,
+  ): ApiValues.JSONObjectValue {
     return ApiValues.JSONObjectValue.wrap(
       SdkReturn.check(
         receiver.native.GetObject(),
@@ -956,8 +1027,8 @@ export class VariantValues {
     )
   }
   /** 读取 Variant 的对象指针。 */
-  public static VariantGetPtr(receiver: ApiResources.Variant): ApiPointers.RefCounted {
-    return ApiPointers.RefCounted.wrap(
+  public static VariantGetPtr(receiver: ApiResources.Variant): ApiResources.RefCounted {
+    return ApiResources.RefCounted.wrap(
       SdkReturn.check(
         receiver.native.GetPtr(),
         'Variant:GetPtr .emmylua/Variant.manual.d.lua:89 #1',
@@ -1529,7 +1600,7 @@ export class ScriptObjects {
   /** 取消脚本实例对指定发送者的具名事件订阅。 */
   public static LuaScriptInstanceUnsubscribeFromEventFrom(
     receiver: ApiScene.LuaScriptInstance,
-    sender: ApiPointers.EngineObject,
+    sender: ApiResources.EngineObject,
     eventName: string,
   ): void {
     const [result] = receiver.native.UnsubscribeFromEvent(sender.native, eventName)
@@ -1542,7 +1613,7 @@ export class ScriptObjects {
   /** 取消脚本实例对指定发送者的全部事件订阅。 */
   public static LuaScriptInstanceUnsubscribeFromEvents(
     receiver: ApiScene.LuaScriptInstance,
-    sender: ApiPointers.EngineObject,
+    sender: ApiResources.EngineObject,
   ): void {
     const [result] = receiver.native.UnsubscribeFromEvents(sender.native)
     SdkReturn.check(
@@ -1554,7 +1625,7 @@ export class ScriptObjects {
   /** 查询脚本实例是否订阅了指定发送者的事件。 */
   public static LuaScriptInstanceHasSubscribedToEventFrom(
     receiver: ApiScene.LuaScriptInstance,
-    sender: ApiPointers.EngineObject,
+    sender: ApiResources.EngineObject,
     eventName: string,
   ): boolean {
     return SdkReturn.check(
@@ -1645,7 +1716,7 @@ export class ObjectAttributes {
   private constructor() {}
   /** 读取 Serializable 的属性信息。 */
   public static SerializableGetAttributeInfo(
-    receiver: ApiEvents.Serializable,
+    receiver: ApiResources.Serializable,
     index: number,
   ): ApiValues.AttributeInfoValue {
     return ApiValues.AttributeInfoValue.wrap(

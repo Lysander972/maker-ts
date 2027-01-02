@@ -24,9 +24,13 @@ declare module 'maker/internal' {
     Hash(text: string): number
   }
   const RandomGenerator: {
+    /** @luaParameterTypes integer */
     (seed?: number): RandomGenerator
     (): RandomGenerator
-    /** @noSelf */
+    /**
+     * @luaParameterTypes integer
+     * @noSelf
+     */
     'new'(seed?: number): RandomGenerator
     /** @noSelf */
     'new'(): RandomGenerator

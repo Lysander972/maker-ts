@@ -1,8 +1,9 @@
+import { openSdkDocuments } from './lua-diagnostics.ts'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import { SourceMap } from 'node:module'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync, symlinkSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
 import { basename, dirname, join, relative, resolve } from 'node:path'
 import { test } from 'node:test'
@@ -21,10 +22,6 @@ const executable = join(
 )
 const settings = {
   runtime: { version: 'Lua5.4', requireLikeFunction: ['tolua'] },
-  workspace: {
-    library: [resolve('workspaces/maker-empty-sdk/.emmylua')],
-    packages: [resolve('workspaces/maker-empty/urhox-libs')],
-  },
   diagnostics: { enable: true, globals: ['tolua'] },
 }
 
@@ -447,12 +444,6 @@ async function diagnose(project: string, name: string, signal: AbortSignal) {
   const root = mkdtempSync(join(tmpdir(), 'maker-lsp-'))
   const files = new Map<string, string>()
   try {
-    if (name !== 'syntax')
-      symlinkSync(
-        resolve('workspaces/maker-empty/urhox-libs'),
-        join(root, 'urhox-libs'),
-        'junction',
-      )
     for (const file of result.files) {
       const path = join(root, relative(resolve(project, 'scripts'), file.path))
       mkdirSync(dirname(path), { recursive: true })
@@ -504,6 +495,7 @@ async function diagnose(project: string, name: string, signal: AbortSignal) {
         },
       })
       await client.sendNotification(lsp.InitializedNotification.type, {})
+      await openSdkDocuments(client, root)
       await ready.promise
       const pull = async (uri: string) => {
         const report = await client.sendRequest(lsp.DocumentDiagnosticRequest.type, {

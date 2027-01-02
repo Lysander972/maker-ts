@@ -26,13 +26,21 @@ declare module 'maker/internal' {
     ToString(): string
   }
   const Vector4: {
+    /** @luaParameterTypes Vector4 */
     (vector: Vector4): Vector4
+    /** @luaParameterTypes Vector3,number */
     (vector: Vector3, w: number): Vector4
     (x: number, y: number, z: number, w: number): Vector4
     (): Vector4
-    /** @noSelf */
+    /**
+     * @luaParameterTypes Vector4
+     * @noSelf
+     */
     'new'(vector: Vector4): Vector4
-    /** @noSelf */
+    /**
+     * @luaParameterTypes Vector3,number
+     * @noSelf
+     */
     'new'(vector: Vector3, w: number): Vector4
     /** @noSelf */
     'new'(x: number, y: number, z: number, w: number): Vector4

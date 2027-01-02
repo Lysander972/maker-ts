@@ -49,8 +49,11 @@ declare module 'maker/internal' {
     ToString(): string
   }
   const Matrix3x4: {
+    /** @luaParameterTypes Matrix3x4 */
     (matrix: Matrix3x4): Matrix3x4
+    /** @luaParameterTypes Matrix3 */
     (matrix: Matrix3): Matrix3x4
+    /** @luaParameterTypes Matrix4 */
     (matrix: Matrix4): Matrix3x4
     (
       v00: number,
@@ -66,14 +69,25 @@ declare module 'maker/internal' {
       v22: number,
       v23: number,
     ): Matrix3x4
+    /** @luaParameterTypes Vector3,Quaternion,number */
     (translation: Vector3, rotation: Quaternion, scale: number): Matrix3x4
+    /** @luaParameterTypes Vector3,Quaternion,Vector3 */
     (translation: Vector3, rotation: Quaternion, scale: Vector3): Matrix3x4
     (): Matrix3x4
-    /** @noSelf */
+    /**
+     * @luaParameterTypes Matrix3x4
+     * @noSelf
+     */
     'new'(matrix: Matrix3x4): Matrix3x4
-    /** @noSelf */
+    /**
+     * @luaParameterTypes Matrix3
+     * @noSelf
+     */
     'new'(matrix: Matrix3): Matrix3x4
-    /** @noSelf */
+    /**
+     * @luaParameterTypes Matrix4
+     * @noSelf
+     */
     'new'(matrix: Matrix4): Matrix3x4
     /** @noSelf */
     'new'(
@@ -90,9 +104,15 @@ declare module 'maker/internal' {
       v22: number,
       v23: number,
     ): Matrix3x4
-    /** @noSelf */
+    /**
+     * @luaParameterTypes Vector3,Quaternion,number
+     * @noSelf
+     */
     'new'(translation: Vector3, rotation: Quaternion, scale: number): Matrix3x4
-    /** @noSelf */
+    /**
+     * @luaParameterTypes Vector3,Quaternion,Vector3
+     * @noSelf
+     */
     'new'(translation: Vector3, rotation: Quaternion, scale: Vector3): Matrix3x4
     /** @noSelf */
     'new'(): Matrix3x4

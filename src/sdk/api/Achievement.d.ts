@@ -157,8 +157,10 @@ declare module 'maker/internal' {
     right: number
     bottom: number
   }
-  const sdk: SDK & {
-    /** Check whether an SDK instance is available; this does not guarantee login. */
-    IsAvailable(): boolean
-  }
+  const sdk:
+    | (SDK & {
+        /** Check whether an SDK instance is available; this does not guarantee login. */
+        IsAvailable(): boolean
+      })
+    | undefined
 }

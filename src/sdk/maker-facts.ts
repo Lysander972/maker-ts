@@ -295,7 +295,7 @@ export class MakerFacts {
   private constructor() {}
   public static readonly data: MakerApiFacts = {
     sourceVersion: '20261211-031648',
-    declarationHash: 'b8fccc4bd446d70f8576e121285a40d73f1a913a3e1499a7c8432210e4f43324',
+    declarationHash: 'cce79d4c44dab0654ff225c4e49dbdd0b9d8687952f49943ad9061c3ae91d4e5',
     entries: [
       ...part0.entries,
       ...part1.entries,

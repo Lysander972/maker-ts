@@ -21,6 +21,7 @@ declare module 'maker/internal' {
     GetWindow(): UIElement
   }
   const MessageBox: {
+    /** @luaParameterTypes string,string,XMLFile,XMLFile */
     (
       messageString?: string,
       titleString?: string,
@@ -28,7 +29,10 @@ declare module 'maker/internal' {
       styleFile?: XMLFile,
     ): MessageBox
     (): MessageBox
-    /** @noSelf */
+    /**
+     * @luaParameterTypes string,string,XMLFile,XMLFile
+     * @noSelf
+     */
     'new'(
       messageString?: string,
       titleString?: string,

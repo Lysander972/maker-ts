@@ -82,7 +82,7 @@ declare module 'maker/internal' {
      * @returns success, any ... # Returns the result of coroutine.resume()
      * @noSelf
      */
-    start(func: (...args: unknown[]) => unknown): LuaMultiReturn<[boolean, unknown]>
+    start(func: (this: void, ...args: unknown[]) => unknown): LuaMultiReturn<[boolean, unknown]>
     /**
      * Suspend the current coroutine for a specified time
      * @param time - Time to sleep in seconds

@@ -1,12 +1,11 @@
-import { Dict, Option } from 'static-oop-for-aot'
+import { Option } from 'static-oop-for-aot'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import ts from 'typescript'
-import { z } from 'zod'
+import { DevKit } from '../sdk/DevKit.ts'
+import { MakerVendor } from '../infrastructure/maker/vendor.ts'
 import prettier from 'prettier'
 import assert from 'node:assert/strict'
-import { UiContract } from '../../test/maker-ui-contract.ts'
-import { MakerUiInput } from '../../test/maker-ui.ts'
 import { UiPatches } from '../../test/maker-ui-patches.ts'
 import { MakerPublicApi } from '../../test/maker-public.ts'
 import patches from '../../test/maker-ui-patches.json' with { type: 'json' }
@@ -27,27 +26,17 @@ interface Edit {
 class UiSync {
   private constructor() {}
   public static async run(): Promise<void> {
-    const root: string = 'workspaces/maker-empty'
-    const installed: ReturnType<typeof MakerUiInput.read> = MakerUiInput.read(root)
-    const files: Map<string, string> = MakerPublicApi.read(root)
+    const kit: DevKit = await DevKit.sync(MakerVendor.load())
+    const { UiContract, raw: installed }: typeof import('../../test/maker-ui-contract.ts') =
+      await import('../../test/maker-ui-contract.ts')
+    const files: ReadonlyMap<string, string> = kit.files
     const audit: ReturnType<typeof MakerPublicApi.scan> = MakerPublicApi.scan(files)
     const uses: ReturnType<typeof MakerPublicApi.scanUiUses> = MakerPublicApi.scanUiUses(
       files,
       installed,
     )
     UiPatches.verifyInstalled(installed, audit.findings)
-    const snapshot: z.ZodType<object> = z.looseObject({})
-    for (const [name, value] of Dict.entries({
-      'ui.json': installed,
-      'public.json': audit,
-      'ui-uses.json': uses,
-    })) {
-      assert.deepEqual(
-        value,
-        snapshot.parse(JSON.parse(readFileSync('workspaces/maker-empty-sdk/' + name, 'utf8'))),
-        name,
-      )
-    }
+    MakerPublicApi.verify(installed, audit, uses)
     const contract: ReturnType<typeof UiContract.expected> = UiContract.expected()
     const keys: Map<string, Set<string>> = new Map<string, Set<string>>()
     for (const patch of patches) {

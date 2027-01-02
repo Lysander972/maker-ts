@@ -126,7 +126,7 @@ export class Main {
           (await import('../infrastructure/NpmInstall.ts')).NpmInstall.script(command.name, args),
       })
     }
-    if (existsSync('workspaces/maker-empty-sdk/.emmylua'))
+    if (existsSync('src/maintenance/build-maker.ts'))
       registered.set('sync-sdk', { usage: '', run: Main.syncSdk })
     return registered
   }
@@ -187,6 +187,10 @@ export class Main {
   }
 
   private static async syncSdk(this: void): Promise<number> {
+    const { DevKit }: typeof import('../sdk/DevKit.ts') = await import('../sdk/DevKit.ts')
+    const { MakerVendor }: typeof import('../infrastructure/maker/vendor.ts') =
+      await import('../infrastructure/maker/vendor.ts')
+    const kit: import('../sdk/DevKit.ts').DevKit = await DevKit.sync(MakerVendor.load())
     const { SyncSdkCommand }: typeof import('../application/SyncSdkCommand.ts') =
       await import('../application/SyncSdkCommand.ts')
     const { LuaDeclarationAnalyzer }: typeof import('../sdk/LuaDeclarationAnalyzer.ts') =
@@ -196,9 +200,9 @@ export class Main {
     }: typeof import('../sdk/TypeScriptDeclarationSerializer.ts') =
       await import('../sdk/TypeScriptDeclarationSerializer.ts')
     return new SyncSdkCommand(
-      new LuaDeclarationAnalyzer(),
+      new LuaDeclarationAnalyzer(kit.version),
       new TypeScriptDeclarationSerializer(),
-    ).run()
+    ).run(kit)
   }
 
   /** @throws {CompilerError} */

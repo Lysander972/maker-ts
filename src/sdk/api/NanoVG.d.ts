@@ -503,6 +503,7 @@ declare module 'maker/internal' {
    * Measure text string. If bounds table is passed, it is reused (no allocation).
    * @param bounds - Optional reusable bounds table
    * @returns advance、bounds {xmin, ymin, xmax, ymax}
+   * @luaParameterTypes NVGContextWrapper,number,number,string,nil,number[]
    */
   function nvgTextBounds(
     ctx: NVGContextWrapper,
@@ -528,6 +529,7 @@ declare module 'maker/internal' {
    * Measure multi-line text string. If bounds table is passed, it is reused (no allocation).
    * @param bounds - Optional reusable bounds table
    * @returns bounds {xmin, ymin, xmax, ymax}
+   * @luaParameterTypes NVGContextWrapper,number,number,number,string,nil,number[]
    */
   function nvgTextBoxBounds(
     ctx: NVGContextWrapper,

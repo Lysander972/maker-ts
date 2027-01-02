@@ -31,6 +31,7 @@ declare module 'maker/internal' {
     ToString(): string
   }
   const Matrix3: {
+    /** @luaParameterTypes Matrix3 */
     (matrix: Matrix3): Matrix3
     (
       v00: number,
@@ -44,7 +45,10 @@ declare module 'maker/internal' {
       v22: number,
     ): Matrix3
     (): Matrix3
-    /** @noSelf */
+    /**
+     * @luaParameterTypes Matrix3
+     * @noSelf
+     */
     'new'(matrix: Matrix3): Matrix3
     /** @noSelf */
     'new'(

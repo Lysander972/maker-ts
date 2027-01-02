@@ -1,109 +1,16 @@
-import * as ApiMath from './math.js';
-import * as ApiResources from './resources.js';
-import * as Resources from './resources.js';
+import { Animatable, EngineObject, RefCounted, Variant, Animation, AnimationSet2D, Audio, AudioBiquadEffect, AudioBuffer, AudioCompressorEffect, AudioEffect, AudioGainEffect, AudioReverbEffect, AudioSoftClipEffect, BlendSpace1D, BlendSpace2D, BlendSpaceBase, BlendSpaceResource, CPUTexture, CascadeParticleSystem, ColorLUT, File, FileSystem, Font, Geometry, Image, IndexBuffer, JSONFile, Material, Model, ObjectAnimation, PackageFile, ParticleEffect, ParticleEffect2D, Pass, PrefabResource, Resource, ResourceWithMetadata, Serializable, Sound, Sprite2D, SpriteSheet2D, SurfaceShader, SvgElement, SvgInstance, SvgResource, Technique, Texture, Texture2D, Texture2DArray, Texture3D, TextureCube, TmxFile2D, ValueAnimation, VertexBuffer, VideoTexture, VoxelModel, WaterViewState, XMLFile } from './resources.js';
 import * as SceneObjects from './scene.js';
 import * as Rendering from './rendering.js';
 import * as Services from './services.js';
 import * as Widgets from './widgets.js';
-import * as Events from './events.js';
-import { ObjectAnimation, ValueAnimation, Variant } from './resources.js';
-/**
- * 由引擎按引用计数管理生命周期的对象。
- * @need implementation: impl-sdk-option-boundary
- * @need implementation: impl-sdk-return-contract
- */
-export declare class RefCounted {
-    private constructor();
-    /**
-     * Manually delete the C++ object (tolua++ method)
-     * This is needed for objects returned from functions that transfer ownership to Lua
-     */
-    delete(): void;
-}
-/**
- * 支持事件收发和类型查询的引擎对象。
- * @need implementation: impl-sdk-option-boundary
- * @need implementation: impl-sdk-return-contract
- */
-export declare class EngineObject {
-    private constructor();
-    /** The EngineObject type name. */
-    get typeName(): string;
-    /** The EngineObject category. */
-    get category(): string;
-    /** 返回引擎注册的类型名称。 */
-    GetTypeName(): string;
-    /** Return EngineObject category. */
-    GetCategory(): string;
-    /** Set EngineObject block events. */
-    SetBlockEvents(block: boolean): void;
-    /** Return EngineObject block events. */
-    GetBlockEvents(): boolean;
-    /** 释放当前对象持有的资源。 */
-    Dispose(): void;
-    /** Check for subscribed to event on EngineObject. */
-    HasSubscribedToEvent(eventName: string): boolean;
-    /** The EngineObject type. */
-    get type(): ApiMath.StringHash;
-    /** 返回当前值的类型标识。 */
-    GetType(): ApiMath.StringHash;
-    /** Check for subscribed to event from on EngineObject. */
-    HasSubscribedToEventFrom(sender: EngineObject, eventName: string): boolean;
-    /** Send EngineObject event. */
-    SendEvent(name: string, data?: Resources.VariantMap): void;
-}
-/**
- * Animatable，继承自 Serializable。
- * @need implementation: impl-sdk-option-boundary
- * @need implementation: impl-sdk-return-contract
- */
-export declare class Animatable {
-    private constructor();
-    /** 是否启用了动画。 */
-    get animationEnabled(): boolean;
-    /** Enable or disable animation for Animatable. */
-    set animationEnabled(value: boolean);
-    /** The Animatable object animation. */
-    get objectAnimation(): ObjectAnimation;
-    /** Set the Animatable object animation. */
-    set objectAnimation(value: ObjectAnimation);
-    /** Set Animatable animation enabled. */
-    SetAnimationEnabled(enable: boolean): void;
-    /** Set Animatable animation time. */
-    SetAnimationTime(time: number): void;
-    /** Set Animatable object animation. */
-    SetObjectAnimation(objectAnimation: ObjectAnimation): void;
-    /** Set Animatable attribute animation. */
-    SetAttributeAnimation(name: string, attributeAnimation: ValueAnimation, ...options: [wrapMode?: number, speed?: number]): void;
-    /** Set Animatable attribute animation wrap mode. */
-    SetAttributeAnimationWrapMode(name: string, wrapMode: number): void;
-    /** Set Animatable attribute animation speed. */
-    SetAttributeAnimationSpeed(name: string, speed: number): void;
-    /** Set Animatable attribute animation time. */
-    SetAttributeAnimationTime(name: string, time: number): void;
-    /** Remove Animatable object animation. */
-    RemoveObjectAnimation(): void;
-    /** Remove Animatable attribute animation. */
-    RemoveAttributeAnimation(name: string): void;
-    /** Return Animatable animation enabled. */
-    GetAnimationEnabled(): boolean;
-    /** Return Animatable object animation. */
-    GetObjectAnimation(): ObjectAnimation;
-    /** Return Animatable attribute animation. */
-    GetAttributeAnimation(name: string): ValueAnimation;
-    /** Return Animatable attribute animation wrap mode. */
-    GetAttributeAnimationWrapMode(name: string): number;
-    /** Return Animatable attribute animation speed. */
-    GetAttributeAnimationSpeed(name: string): number;
-    /** Return Animatable attribute animation time. */
-    GetAttributeAnimationTime(name: string): number;
-}
 /**
  * Parameter context，继承自 Object。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ParameterContext {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): EngineObject;
     private constructor();
     /** Check for parameter on ParameterContext. */
     HasParameter(name: string): boolean;
@@ -134,9 +41,9 @@ export declare class ParameterContext {
     /** Debug print on ParameterContext. */
     DebugPrint(): void;
     /** 写入当前值。 */
-    SetValue(name: string, value: ApiResources.Variant): void;
+    SetValue(name: string, value: Variant): void;
     /** Define ParameterContext parameter. */
-    DefineParameter(name: string, kind: number, value?: Resources.Variant, min?: number, max?: number): void;
+    DefineParameter(name: string, kind: number, value?: Variant, min?: number, max?: number): void;
 }
 /** 按引擎类型名解析 Variant 中的对象指针。 */
 interface PointerTypes {
@@ -149,49 +56,49 @@ interface PointerTypes {
     /** 以类型名 AnimatedSprite2D 查询时返回的引擎对象类型。 */
     readonly AnimatedSprite2D: SceneObjects.AnimatedSprite2D;
     /** 以类型名 Animation 查询时返回的引擎对象类型。 */
-    readonly Animation: Resources.Animation;
+    readonly Animation: Animation;
     /** 以类型名 AnimationController 查询时返回的引擎对象类型。 */
     readonly AnimationController: SceneObjects.AnimationController;
     /** 以类型名 AnimationSet2D 查询时返回的引擎对象类型。 */
-    readonly AnimationSet2D: Resources.AnimationSet2D;
+    readonly AnimationSet2D: AnimationSet2D;
     /** 以类型名 AnimationStateMachine 查询时返回的引擎对象类型。 */
     readonly AnimationStateMachine: SceneObjects.AnimationStateMachine;
     /** 以类型名 Audio 查询时返回的引擎对象类型。 */
-    readonly Audio: Resources.Audio;
+    readonly Audio: Audio;
     /** 以类型名 AudioBiquadEffect 查询时返回的引擎对象类型。 */
-    readonly AudioBiquadEffect: Resources.AudioBiquadEffect;
+    readonly AudioBiquadEffect: AudioBiquadEffect;
     /** 以类型名 AudioBuffer 查询时返回的引擎对象类型。 */
-    readonly AudioBuffer: Resources.AudioBuffer;
+    readonly AudioBuffer: AudioBuffer;
     /** 以类型名 AudioCompressorEffect 查询时返回的引擎对象类型。 */
-    readonly AudioCompressorEffect: Resources.AudioCompressorEffect;
+    readonly AudioCompressorEffect: AudioCompressorEffect;
     /** 以类型名 AudioEffect 查询时返回的引擎对象类型。 */
-    readonly AudioEffect: Resources.AudioEffect;
+    readonly AudioEffect: AudioEffect;
     /** 以类型名 AudioGainEffect 查询时返回的引擎对象类型。 */
-    readonly AudioGainEffect: Resources.AudioGainEffect;
+    readonly AudioGainEffect: AudioGainEffect;
     /** 以类型名 AudioReverbEffect 查询时返回的引擎对象类型。 */
-    readonly AudioReverbEffect: Resources.AudioReverbEffect;
+    readonly AudioReverbEffect: AudioReverbEffect;
     /** 以类型名 AudioSoftClipEffect 查询时返回的引擎对象类型。 */
-    readonly AudioSoftClipEffect: Resources.AudioSoftClipEffect;
+    readonly AudioSoftClipEffect: AudioSoftClipEffect;
     /** 以类型名 BillboardSet 查询时返回的引擎对象类型。 */
     readonly BillboardSet: SceneObjects.BillboardSet;
     /** 以类型名 BlendSpace1D 查询时返回的引擎对象类型。 */
-    readonly BlendSpace1D: Resources.BlendSpace1D;
+    readonly BlendSpace1D: BlendSpace1D;
     /** 以类型名 BlendSpace2D 查询时返回的引擎对象类型。 */
-    readonly BlendSpace2D: Resources.BlendSpace2D;
+    readonly BlendSpace2D: BlendSpace2D;
     /** 以类型名 BlendSpaceBase 查询时返回的引擎对象类型。 */
-    readonly BlendSpaceBase: Resources.BlendSpaceBase;
+    readonly BlendSpaceBase: BlendSpaceBase;
     /** 以类型名 BlendSpaceResource 查询时返回的引擎对象类型。 */
-    readonly BlendSpaceResource: Resources.BlendSpaceResource;
+    readonly BlendSpaceResource: BlendSpaceResource;
     /** 以类型名 BorderImage 查询时返回的引擎对象类型。 */
     readonly BorderImage: Widgets.BorderImage;
     /** 以类型名 Button 查询时返回的引擎对象类型。 */
     readonly Button: Widgets.Button;
     /** 以类型名 CPUTexture 查询时返回的引擎对象类型。 */
-    readonly CPUTexture: Resources.CPUTexture;
+    readonly CPUTexture: CPUTexture;
     /** 以类型名 Camera 查询时返回的引擎对象类型。 */
     readonly Camera: SceneObjects.Camera;
     /** 以类型名 CascadeParticleSystem 查询时返回的引擎对象类型。 */
-    readonly CascadeParticleSystem: Resources.CascadeParticleSystem;
+    readonly CascadeParticleSystem: CascadeParticleSystem;
     /** 以类型名 CascadeParticleSystemInstance 查询时返回的引擎对象类型。 */
     readonly CascadeParticleSystemInstance: SceneObjects.CascadeParticleSystemInstance;
     /** 以类型名 CharacterComponent 查询时返回的引擎对象类型。 */
@@ -213,7 +120,7 @@ interface PointerTypes {
     /** 以类型名 CollisionShape2D 查询时返回的引擎对象类型。 */
     readonly CollisionShape2D: SceneObjects.CollisionShape2D;
     /** 以类型名 ColorLUT 查询时返回的引擎对象类型。 */
-    readonly ColorLUT: Resources.ColorLUT;
+    readonly ColorLUT: ColorLUT;
     /** 以类型名 Component 查询时返回的引擎对象类型。 */
     readonly Component: SceneObjects.Component;
     /** 以类型名 ComputeBuffer 查询时返回的引擎对象类型。 */
@@ -289,17 +196,17 @@ interface PointerTypes {
     /** 以类型名 FFTWaterSurface 查询时返回的引擎对象类型。 */
     readonly FFTWaterSurface: SceneObjects.FFTWaterSurface;
     /** 以类型名 File 查询时返回的引擎对象类型。 */
-    readonly File: Resources.File;
+    readonly File: File;
     /** 以类型名 FileSelector 查询时返回的引擎对象类型。 */
     readonly FileSelector: Services.FileSelector;
     /** 以类型名 FileSystem 查询时返回的引擎对象类型。 */
-    readonly FileSystem: Resources.FileSystem;
+    readonly FileSystem: FileSystem;
     /** 以类型名 Font 查询时返回的引擎对象类型。 */
-    readonly Font: Resources.Font;
+    readonly Font: Font;
     /** 以类型名 FontManager 查询时返回的引擎对象类型。 */
     readonly FontManager: Services.FontManager;
     /** 以类型名 Geometry 查询时返回的引擎对象类型。 */
-    readonly Geometry: Resources.Geometry;
+    readonly Geometry: Geometry;
     /** 以类型名 GerstnerWaterSurface 查询时返回的引擎对象类型。 */
     readonly GerstnerWaterSurface: SceneObjects.GerstnerWaterSurface;
     /** 以类型名 Graphics 查询时返回的引擎对象类型。 */
@@ -321,13 +228,13 @@ interface PointerTypes {
     /** 以类型名 IKSolver 查询时返回的引擎对象类型。 */
     readonly IKSolver: SceneObjects.IKSolver;
     /** 以类型名 Image 查询时返回的引擎对象类型。 */
-    readonly Image: Resources.Image;
+    readonly Image: Image;
     /** 以类型名 IndexBuffer 查询时返回的引擎对象类型。 */
-    readonly IndexBuffer: Resources.IndexBuffer;
+    readonly IndexBuffer: IndexBuffer;
     /** 以类型名 Input 查询时返回的引擎对象类型。 */
     readonly Input: Services.Input;
     /** 以类型名 JSONFile 查询时返回的引擎对象类型。 */
-    readonly JSONFile: Resources.JSONFile;
+    readonly JSONFile: JSONFile;
     /** 以类型名 KawaiiPhysics 查询时返回的引擎对象类型。 */
     readonly KawaiiPhysics: SceneObjects.KawaiiPhysics;
     /** 以类型名 KinematicCharacterController 查询时返回的引擎对象类型。 */
@@ -349,7 +256,7 @@ interface PointerTypes {
     /** 以类型名 LuaScriptInstance 查询时返回的引擎对象类型。 */
     readonly LuaScriptInstance: SceneObjects.LuaScriptInstance;
     /** 以类型名 Material 查询时返回的引擎对象类型。 */
-    readonly Material: Resources.Material;
+    readonly Material: Material;
     /** 以类型名 Menu 查询时返回的引擎对象类型。 */
     readonly Menu: Widgets.Menu;
     /** 以类型名 MergedStaticModel 查询时返回的引擎对象类型。 */
@@ -357,7 +264,7 @@ interface PointerTypes {
     /** 以类型名 MessageBox 查询时返回的引擎对象类型。 */
     readonly MessageBox: Widgets.MessageBox;
     /** 以类型名 Model 查询时返回的引擎对象类型。 */
-    readonly Model: Resources.Model;
+    readonly Model: Model;
     /** 以类型名 NamedPipe 查询时返回的引擎对象类型。 */
     readonly NamedPipe: Services.NamedPipe;
     /** 以类型名 NavArea 查询时返回的引擎对象类型。 */
@@ -373,7 +280,7 @@ interface PointerTypes {
     /** 以类型名 Object 查询时返回的引擎对象类型。 */
     readonly Object: EngineObject;
     /** 以类型名 ObjectAnimation 查询时返回的引擎对象类型。 */
-    readonly ObjectAnimation: Resources.ObjectAnimation;
+    readonly ObjectAnimation: ObjectAnimation;
     /** 以类型名 Obstacle 查询时返回的引擎对象类型。 */
     readonly Obstacle: SceneObjects.Obstacle;
     /** 以类型名 Octree 查询时返回的引擎对象类型。 */
@@ -381,21 +288,21 @@ interface PointerTypes {
     /** 以类型名 OffMeshConnection 查询时返回的引擎对象类型。 */
     readonly OffMeshConnection: SceneObjects.OffMeshConnection;
     /** 以类型名 PackageFile 查询时返回的引擎对象类型。 */
-    readonly PackageFile: Resources.PackageFile;
+    readonly PackageFile: PackageFile;
     /** 以类型名 Paintable 查询时返回的引擎对象类型。 */
     readonly Paintable: SceneObjects.Paintable;
     /** 以类型名 ParameterContext 查询时返回的引擎对象类型。 */
     readonly ParameterContext: ParameterContext;
     /** 以类型名 ParticleEffect 查询时返回的引擎对象类型。 */
-    readonly ParticleEffect: Resources.ParticleEffect;
+    readonly ParticleEffect: ParticleEffect;
     /** 以类型名 ParticleEffect2D 查询时返回的引擎对象类型。 */
-    readonly ParticleEffect2D: Resources.ParticleEffect2D;
+    readonly ParticleEffect2D: ParticleEffect2D;
     /** 以类型名 ParticleEmitter 查询时返回的引擎对象类型。 */
     readonly ParticleEmitter: SceneObjects.ParticleEmitter;
     /** 以类型名 ParticleEmitter2D 查询时返回的引擎对象类型。 */
     readonly ParticleEmitter2D: SceneObjects.ParticleEmitter2D;
     /** 以类型名 Pass 查询时返回的引擎对象类型。 */
-    readonly Pass: Resources.Pass;
+    readonly Pass: Pass;
     /** 以类型名 PhysicsWorld 查询时返回的引擎对象类型。 */
     readonly PhysicsWorld: SceneObjects.PhysicsWorld;
     /** 以类型名 PhysicsWorld2D 查询时返回的引擎对象类型。 */
@@ -405,7 +312,7 @@ interface PointerTypes {
     /** 以类型名 PrefabReference 查询时返回的引擎对象类型。 */
     readonly PrefabReference: SceneObjects.PrefabReference;
     /** 以类型名 PrefabResource 查询时返回的引擎对象类型。 */
-    readonly PrefabResource: Resources.PrefabResource;
+    readonly PrefabResource: PrefabResource;
     /** 以类型名 ProceduralGeometry 查询时返回的引擎对象类型。 */
     readonly ProceduralGeometry: Rendering.ProceduralGeometry;
     /** 以类型名 ProceduralSky 查询时返回的引擎对象类型。 */
@@ -419,9 +326,9 @@ interface PointerTypes {
     /** 以类型名 Renderer2D 查询时返回的引擎对象类型。 */
     readonly Renderer2D: SceneObjects.Renderer2D;
     /** 以类型名 Resource 查询时返回的引擎对象类型。 */
-    readonly Resource: Resources.Resource;
+    readonly Resource: Resource;
     /** 以类型名 ResourceWithMetadata 查询时返回的引擎对象类型。 */
-    readonly ResourceWithMetadata: Resources.ResourceWithMetadata;
+    readonly ResourceWithMetadata: ResourceWithMetadata;
     /** 以类型名 RibbonTrail 查询时返回的引擎对象类型。 */
     readonly RibbonTrail: SceneObjects.RibbonTrail;
     /** 以类型名 RigidBody 查询时返回的引擎对象类型。 */
@@ -437,7 +344,7 @@ interface PointerTypes {
     /** 以类型名 ScrollView 查询时返回的引擎对象类型。 */
     readonly ScrollView: Widgets.ScrollView;
     /** 以类型名 Serializable 查询时返回的引擎对象类型。 */
-    readonly Serializable: Events.Serializable;
+    readonly Serializable: Serializable;
     /** 以类型名 SkinTextureBuffer 查询时返回的引擎对象类型。 */
     readonly SkinTextureBuffer: SceneObjects.SkinTextureBuffer;
     /** 以类型名 SkyAtmosphere 查询时返回的引擎对象类型。 */
@@ -449,7 +356,7 @@ interface PointerTypes {
     /** 以类型名 Slider 查询时返回的引擎对象类型。 */
     readonly Slider: Widgets.Slider;
     /** 以类型名 Sound 查询时返回的引擎对象类型。 */
-    readonly Sound: Resources.Sound;
+    readonly Sound: Sound;
     /** 以类型名 SoundListener 查询时返回的引擎对象类型。 */
     readonly SoundListener: SceneObjects.SoundListener;
     /** 以类型名 SoundSource 查询时返回的引擎对象类型。 */
@@ -467,9 +374,9 @@ interface PointerTypes {
     /** 以类型名 Sprite 查询时返回的引擎对象类型。 */
     readonly Sprite: SceneObjects.Sprite;
     /** 以类型名 Sprite2D 查询时返回的引擎对象类型。 */
-    readonly Sprite2D: Resources.Sprite2D;
+    readonly Sprite2D: Sprite2D;
     /** 以类型名 SpriteSheet2D 查询时返回的引擎对象类型。 */
-    readonly SpriteSheet2D: Resources.SpriteSheet2D;
+    readonly SpriteSheet2D: SpriteSheet2D;
     /** 以类型名 StaticModel 查询时返回的引擎对象类型。 */
     readonly StaticModel: SceneObjects.StaticModel;
     /** 以类型名 StaticModelGroup 查询时返回的引擎对象类型。 */
@@ -481,15 +388,15 @@ interface PointerTypes {
     /** 以类型名 StretchableSprite2D 查询时返回的引擎对象类型。 */
     readonly StretchableSprite2D: SceneObjects.StretchableSprite2D;
     /** 以类型名 SurfaceShader 查询时返回的引擎对象类型。 */
-    readonly SurfaceShader: Resources.SurfaceShader;
+    readonly SurfaceShader: SurfaceShader;
     /** 以类型名 SvgElement 查询时返回的引擎对象类型。 */
-    readonly SvgElement: Resources.SvgElement;
+    readonly SvgElement: SvgElement;
     /** 以类型名 SvgInstance 查询时返回的引擎对象类型。 */
-    readonly SvgInstance: Resources.SvgInstance;
+    readonly SvgInstance: SvgInstance;
     /** 以类型名 SvgResource 查询时返回的引擎对象类型。 */
-    readonly SvgResource: Resources.SvgResource;
+    readonly SvgResource: SvgResource;
     /** 以类型名 Technique 查询时返回的引擎对象类型。 */
-    readonly Technique: Resources.Technique;
+    readonly Technique: Technique;
     /** 以类型名 Terrain 查询时返回的引擎对象类型。 */
     readonly Terrain: SceneObjects.Terrain;
     /** 以类型名 TerrainPatch 查询时返回的引擎对象类型。 */
@@ -499,15 +406,15 @@ interface PointerTypes {
     /** 以类型名 Text3D 查询时返回的引擎对象类型。 */
     readonly Text3D: SceneObjects.Text3D;
     /** 以类型名 Texture 查询时返回的引擎对象类型。 */
-    readonly Texture: Resources.Texture;
+    readonly Texture: Texture;
     /** 以类型名 Texture2D 查询时返回的引擎对象类型。 */
-    readonly Texture2D: Resources.Texture2D;
+    readonly Texture2D: Texture2D;
     /** 以类型名 Texture2DArray 查询时返回的引擎对象类型。 */
-    readonly Texture2DArray: Resources.Texture2DArray;
+    readonly Texture2DArray: Texture2DArray;
     /** 以类型名 Texture3D 查询时返回的引擎对象类型。 */
-    readonly Texture3D: Resources.Texture3D;
+    readonly Texture3D: Texture3D;
     /** 以类型名 TextureCube 查询时返回的引擎对象类型。 */
-    readonly TextureCube: Resources.TextureCube;
+    readonly TextureCube: TextureCube;
     /** 以类型名 TileMap2D 查询时返回的引擎对象类型。 */
     readonly TileMap2D: SceneObjects.TileMap2D;
     /** 以类型名 TileMapLayer2D 查询时返回的引擎对象类型。 */
@@ -515,7 +422,7 @@ interface PointerTypes {
     /** 以类型名 Time 查询时返回的引擎对象类型。 */
     readonly Time: Services.Time;
     /** 以类型名 TmxFile2D 查询时返回的引擎对象类型。 */
-    readonly TmxFile2D: Resources.TmxFile2D;
+    readonly TmxFile2D: TmxFile2D;
     /** 以类型名 ToolTip 查询时返回的引擎对象类型。 */
     readonly ToolTip: Widgets.ToolTip;
     /** 以类型名 UI 查询时返回的引擎对象类型。 */
@@ -525,15 +432,15 @@ interface PointerTypes {
     /** 以类型名 UIElement 查询时返回的引擎对象类型。 */
     readonly UIElement: SceneObjects.UIElement;
     /** 以类型名 UISelectable 查询时返回的引擎对象类型。 */
-    readonly UISelectable: Widgets.UISelectable;
+    readonly UISelectable: SceneObjects.UISelectable;
     /** 以类型名 ValueAnimation 查询时返回的引擎对象类型。 */
-    readonly ValueAnimation: Resources.ValueAnimation;
+    readonly ValueAnimation: ValueAnimation;
     /** 以类型名 VertexBuffer 查询时返回的引擎对象类型。 */
-    readonly VertexBuffer: Resources.VertexBuffer;
+    readonly VertexBuffer: VertexBuffer;
     /** 以类型名 VideoPlayer 查询时返回的引擎对象类型。 */
     readonly VideoPlayer: Rendering.VideoPlayer;
     /** 以类型名 VideoTexture 查询时返回的引擎对象类型。 */
-    readonly VideoTexture: Resources.VideoTexture;
+    readonly VideoTexture: VideoTexture;
     /** 以类型名 View3D 查询时返回的引擎对象类型。 */
     readonly View3D: Widgets.View3D;
     /** 以类型名 VolumetricCloud 查询时返回的引擎对象类型。 */
@@ -545,7 +452,7 @@ interface PointerTypes {
     /** 以类型名 VoxelConstraint 查询时返回的引擎对象类型。 */
     readonly VoxelConstraint: SceneObjects.VoxelConstraint;
     /** 以类型名 VoxelModel 查询时返回的引擎对象类型。 */
-    readonly VoxelModel: Resources.VoxelModel;
+    readonly VoxelModel: VoxelModel;
     /** 以类型名 VoxelPhysicsWorld 查询时返回的引擎对象类型。 */
     readonly VoxelPhysicsWorld: SceneObjects.VoxelPhysicsWorld;
     /** 以类型名 VoxelRollingContact 查询时返回的引擎对象类型。 */
@@ -559,7 +466,7 @@ interface PointerTypes {
     /** 以类型名 WaterSurface 查询时返回的引擎对象类型。 */
     readonly WaterSurface: SceneObjects.WaterSurface;
     /** 以类型名 WaterViewState 查询时返回的引擎对象类型。 */
-    readonly WaterViewState: Resources.WaterViewState;
+    readonly WaterViewState: WaterViewState;
     /** 以类型名 WaterWorld 查询时返回的引擎对象类型。 */
     readonly WaterWorld: SceneObjects.WaterWorld;
     /** 以类型名 Window 查询时返回的引擎对象类型。 */
@@ -569,7 +476,7 @@ interface PointerTypes {
     /** 以类型名 WorldPartitionComponent 查询时返回的引擎对象类型。 */
     readonly WorldPartitionComponent: SceneObjects.WorldPartitionComponent;
     /** 以类型名 XMLFile 查询时返回的引擎对象类型。 */
-    readonly XMLFile: Resources.XMLFile;
+    readonly XMLFile: XMLFile;
     /** 以类型名 Zone 查询时返回的引擎对象类型。 */
     readonly Zone: SceneObjects.Zone;
 }
@@ -584,6 +491,6 @@ export declare class Pointers {
      * @need implementation: impl-sdk-option-boundary
      * @need implementation: impl-sdk-return-contract
      */
-    static GetVariantPointer<K extends keyof PointerTypes>(value: Resources.Variant, type: K): PointerTypes[K];
+    static GetVariantPointer<K extends keyof PointerTypes>(value: Variant, type: K): PointerTypes[K];
 }
 export {};

@@ -29,9 +29,13 @@ declare module 'maker/internal' {
     IsResolveDirty(): boolean
   }
   const RenderSurface: {
+    /** @luaParameterTypes Texture */
     (parentTexture: Texture): RenderSurface
     (): RenderSurface
-    /** @noSelf */
+    /**
+     * @luaParameterTypes Texture
+     * @noSelf
+     */
     'new'(parentTexture: Texture): RenderSurface
     /** @noSelf */
     'new'(): RenderSurface

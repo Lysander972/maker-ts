@@ -1,6 +1,6 @@
 {
   "name": "maker-ts",
-  "version": "0.1.36",
+  "version": "0.1.37",
   "license": "LGPL-3.0-only",
   "private": true,
   "devEngines": {
@@ -35,7 +35,7 @@
     "requirements:build": "requirements-trace build local",
     "requirements:audit": "requirements-trace check",
     "test": "node --import=./src/maintenance/test.ts --test test/*.test.ts",
-    "test:sdk": "node --import=./src/maintenance/test.ts --test --test-reporter=./src/maintenance/sdk-reporter.ts test/sdk-architecture.test.ts",
+    "test:sdk": "node --import=./src/maintenance/test.ts --test --test-reporter=./src/maintenance/sdk-reporter.ts test/sdk-architecture.test.ts test/sdk-patches.test.ts test/sdk-contract.test.ts",
     "test:aot": "node --import=./src/maintenance/test.ts --test test/aot.ts",
     "test:tstl-aot": "node --import=./src/maintenance/test.ts --test test/tstl-aot.ts",
     "test:lua-lsp": "node --import=./src/maintenance/test.ts --test test/lua-lsp.ts",

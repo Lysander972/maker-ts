@@ -32,16 +32,16 @@ export class MakerPackage {
       '@lilysandros/eslint-plugin-native-methods': native,
       '@types/node': node,
       jiti,
+      jscpd,
       typescript,
+      'typescript-eslint': typescriptEslint,
     }: typeof manifest.devDependencies = manifest.devDependencies
     const {
       '@lilysandros/requirements-trace': trace,
       eslint,
-      jscpd,
       prettier,
       'static-oop-for-aot': staticOop,
       tsx,
-      'typescript-eslint': typescriptEslint,
     }: typeof manifest.dependencies = manifest.dependencies
     return (
       JSON.stringify(

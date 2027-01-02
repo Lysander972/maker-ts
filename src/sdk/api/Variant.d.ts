@@ -42,6 +42,7 @@ declare module 'maker/internal' {
     (type: StringHash | string): ResourceRef
     (type: StringHash | string, name: string): ResourceRef
     (type: string, name: string): ResourceRef
+    /** @luaParameterTypes ResourceRef */
     (rhs: ResourceRef): ResourceRef
     (): ResourceRef
     /** @noSelf */
@@ -50,7 +51,10 @@ declare module 'maker/internal' {
     'new'(type: StringHash | string, name: string): ResourceRef
     /** @noSelf */
     'new'(type: string, name: string): ResourceRef
-    /** @noSelf */
+    /**
+     * @luaParameterTypes ResourceRef
+     * @noSelf
+     */
     'new'(rhs: ResourceRef): ResourceRef
     /** @noSelf */
     'new'(): ResourceRef
@@ -71,17 +75,27 @@ declare module 'maker/internal' {
     (value: boolean): Variant
     (value: number): Variant
     (value: string): Variant
+    /** @luaParameterTypes Vector2 */
     (value: Vector2): Variant
+    /** @luaParameterTypes Vector3 */
     (value: Vector3): Variant
+    /** @luaParameterTypes Vector4 */
     (value: Vector4): Variant
+    /** @luaParameterTypes Quaternion */
     (value: Quaternion): Variant
+    /** @luaParameterTypes Color */
     (value: Color): Variant
+    /** @luaParameterTypes IntRect */
     (value: IntRect): Variant
+    /** @luaParameterTypes IntVector2 */
     (value: IntVector2): Variant
+    /** @luaParameterTypes IntVector3 */
     (value: IntVector3): Variant
     (value: unknown): Variant
+    /** @luaParameterTypes VariantInput */
     (value: VariantInput): Variant
     (type: string, value: string): Variant
+    /** @luaParameterTypes VariantType,string */
     (type: VariantType, value: string): Variant
     (): Variant
     /** @noSelf */
@@ -90,29 +104,59 @@ declare module 'maker/internal' {
     'new'(value: number): Variant
     /** @noSelf */
     'new'(value: string): Variant
-    /** @noSelf */
+    /**
+     * @luaParameterTypes Vector2
+     * @noSelf
+     */
     'new'(value: Vector2): Variant
-    /** @noSelf */
+    /**
+     * @luaParameterTypes Vector3
+     * @noSelf
+     */
     'new'(value: Vector3): Variant
-    /** @noSelf */
+    /**
+     * @luaParameterTypes Vector4
+     * @noSelf
+     */
     'new'(value: Vector4): Variant
-    /** @noSelf */
+    /**
+     * @luaParameterTypes Quaternion
+     * @noSelf
+     */
     'new'(value: Quaternion): Variant
-    /** @noSelf */
+    /**
+     * @luaParameterTypes Color
+     * @noSelf
+     */
     'new'(value: Color): Variant
-    /** @noSelf */
+    /**
+     * @luaParameterTypes IntRect
+     * @noSelf
+     */
     'new'(value: IntRect): Variant
-    /** @noSelf */
+    /**
+     * @luaParameterTypes IntVector2
+     * @noSelf
+     */
     'new'(value: IntVector2): Variant
-    /** @noSelf */
+    /**
+     * @luaParameterTypes IntVector3
+     * @noSelf
+     */
     'new'(value: IntVector3): Variant
     /** @noSelf */
     'new'(value: unknown): Variant
-    /** @noSelf */
+    /**
+     * @luaParameterTypes VariantInput
+     * @noSelf
+     */
     'new'(value: VariantInput): Variant
     /** @noSelf */
     'new'(type: string, value: string): Variant
-    /** @noSelf */
+    /**
+     * @luaParameterTypes VariantType,string
+     * @noSelf
+     */
     'new'(type: VariantType, value: string): Variant
     /** @noSelf */
     'new'(): Variant

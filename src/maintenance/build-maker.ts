@@ -200,6 +200,17 @@ class MakerBuild {
         ';let entrypointExtension=stringField2(options3.modelFile.entrypointExtension)',
         'await extractRuntimeArchive(archive.absolutePath,targetAbsolutePath)',
       ],
+      // 只取官方开发包响应，交由同一发行包内的 yauzl 在内存读取。
+      [
+        'let tempDir=fs14.mkdtempSync(path16.join(os3.tmpdir(),"taptap-maker-ai-dev-kit-"))',
+        'response=await fetchWithTimeout(fetchImpl,url2,{},timeoutMs,"AI dev kit download")',
+        'let ',
+      ],
+      [
+        'return fs14.writeFileSync(zipPath,payload2),extractZip(zipPath,tempDir)',
+        'function extractZip(zipPath,targetDir,label2=',
+        'return payload2}',
+      ],
       ['PYTHON_ZIP_EXTRACT_SCRIPT=String.raw', 'AiDevKitSkillInstallerError=class', ''],
       ['function getMakerPythonConfigPath(){', 'function hasMakerPluginDistribution(', ''],
       [
@@ -839,6 +850,18 @@ class MakerBuild {
     })}
   }`,
       'export {prepareRemoteProxyToolArgsAsync as prepareWorkspaceArgs,materializeRemoteProxyToolAssets as saveWorkspaceResult};',
+      'export {fetchAiDevKitVersions,getAiDevKitDownloadUrl,downloadAndExtractDevKit as downloadDevKit};',
+      `import {text as readEntryText} from 'node:stream/consumers';
+      export async function readDevKit(bytes,include){
+        const archive=await require_yauzl().fromBufferPromise(bytes)
+        const files=new Map()
+        try{
+          for await (const entry of archive.eachEntry())
+            if(include(entry.fileName))
+              files.set(entry.fileName,await readEntryText(await archive.openReadStreamPromise(entry)))
+          return files
+        }finally{archive.close()}
+      }`,
       'export {getCloudGitStatus,getCloudGitDiff,commitCloudGit};',
       'import {MakerProxy} from "../infrastructure/maker/proxy.ts";',
       'export {submitWorkspace,runApps,runLogsWatch,queryCharacters,createConsoleExecutor,executePreviewOperation,executeQrcodeCommand,PreviewOwner,runPatSet,parseArgs,runInit,listMakerTools,createMakerRemoteProxyManager,invokeMaker,runRemoteBuildCurrentDirectory,inspectMakerProjectHealth,inspectMakerProjectInitialization,previewInstallation,runSkillValidation,generateResourceMeta,VERSION4 as version};',

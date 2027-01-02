@@ -146,7 +146,6 @@ export class NpmPackage {
   public static manifest(): NpmManifest {
     const runtime: Map<string, string> = new Map(Dict.entries(NpmEnvironment.manifest.dependencies))
     runtime.delete('@taptap/maker-mcp')
-    runtime.delete('@types/esquery')
     runtime.set('typescript', NpmEnvironment.manifest.devDependencies.typescript)
     const { 'typescript-to-lua': tstl }: CompilerDependencies =
       NpmEnvironment.manifest.devDependencies

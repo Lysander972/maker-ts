@@ -1,8 +1,3 @@
-import * as ApiMath from './math.js'
-
-import * as Raw from 'maker/internal'
-import { SdkReturn } from './checkSdkReturn.js'
-import { Option } from 'static-oop-for-aot'
 import {
   BoundingBox,
   Color,
@@ -21,12 +16,493 @@ import {
   type RandomGenerator,
 } from './math.js'
 
+import * as Raw from 'maker/internal'
+import { SdkReturn } from './checkSdkReturn.js'
+import { Option } from 'static-oop-for-aot'
+
+/**
+ * 由引擎按引用计数管理生命周期的对象。
+ * @need implementation: impl-sdk-option-boundary
+ * @need implementation: impl-sdk-return-contract
+ */
+export class RefCounted {
+  /** @internal */
+  public readonly native: Raw.RefCounted
+  private constructor(value: Raw.RefCounted) {
+    this.native = value
+  }
+  /** @internal */
+  public static wrap(value: Raw.RefCounted): RefCounted {
+    return new RefCounted(value)
+  }
+  /**
+   * Manually delete the C++ object (tolua++ method)
+   * This is needed for objects returned from functions that transfer ownership to Lua
+   */
+  public delete(): void {
+    this.native.delete()
+  }
+}
+
+/**
+ * 支持事件收发和类型查询的引擎对象。
+ * @need implementation: impl-sdk-option-boundary
+ * @need implementation: impl-sdk-return-contract
+ */
+export class EngineObject {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): RefCounted {
+    return RefCounted.wrap(this.native)
+  }
+  /** @internal */
+  public readonly native: Raw.Object
+  private constructor(value: Raw.Object) {
+    this.native = value
+  }
+  /** @internal */
+  public static wrap(value: Raw.Object): EngineObject {
+    return new EngineObject(value)
+  }
+  /** The EngineObject type name. */
+  public get typeName(): string {
+    return this.native.typeName
+  }
+  /** The EngineObject category. */
+  public get category(): string {
+    return this.native.category
+  }
+  /** 返回引擎注册的类型名称。 */
+  public GetTypeName(): string {
+    return EngineObject.objectTypeName(this.native)
+  }
+  /** @internal */
+  public static objectTypeName(value: Raw.Object): string {
+    return SdkReturn.check(value.GetTypeName(), 'Object:GetTypeName .emmylua/Object.d.lua:14 #1', {
+      kind: 'string',
+    })
+  }
+  /** Return EngineObject category. */
+  public GetCategory(): string {
+    return SdkReturn.check(
+      this.native.GetCategory(),
+      'Object:GetCategory .emmylua/Object.d.lua:17 #1',
+      { kind: 'string' },
+    )
+  }
+  /** Set EngineObject block events. */
+  public SetBlockEvents(block: boolean): void {
+    const [result] = this.native.SetBlockEvents(block)
+    SdkReturn.check(result, 'Object:SetBlockEvents .emmylua/Object.d.lua:21 #1', { kind: 'nil' })
+  }
+  /** Return EngineObject block events. */
+  public GetBlockEvents(): boolean {
+    return SdkReturn.check(
+      this.native.GetBlockEvents(),
+      'Object:GetBlockEvents .emmylua/Object.d.lua:24 #1',
+      { kind: 'boolean' },
+    )
+  }
+  /** 释放当前对象持有的资源。 */
+  public Dispose(): void {
+    const [result] = this.native.Dispose()
+    SdkReturn.check(result, 'Object:Dispose .emmylua/Object.d.lua:27 #1', {
+      kind: 'nil',
+    })
+  }
+  /** Check for subscribed to event on EngineObject. */
+  public HasSubscribedToEvent(eventName: string): boolean {
+    return SdkReturn.check(
+      this.native.HasSubscribedToEvent(eventName),
+      'Object:HasSubscribedToEvent .emmylua/Object.d.lua:36 #1',
+      { kind: 'boolean' },
+    )
+  }
+  /** The EngineObject type. */
+  public get type(): StringHash {
+    return StringHash.read(this.native.type)
+  }
+
+  /** 返回当前值的类型标识。 */
+  public GetType(): StringHash {
+    return StringHash.read(
+      SdkReturn.check(this.native.GetType(), 'Object:GetType .emmylua/Object.d.lua:11 #1', {
+        kind: 'union',
+        alternatives: [{ kind: 'StringHash', classes: ['StringHash'] }, { kind: 'string' }],
+      }),
+    )
+  }
+
+  /** Check for subscribed to event from on EngineObject. */
+  public HasSubscribedToEventFrom(sender: EngineObject, eventName: string): boolean {
+    return SdkReturn.check(
+      this.native.HasSubscribedToEvent(sender.native, eventName),
+      'Object:HasSubscribedToEvent .emmylua/Object.d.lua:41 #1',
+      { kind: 'boolean' },
+    )
+  }
+
+  /** Send EngineObject event. */
+  public SendEvent(name: string, data?: VariantMap): void {
+    const [result] = this.native.SendEvent(name, data?.native)
+    SdkReturn.check(result, 'Object:SendEvent .emmylua/Object.d.lua:32 #1', { kind: 'nil' })
+  }
+}
+
+/**
+ * Serializable，继承自 Object。
+ * @need implementation: impl-sdk-option-boundary
+ * @need implementation: impl-sdk-return-contract
+ */
+export class Serializable {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): EngineObject {
+    return EngineObject.wrap(this.native)
+  }
+  /** @internal */
+  public readonly native: Raw.Serializable
+  private constructor(value: Raw.Serializable) {
+    this.native = value
+  }
+  /** @internal */
+  public static wrap(value: Raw.Serializable): Serializable {
+    return new Serializable(value)
+  }
+  /** 是否为临时对象。 */
+  public get temporary(): boolean {
+    return this.native.temporary
+  }
+  /** 设置是否为临时对象。 */
+  public set temporary(value: boolean) {
+    this.native.temporary = value
+  }
+  /** 设置对象的临时标记，临时对象不随场景保存。 */
+  public SetTemporary(enable: boolean): void {
+    const [result] = this.native.SetTemporary(enable)
+    SdkReturn.check(result, 'Serializable:SetTemporary .emmylua/Serializable.d.lua:10 #1', {
+      kind: 'nil',
+    })
+  }
+  /** 检查对象是否被标记为临时对象。 */
+  public IsTemporary(): boolean {
+    return SdkReturn.check(
+      this.native.IsTemporary(),
+      'Serializable:IsTemporary .emmylua/Serializable.d.lua:13 #1',
+      { kind: 'boolean' },
+    )
+  }
+  /** Set Serializable intercept network update. */
+  public SetInterceptNetworkUpdate(attributeName: string, enable: boolean): void {
+    const [result] = this.native.SetInterceptNetworkUpdate(attributeName, enable)
+    SdkReturn.check(
+      result,
+      'Serializable:SetInterceptNetworkUpdate .emmylua/Serializable.d.lua:18 #1',
+      { kind: 'nil' },
+    )
+  }
+  /** Return Serializable intercept network update. */
+  public GetInterceptNetworkUpdate(attributeName: string): boolean {
+    return SdkReturn.check(
+      this.native.GetInterceptNetworkUpdate(attributeName),
+      'Serializable:GetInterceptNetworkUpdate .emmylua/Serializable.d.lua:22 #1',
+      { kind: 'boolean' },
+    )
+  }
+  /** 将已写入的属性应用到对象。 */
+  public ApplyAttributes(): void {
+    const [result] = this.native.ApplyAttributes()
+    SdkReturn.check(result, 'Serializable:ApplyAttributes .emmylua/Serializable.d.lua:25 #1', {
+      kind: 'nil',
+    })
+  }
+  /** 读取指定属性的当前值。 */
+  public GetAttribute(index: number): Variant {
+    return Variant.wrap(
+      SdkReturn.check(
+        this.native.GetAttribute(index),
+        'Serializable:GetAttribute .emmylua/Serializable.d.lua:43 #1',
+        { kind: 'Variant', classes: ['Variant'] },
+      ),
+    )
+  }
+  /** 返回指定属性的默认值。 */
+  public GetAttributeDefault(index: number): Variant {
+    return Variant.wrap(
+      SdkReturn.check(
+        this.native.GetAttributeDefault(index),
+        'Serializable:GetAttributeDefault .emmylua/Serializable.d.lua:51 #1',
+        { kind: 'Variant', classes: ['Variant'] },
+      ),
+    )
+  }
+  /** Return Serializable number of attributes. */
+  public GetNumAttributes(): number {
+    return SdkReturn.check(
+      this.native.GetNumAttributes(),
+      'Serializable:GetNumAttributes .emmylua/Serializable.d.lua:58 #1',
+      { kind: 'integer' },
+    )
+  }
+
+  /** 写入指定属性的值。 */
+  public SetAttribute(index: number, value: Variant): boolean {
+    return SdkReturn.check(
+      this.native.SetAttribute(index, value.native),
+      'Serializable:SetAttribute .emmylua/Serializable.d.lua:34 #1',
+      { kind: 'boolean' },
+    )
+  }
+
+  /** Set Serializable attribute by name. */
+  public SetAttributeByName(name: string, value: Variant): boolean {
+    return SdkReturn.check(
+      this.native.SetAttribute(name, value.native),
+      'Serializable:SetAttribute .emmylua/Serializable.d.lua:39 #1',
+      { kind: 'boolean' },
+    )
+  }
+
+  /** Return Serializable attribute by name. */
+  public GetAttributeByName(name: string): Variant {
+    return Variant.wrap(
+      SdkReturn.check(
+        this.native.GetAttribute(name),
+        'Serializable:GetAttribute .emmylua/Serializable.d.lua:47 #1',
+        { kind: 'Variant', classes: ['Variant'] },
+      ),
+    )
+  }
+
+  /** Return Serializable attribute default by name. */
+  public GetAttributeDefaultByName(name: string): Variant {
+    return Variant.wrap(
+      SdkReturn.check(
+        this.native.GetAttributeDefault(name),
+        'Serializable:GetAttributeDefault .emmylua/Serializable.d.lua:55 #1',
+        { kind: 'Variant', classes: ['Variant'] },
+      ),
+    )
+  }
+}
+
+/**
+ * Animatable，继承自 Serializable。
+ * @need implementation: impl-sdk-option-boundary
+ * @need implementation: impl-sdk-return-contract
+ */
+export class Animatable {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Serializable {
+    return Serializable.wrap(this.native)
+  }
+  /** @internal */
+  public readonly native: Raw.Animatable
+  private constructor(value: Raw.Animatable) {
+    this.native = value
+  }
+  /** @internal */
+  public static wrap(value: Raw.Animatable): Animatable {
+    return new Animatable(value)
+  }
+  /** 是否启用了动画。 */
+  public get animationEnabled(): boolean {
+    return this.native.animationEnabled
+  }
+  /** Enable or disable animation for Animatable. */
+  public set animationEnabled(value: boolean) {
+    this.native.animationEnabled = value
+  }
+  /** The Animatable object animation. */
+  public get objectAnimation(): ObjectAnimation {
+    return ObjectAnimation.wrap(this.native.objectAnimation)
+  }
+  /** Set the Animatable object animation. */
+  public set objectAnimation(value: ObjectAnimation) {
+    this.native.objectAnimation = value.native
+  }
+  /** Set Animatable animation enabled. */
+  public SetAnimationEnabled(enable: boolean): void {
+    const [result] = this.native.SetAnimationEnabled(enable)
+    SdkReturn.check(result, 'Animatable:SetAnimationEnabled .emmylua/Animatable.d.lua:12 #1', {
+      kind: 'nil',
+    })
+  }
+  /** Set Animatable animation time. */
+  public SetAnimationTime(time: number): void {
+    const [result] = this.native.SetAnimationTime(time)
+    SdkReturn.check(result, 'Animatable:SetAnimationTime .emmylua/Animatable.d.lua:16 #1', {
+      kind: 'nil',
+    })
+  }
+  /** Set Animatable object animation. */
+  public SetObjectAnimation(objectAnimation: ObjectAnimation): void {
+    const [result] = this.native.SetObjectAnimation(objectAnimation.native)
+    SdkReturn.check(result, 'Animatable:SetObjectAnimation .emmylua/Animatable.d.lua:20 #1', {
+      kind: 'nil',
+    })
+  }
+  /** Set Animatable attribute animation. */
+  public SetAttributeAnimation(
+    name: string,
+    attributeAnimation: ValueAnimation,
+    ...options: [wrapMode?: number, speed?: number]
+  ): void {
+    const [result] = this.native.SetAttributeAnimation(name, attributeAnimation.native, ...options)
+    SdkReturn.check(result, 'Animatable:SetAttributeAnimation .emmylua/Animatable.d.lua:27 #1', {
+      kind: 'nil',
+    })
+  }
+  /** Set Animatable attribute animation wrap mode. */
+  public SetAttributeAnimationWrapMode(name: string, wrapMode: number): void {
+    const [result] = this.native.SetAttributeAnimationWrapMode(name, wrapMode)
+    SdkReturn.check(
+      result,
+      'Animatable:SetAttributeAnimationWrapMode .emmylua/Animatable.d.lua:32 #1',
+      { kind: 'nil' },
+    )
+  }
+  /** Set Animatable attribute animation speed. */
+  public SetAttributeAnimationSpeed(name: string, speed: number): void {
+    const [result] = this.native.SetAttributeAnimationSpeed(name, speed)
+    SdkReturn.check(
+      result,
+      'Animatable:SetAttributeAnimationSpeed .emmylua/Animatable.d.lua:37 #1',
+      { kind: 'nil' },
+    )
+  }
+  /** Set Animatable attribute animation time. */
+  public SetAttributeAnimationTime(name: string, time: number): void {
+    const [result] = this.native.SetAttributeAnimationTime(name, time)
+    SdkReturn.check(
+      result,
+      'Animatable:SetAttributeAnimationTime .emmylua/Animatable.d.lua:42 #1',
+      {
+        kind: 'nil',
+      },
+    )
+  }
+  /** Remove Animatable object animation. */
+  public RemoveObjectAnimation(): void {
+    const [result] = this.native.RemoveObjectAnimation()
+    SdkReturn.check(result, 'Animatable:RemoveObjectAnimation .emmylua/Animatable.d.lua:45 #1', {
+      kind: 'nil',
+    })
+  }
+  /** Remove Animatable attribute animation. */
+  public RemoveAttributeAnimation(name: string): void {
+    const [result] = this.native.RemoveAttributeAnimation(name)
+    SdkReturn.check(result, 'Animatable:RemoveAttributeAnimation .emmylua/Animatable.d.lua:49 #1', {
+      kind: 'nil',
+    })
+  }
+  /** Return Animatable animation enabled. */
+  public GetAnimationEnabled(): boolean {
+    return SdkReturn.check(
+      this.native.GetAnimationEnabled(),
+      'Animatable:GetAnimationEnabled .emmylua/Animatable.d.lua:52 #1',
+      { kind: 'boolean' },
+    )
+  }
+  /** Return Animatable object animation. */
+  public GetObjectAnimation(): ObjectAnimation {
+    return ObjectAnimation.wrap(
+      SdkReturn.check(
+        this.native.GetObjectAnimation(),
+        'Animatable:GetObjectAnimation .emmylua/Animatable.d.lua:55 #1',
+        { kind: 'ObjectAnimation', classes: ['ObjectAnimation'] },
+      ),
+    )
+  }
+  /** Return Animatable attribute animation. */
+  public GetAttributeAnimation(name: string): ValueAnimation {
+    return ValueAnimation.wrap(
+      SdkReturn.check(
+        this.native.GetAttributeAnimation(name),
+        'Animatable:GetAttributeAnimation .emmylua/Animatable.d.lua:59 #1',
+        { kind: 'ValueAnimation', classes: ['ValueAnimation'] },
+      ),
+    )
+  }
+  /** Return Animatable attribute animation wrap mode. */
+  public GetAttributeAnimationWrapMode(name: string): number {
+    return SdkReturn.check(
+      this.native.GetAttributeAnimationWrapMode(name),
+      'Animatable:GetAttributeAnimationWrapMode .emmylua/Animatable.d.lua:63 #1',
+      { kind: 'integer' },
+    )
+  }
+  /** Return Animatable attribute animation speed. */
+  public GetAttributeAnimationSpeed(name: string): number {
+    return SdkReturn.check(
+      this.native.GetAttributeAnimationSpeed(name),
+      'Animatable:GetAttributeAnimationSpeed .emmylua/Animatable.d.lua:67 #1',
+      { kind: 'number' },
+    )
+  }
+  /** Return Animatable attribute animation time. */
+  public GetAttributeAnimationTime(name: string): number {
+    return SdkReturn.check(
+      this.native.GetAttributeAnimationTime(name),
+      'Animatable:GetAttributeAnimationTime .emmylua/Animatable.d.lua:71 #1',
+      { kind: 'number' },
+    )
+  }
+}
+
+/**
+ * Kawaii physics collision limit base value data record.
+ * @need implementation: impl-sdk-option-boundary
+ * @need implementation: impl-sdk-return-contract
+ */
+
+export class KawaiiPhysicsCollisionLimitBaseValue {
+  /** @internal */
+  public readonly native: Raw.KawaiiPhysicsCollisionLimitBase
+  private constructor(value: Raw.KawaiiPhysicsCollisionLimitBase) {
+    this.native = value
+  }
+  /** @internal */
+  public static wrap(
+    value: Raw.KawaiiPhysicsCollisionLimitBase,
+  ): KawaiiPhysicsCollisionLimitBaseValue {
+    return new KawaiiPhysicsCollisionLimitBaseValue(value)
+  }
+  /** 驱动碰撞限制的骨骼，序列化字段为 Driving Bone。 */
+  public get drivingBone(): string {
+    return this.native.drivingBone
+  }
+  /** 相对驱动骨骼的位置偏移，序列化字段为 Offset Location。 */
+  public get offsetLocation(): Vector3 {
+    return Vector3.wrap(this.native.offsetLocation)
+  }
+  /** 相对驱动骨骼的旋转偏移，序列化字段为 Offset Rotation。 */
+  public get offsetRotation(): Quaternion {
+    return Quaternion.wrap(this.native.offsetRotation)
+  }
+  /** 根据各字段构造 KawaiiPhysicsCollisionLimitBaseValue 值。 */
+  public static create(
+    drivingBone: string,
+    offsetLocation: Vector3,
+    offsetRotation: Quaternion,
+  ): KawaiiPhysicsCollisionLimitBaseValue {
+    const value: Raw.KawaiiPhysicsCollisionLimitBase = {
+      drivingBone: drivingBone,
+      offsetLocation: offsetLocation.native,
+      offsetRotation: offsetRotation.native,
+    }
+    return KawaiiPhysicsCollisionLimitBaseValue.wrap(value)
+  }
+}
+
 /**
  * 读写文件并管理当前字节位置。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
 export class File {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): EngineObject {
+    return EngineObject.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.File
   private constructor(value: Raw.File) {
@@ -1881,7 +2357,7 @@ export class ResourceCache {
     )
   }
   /** Set ResourceCache memory budget by hash. */
-  public SetMemoryBudgetByHash(typeValue: ApiMath.StringHash, budget: number): void {
+  public SetMemoryBudgetByHash(typeValue: StringHash, budget: number): void {
     const [result] = this.native.SetMemoryBudget(typeValue.native, budget)
     SdkReturn.check(result, 'ResourceCache:SetMemoryBudget .emmylua/ResourceCache.d.lua:35 #1', {
       kind: 'nil',
@@ -1908,6 +2384,10 @@ export class ResourceCache {
  * @need implementation: impl-sdk-return-contract
  */
 export class Resource {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): EngineObject {
+    return EngineObject.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.Resource
   private constructor(value: Raw.Resource) {
@@ -2001,6 +2481,10 @@ export class Resource {
  * @need implementation: impl-sdk-return-contract
  */
 export class Texture {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): ResourceWithMetadata {
+    return ResourceWithMetadata.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.Texture
   private constructor(value: Raw.Texture) {
@@ -2400,6 +2884,10 @@ export class Texture {
  * @need implementation: impl-sdk-return-contract
  */
 export class Texture2D {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Texture {
+    return Texture.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.Texture2D
   private constructor(value: Raw.Texture2D) {
@@ -2486,6 +2974,10 @@ export class Texture2D {
  * @need implementation: impl-sdk-return-contract
  */
 export class Image {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Resource {
+    return Resource.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.Image
   private constructor(value: Raw.Image) {
@@ -2858,6 +3350,10 @@ export class Image {
  * @need implementation: impl-sdk-return-contract
  */
 export class Audio {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): EngineObject {
+    return EngineObject.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.Audio
   private constructor(value: Raw.Audio) {
@@ -3143,6 +3639,10 @@ export class Audio {
  * @need implementation: impl-sdk-return-contract
  */
 export class AudioEffect {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): RefCounted {
+    return RefCounted.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.AudioEffect
   private constructor(value: Raw.AudioEffect) {
@@ -3198,6 +3698,11 @@ export class AudioEffect {
  * @need implementation: impl-sdk-return-contract
  */
 export class Sound {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): ResourceWithMetadata {
+    return ResourceWithMetadata.wrap(this.native)
+  }
+  private static readonly objects = new WeakMap<Raw.Sound, Sound>()
   /** @internal */
   public readonly native: Raw.Sound
   private constructor(value: Raw.Sound) {
@@ -3205,7 +3710,11 @@ export class Sound {
   }
   /** @internal */
   public static wrap(value: Raw.Sound): Sound {
-    return new Sound(value)
+    const existing = Sound.objects.get(value)
+    if (existing !== undefined) return existing
+    const sound = new Sound(value)
+    Sound.objects.set(value, sound)
+    return sound
   }
   /** Length in seconds. */
   public get length(): number {
@@ -3450,6 +3959,10 @@ export class Sound {
  * @need implementation: impl-sdk-return-contract
  */
 export class FileSystem {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): EngineObject {
+    return EngineObject.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.FileSystem
   private constructor(value: Raw.FileSystem) {
@@ -3692,6 +4205,10 @@ export class FileSystem {
  * @need implementation: impl-sdk-return-contract
  */
 export class Material {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Resource {
+    return Resource.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.Material
   private constructor(value: Raw.Material) {
@@ -4310,6 +4827,10 @@ export class Material {
  * @need implementation: impl-sdk-return-contract
  */
 export class Model {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): ResourceWithMetadata {
+    return ResourceWithMetadata.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.Model
   private constructor(value: Raw.Model) {
@@ -4522,6 +5043,10 @@ export class Model {
  * @need implementation: impl-sdk-return-contract
  */
 export class Animation {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): ResourceWithMetadata {
+    return ResourceWithMetadata.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.Animation
   private constructor(value: Raw.Animation) {
@@ -4732,6 +5257,10 @@ export class Animation {
  * @need implementation: impl-sdk-return-contract
  */
 export class TextureCube {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Texture {
+    return Texture.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.TextureCube
   private constructor(value: Raw.TextureCube) {
@@ -4798,6 +5327,12 @@ export class TextureCube {
  * @need implementation: impl-sdk-return-contract
  */
 export class XMLFile {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Omit<Resource, 'Save' | 'SaveBySerializer'> {
+    // 子类遮蔽同名成员，仅通过父类封装访问余下的成员。
+    const inherited: Omit<Raw.Resource, 'Save'> = this.native
+    return Resource.wrap(inherited as Raw.Resource)
+  }
   /** @internal */
   public readonly native: Raw.XMLFile
   private constructor(value: Raw.XMLFile) {
@@ -4898,6 +5433,12 @@ export class XMLFile {
  * @need implementation: impl-sdk-return-contract
  */
 export class JSONFile {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Omit<Resource, 'Save' | 'SaveBySerializer'> {
+    // 子类遮蔽同名成员，仅通过父类封装访问余下的成员。
+    const inherited: Omit<Raw.Resource, 'Save'> = this.native
+    return Resource.wrap(inherited as Raw.Resource)
+  }
   /** @internal */
   public readonly native: Raw.JSONFile
   private constructor(value: Raw.JSONFile) {
@@ -4924,8 +5465,8 @@ export class JSONFile {
     )
   }
   /** 获取层级的根对象。 */
-  public GetRoot(): JSONValue {
-    return JSONValue.wrap(
+  public GetRoot(): ReadonlyJSONValue {
+    return ReadonlyJSONValue.wrap(
       SdkReturn.check(this.native.GetRoot(), 'JSONFile:GetRoot .emmylua/JSONFile.d.lua:20 #1', {
         kind: 'JSONValue',
         classes: ['JSONValue'],
@@ -4966,19 +5507,16 @@ export class JSONFile {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class JSONValue {
+export abstract class ReadonlyJSONValue {
   /** @internal */
-  public readonly native: Raw.JSONValue
-  private constructor(value: Raw.JSONValue) {
-    this.native = value
-  }
+  public abstract readonly native: Raw.ConstJSONValue
   /** @internal */
-  public static wrap(value: Raw.JSONValue): JSONValue {
-    return new JSONValue(value)
+  public static wrap(value: Raw.ConstJSONValue): ReadonlyJSONValue {
+    return new JSONReference(value)
   }
   /** The JSONValue EMPTY. */
-  public get EMPTY(): JSONValue {
-    return JSONValue.wrap(this.native.EMPTY)
+  public get EMPTY(): ReadonlyJSONValue {
+    return ReadonlyJSONValue.wrap(this.native.EMPTY)
   }
   /** 是否表示空值。 */
   public get null(): boolean {
@@ -4999,42 +5537,6 @@ export class JSONValue {
   /** The JSONValue number type name. */
   public get numberTypeName(): string {
     return this.native.numberTypeName
-  }
-  /** Set JSONValue bool. */
-  public SetBool(value: boolean): void {
-    const [result] = this.native.SetBool(value)
-    SdkReturn.check(result, 'JSONValue:SetBool .emmylua/JSONValue.d.lua:75 #1', {
-      kind: 'nil',
-    })
-  }
-  /** Set JSONValue int. */
-  public SetInt(value: number): void {
-    const [result] = this.native.SetInt(value)
-    SdkReturn.check(result, 'JSONValue:SetInt .emmylua/JSONValue.d.lua:79 #1', {
-      kind: 'nil',
-    })
-  }
-  /** Set JSONValue uint. */
-  public SetUint(value: number): void {
-    const [result] = this.native.SetUint(value)
-    SdkReturn.check(result, 'JSONValue:SetUint .emmylua/JSONValue.d.lua:83 #1', {
-      kind: 'nil',
-    })
-  }
-  /** Set JSONValue float. */
-  public SetFloat(value: number): void {
-    const [result] = this.native.SetFloat(value)
-    SdkReturn.check(result, 'JSONValue:SetFloat .emmylua/JSONValue.d.lua:87 #1', { kind: 'nil' })
-  }
-  /** Set JSONValue double. */
-  public SetDouble(value: number): void {
-    const [result] = this.native.SetDouble(value)
-    SdkReturn.check(result, 'JSONValue:SetDouble .emmylua/JSONValue.d.lua:91 #1', { kind: 'nil' })
-  }
-  /** Set JSONValue string. */
-  public SetString(value: string): void {
-    const [result] = this.native.SetString(value)
-    SdkReturn.check(result, 'JSONValue:SetString .emmylua/JSONValue.d.lua:95 #1', { kind: 'nil' })
   }
   /** Return JSONValue value type. */
   public GetValueType(): number {
@@ -5164,6 +5666,106 @@ export class JSONValue {
       { kind: 'string' },
     )
   }
+  /** Size on JSONValue. */
+  public Size(): number {
+    return SdkReturn.check(this.native.Size(), 'JSONValue:Size .emmylua/JSONValue.d.lua:199 #1', {
+      kind: 'integer',
+    })
+  }
+  /** 读取JSONValue 的指定键值。 */
+  public Get(key: string): ReadonlyJSONValue {
+    return ReadonlyJSONValue.wrap(
+      SdkReturn.check(this.native.Get(key), 'JSONValue:Get .emmylua/JSONValue.d.lua:208 #1', {
+        kind: 'JSONValue',
+        classes: ['JSONValue'],
+      }),
+    )
+  }
+  /** Contains on JSONValue using key. */
+  public Contains(key: string): boolean {
+    return SdkReturn.check(
+      this.native.Contains(key),
+      'JSONValue:Contains .emmylua/JSONValue.d.lua:212 #1',
+      { kind: 'boolean' },
+    )
+  }
+  /** Return JSONValue variant. */
+  public GetVariant(): Variant {
+    return Variant.wrap(
+      SdkReturn.check(
+        this.native.GetVariant(),
+        'JSONValue:GetVariant .emmylua/JSONValue.d.lua:168 #1',
+        { kind: 'Variant', classes: ['Variant'] },
+      ),
+    )
+  }
+  /** Return JSONValue variant map. */
+  public GetVariantMap(): VariantMap {
+    return VariantMap.wrap(
+      SdkReturn.check(
+        this.native.GetVariantMap(),
+        'JSONValue:GetVariantMap .emmylua/JSONValue.d.lua:171 #1',
+        { kind: 'VariantMap', classes: ['VariantMap'] },
+      ),
+    )
+  }
+}
+class JSONReference extends ReadonlyJSONValue {
+  public readonly native: Raw.ConstJSONValue
+  public constructor(value: Raw.ConstJSONValue) {
+    super()
+    this.native = value
+  }
+}
+/** 可修改的 JSON 值。以只读引用为参数创建独立的可写副本。 */
+export class JSONValue extends ReadonlyJSONValue {
+  /** @internal */
+  public override readonly native: Raw.JSONValue
+  private constructor(value: Raw.JSONValue) {
+    super()
+    this.native = value
+  }
+  /** @internal */
+  public static override wrap(value: Raw.JSONValue): JSONValue {
+    return new JSONValue(value)
+  }
+
+  /** Set JSONValue bool. */
+  public SetBool(value: boolean): void {
+    const [result] = this.native.SetBool(value)
+    SdkReturn.check(result, 'JSONValue:SetBool .emmylua/JSONValue.d.lua:75 #1', {
+      kind: 'nil',
+    })
+  }
+  /** Set JSONValue int. */
+  public SetInt(value: number): void {
+    const [result] = this.native.SetInt(value)
+    SdkReturn.check(result, 'JSONValue:SetInt .emmylua/JSONValue.d.lua:79 #1', {
+      kind: 'nil',
+    })
+  }
+  /** Set JSONValue uint. */
+  public SetUint(value: number): void {
+    const [result] = this.native.SetUint(value)
+    SdkReturn.check(result, 'JSONValue:SetUint .emmylua/JSONValue.d.lua:83 #1', {
+      kind: 'nil',
+    })
+  }
+  /** Set JSONValue float. */
+  public SetFloat(value: number): void {
+    const [result] = this.native.SetFloat(value)
+    SdkReturn.check(result, 'JSONValue:SetFloat .emmylua/JSONValue.d.lua:87 #1', { kind: 'nil' })
+  }
+  /** Set JSONValue double. */
+  public SetDouble(value: number): void {
+    const [result] = this.native.SetDouble(value)
+    SdkReturn.check(result, 'JSONValue:SetDouble .emmylua/JSONValue.d.lua:91 #1', { kind: 'nil' })
+  }
+  /** Set JSONValue string. */
+  public SetString(value: string): void {
+    const [result] = this.native.SetString(value)
+    SdkReturn.check(result, 'JSONValue:SetString .emmylua/JSONValue.d.lua:95 #1', { kind: 'nil' })
+  }
   /** Push on JSONValue using value. */
   public Push(value: JSONValue): void {
     const [result] = this.native.Push(value.native)
@@ -5191,33 +5793,10 @@ export class JSONValue {
     const [result] = this.native.Resize(newSize)
     SdkReturn.check(result, 'JSONValue:Resize .emmylua/JSONValue.d.lua:196 #1', { kind: 'nil' })
   }
-  /** Size on JSONValue. */
-  public Size(): number {
-    return SdkReturn.check(this.native.Size(), 'JSONValue:Size .emmylua/JSONValue.d.lua:199 #1', {
-      kind: 'integer',
-    })
-  }
   /** 设置JSONValue 的指定键值。 */
   public Set(key: string, value: JSONValue): void {
     const [result] = this.native.Set(key, value.native)
     SdkReturn.check(result, 'JSONValue:Set .emmylua/JSONValue.d.lua:204 #1', { kind: 'nil' })
-  }
-  /** 读取JSONValue 的指定键值。 */
-  public Get(key: string): JSONValue {
-    return JSONValue.wrap(
-      SdkReturn.check(this.native.Get(key), 'JSONValue:Get .emmylua/JSONValue.d.lua:208 #1', {
-        kind: 'JSONValue',
-        classes: ['JSONValue'],
-      }),
-    )
-  }
-  /** Contains on JSONValue using key. */
-  public Contains(key: string): boolean {
-    return SdkReturn.check(
-      this.native.Contains(key),
-      'JSONValue:Contains .emmylua/JSONValue.d.lua:212 #1',
-      { kind: 'boolean' },
-    )
   }
   /** 清空当前内容。 */
   public Clear(): void {
@@ -5233,26 +5812,6 @@ export class JSONValue {
       kind: 'nil',
     })
   }
-  /** Return JSONValue variant. */
-  public GetVariant(): Variant {
-    return Variant.wrap(
-      SdkReturn.check(
-        this.native.GetVariant(),
-        'JSONValue:GetVariant .emmylua/JSONValue.d.lua:168 #1',
-        { kind: 'Variant', classes: ['Variant'] },
-      ),
-    )
-  }
-  /** Return JSONValue variant map. */
-  public GetVariantMap(): VariantMap {
-    return VariantMap.wrap(
-      SdkReturn.check(
-        this.native.GetVariantMap(),
-        'JSONValue:GetVariantMap .emmylua/JSONValue.d.lua:171 #1',
-        { kind: 'VariantMap', classes: ['VariantMap'] },
-      ),
-    )
-  }
   /** 用 value 创建 JSONValue。 */
   public static construct(...args: [value: boolean]): JSONValue
   /** 用 value 创建 JSONValue。 */
@@ -5260,11 +5819,11 @@ export class JSONValue {
   /** 用 value 创建 JSONValue。 */
   public static construct(...args: [value: number]): JSONValue
   /** 从已有的 JSONValue 创建副本。 */
-  public static construct(...args: [value: JSONValue]): JSONValue
+  public static construct(...args: [value: ReadonlyJSONValue]): JSONValue
   /** 创建使用默认参数的 JSONValue。 */
   public static construct(...args: []): JSONValue
   public static construct(
-    ...args: [value: boolean] | [value: string] | [value: number] | [value: JSONValue] | []
+    ...args: [value: boolean] | [value: string] | [value: number] | [value: ReadonlyJSONValue] | []
   ): JSONValue {
     switch (args.length) {
       case 0: {
@@ -5330,11 +5889,12 @@ export class JSONValue {
   /** 用 value 创建 JSONValue。 */
   public static create(...args: [value: number]): JSONValue
   /** 从已有的 JSONValue 创建副本。 */
-  public static create(...args: [value: JSONValue]): JSONValue
+  public static create(...args: [value: ReadonlyJSONValue]): JSONValue
   /** 创建使用默认参数的 JSONValue。 */
   public static create(...args: []): JSONValue
   public static create(
-    ...values: [value: boolean] | [value: string] | [value: number] | [value: JSONValue] | []
+    ...values:
+      [value: boolean] | [value: string] | [value: number] | [value: ReadonlyJSONValue] | []
   ): JSONValue {
     switch (values.length) {
       case 0: {
@@ -6350,6 +6910,10 @@ interface ResourceTypes {
  * @need implementation: impl-sdk-return-contract
  */
 export class AnimationSet2D {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Resource {
+    return Resource.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.AnimationSet2D
   private constructor(value: Raw.AnimationSet2D) {
@@ -6387,6 +6951,10 @@ export class AnimationSet2D {
  * @need implementation: impl-sdk-return-contract
  */
 export class BlendSpaceResource {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Resource {
+    return Resource.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.BlendSpaceResource
   private constructor(value: Raw.BlendSpaceResource) {
@@ -6414,6 +6982,10 @@ export class BlendSpaceResource {
  * @need implementation: impl-sdk-return-contract
  */
 export class CPUTexture {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Resource {
+    return Resource.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.CPUTexture
   private constructor(value: Raw.CPUTexture) {
@@ -6493,6 +7065,10 @@ export class CPUTexture {
  * @need implementation: impl-sdk-return-contract
  */
 export class CascadeParticleSystem {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Resource {
+    return Resource.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.CascadeParticleSystem
   private constructor(value: Raw.CascadeParticleSystem) {
@@ -6518,6 +7094,10 @@ export class CascadeParticleSystem {
  * @need implementation: impl-sdk-return-contract
  */
 export class ColorLUT {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Resource {
+    return Resource.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.ColorLUT
   private constructor(value: Raw.ColorLUT) {
@@ -6611,6 +7191,10 @@ export class ColorLUT {
  * @need implementation: impl-sdk-return-contract
  */
 export class Font {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Resource {
+    return Resource.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.Font
   private constructor(value: Raw.Font) {
@@ -6706,6 +7290,10 @@ export class Font {
  * @need implementation: impl-sdk-return-contract
  */
 export class ObjectAnimation {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Resource {
+    return Resource.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.ObjectAnimation
   private constructor(value: Raw.ObjectAnimation) {
@@ -6804,6 +7392,10 @@ export class ObjectAnimation {
  * @need implementation: impl-sdk-return-contract
  */
 export class ParticleEffect {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Resource {
+    return Resource.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.ParticleEffect
   private constructor(value: Raw.ParticleEffect) {
@@ -7733,6 +8325,10 @@ export class ParticleEffect {
  * @need implementation: impl-sdk-return-contract
  */
 export class ParticleEffect2D {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Resource {
+    return Resource.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.ParticleEffect2D
   private constructor(value: Raw.ParticleEffect2D) {
@@ -7760,6 +8356,10 @@ export class ParticleEffect2D {
  * @need implementation: impl-sdk-return-contract
  */
 export class PrefabResource {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Resource {
+    return Resource.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.PrefabResource
   private constructor(value: Raw.PrefabResource) {
@@ -7797,6 +8397,10 @@ export class PrefabResource {
  * @need implementation: impl-sdk-return-contract
  */
 export class ResourceWithMetadata {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Resource {
+    return Resource.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.ResourceWithMetadata
   private constructor(value: Raw.ResourceWithMetadata) {
@@ -7857,6 +8461,10 @@ export class ResourceWithMetadata {
  * @need implementation: impl-sdk-return-contract
  */
 export class Sprite2D {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Resource {
+    return Resource.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.Sprite2D
   private constructor(value: Raw.Sprite2D) {
@@ -8013,6 +8621,10 @@ export class Sprite2D {
  * @need implementation: impl-sdk-return-contract
  */
 export class SpriteSheet2D {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Resource {
+    return Resource.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.SpriteSheet2D
   private constructor(value: Raw.SpriteSheet2D) {
@@ -8088,6 +8700,10 @@ export class SpriteSheet2D {
  * @need implementation: impl-sdk-return-contract
  */
 export class SurfaceShader {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Resource {
+    return Resource.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.SurfaceShader
   private constructor(value: Raw.SurfaceShader) {
@@ -8105,6 +8721,10 @@ export class SurfaceShader {
  * @need implementation: impl-sdk-return-contract
  */
 export class SvgResource {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Resource {
+    return Resource.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.SvgResource
   private constructor(value: Raw.SvgResource) {
@@ -8122,6 +8742,10 @@ export class SvgResource {
  * @need implementation: impl-sdk-return-contract
  */
 export class Technique {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Resource {
+    return Resource.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.Technique
   private constructor(value: Raw.Technique) {
@@ -8258,6 +8882,10 @@ export class Technique {
  * @need implementation: impl-sdk-return-contract
  */
 export class Texture2DArray {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Texture {
+    return Texture.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.Texture2DArray
   private constructor(value: Raw.Texture2DArray) {
@@ -8344,6 +8972,10 @@ export class Texture2DArray {
  * @need implementation: impl-sdk-return-contract
  */
 export class Texture3D {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Texture {
+    return Texture.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.Texture3D
   private constructor(value: Raw.Texture3D) {
@@ -8402,6 +9034,10 @@ export class Texture3D {
  * @need implementation: impl-sdk-return-contract
  */
 export class TmxFile2D {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Resource {
+    return Resource.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.TmxFile2D
   private constructor(value: Raw.TmxFile2D) {
@@ -8438,6 +9074,10 @@ export class TmxFile2D {
  * @need implementation: impl-sdk-return-contract
  */
 export class ValueAnimation {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Resource {
+    return Resource.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.ValueAnimation
   private constructor(value: Raw.ValueAnimation) {
@@ -8590,6 +9230,10 @@ export class ValueAnimation {
  * @need implementation: impl-sdk-return-contract
  */
 export class VideoTexture {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Texture2D {
+    return Texture2D.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.VideoTexture
   private constructor(value: Raw.VideoTexture) {
@@ -8665,6 +9309,10 @@ export class VideoTexture {
  * @need implementation: impl-sdk-return-contract
  */
 export class VoxelModel {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Resource {
+    return Resource.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.VoxelModel
   private constructor(value: Raw.VoxelModel) {
@@ -9032,6 +9680,10 @@ export class AnimationBlendWeight {
  * @need implementation: impl-sdk-return-contract
  */
 export class BlendSpaceBase {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): EngineObject {
+    return EngineObject.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.BlendSpaceBase
   private constructor(value: Raw.BlendSpaceBase) {
@@ -9069,6 +9721,10 @@ export class BlendSpaceBase {
  * @need implementation: impl-sdk-return-contract
  */
 export class BlendSpace1D {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): BlendSpaceBase {
+    return BlendSpaceBase.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.BlendSpace1D
   private constructor(value: Raw.BlendSpace1D) {
@@ -9112,6 +9768,10 @@ export class BlendSpace1D {
  * @need implementation: impl-sdk-return-contract
  */
 export class BlendSpace2D {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): BlendSpaceBase {
+    return BlendSpaceBase.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.BlendSpace2D
   private constructor(value: Raw.BlendSpace2D) {
@@ -9174,6 +9834,10 @@ export class BlendSpace2D {
  * @need implementation: impl-sdk-return-contract
  */
 export class AudioBuffer {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): RefCounted {
+    return RefCounted.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.AudioBuffer
   private constructor(value: Raw.AudioBuffer) {
@@ -9599,7 +10263,7 @@ export class AudioBuffer {
   }
 
   /** Add white noise in [-gain, gain). */
-  public AddNoise(random: ApiMath.RandomGenerator, gain?: AudioLevel): AudioBuffer {
+  public AddNoise(random: RandomGenerator, gain?: AudioLevel): AudioBuffer {
     return AudioBuffer.wrap(
       SdkReturn.check(
         this.native.AddNoise(random.native, gain?.native),
@@ -9635,7 +10299,7 @@ export class AudioBuffer {
    */
   public AddModes(
     modes: ReadonlyArray<ReadonlyArray<number>>,
-    random?: ApiMath.RandomGenerator,
+    random?: RandomGenerator,
     attack?: number,
   ): AudioBuffer {
     return AudioBuffer.wrap(
@@ -9655,11 +10319,7 @@ export class AudioBuffer {
    * gainDecay (0, off) is a time constant over which amplitudes fall with the start time; decay (4); wrap (false)
    * continues grains past the end from the beginning, for loops. For debris, sparks, droplets and rain.
    */
-  public AddGrains(
-    random: ApiMath.RandomGenerator,
-    count: number,
-    options?: GrainOptions,
-  ): AudioBuffer {
+  public AddGrains(random: RandomGenerator, count: number, options?: GrainOptions): AudioBuffer {
     return AudioBuffer.wrap(
       SdkReturn.check(
         this.native.AddGrains(random.native, count, options?.native),
@@ -9739,6 +10399,10 @@ export class AudioBuffer {
  * @need implementation: impl-sdk-return-contract
  */
 export class AudioGainEffect {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): AudioEffect {
+    return AudioEffect.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.AudioGainEffect
   private constructor(value: Raw.AudioGainEffect) {
@@ -9815,6 +10479,10 @@ export class AudioGainEffect {
  * @need implementation: impl-sdk-return-contract
  */
 export class AudioBiquadEffect {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): AudioEffect {
+    return AudioEffect.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.AudioBiquadEffect
   private constructor(value: Raw.AudioBiquadEffect) {
@@ -9925,6 +10593,10 @@ export class AudioBiquadEffect {
  * @need implementation: impl-sdk-return-contract
  */
 export class AudioCompressorEffect {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): AudioEffect {
+    return AudioEffect.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.AudioCompressorEffect
   private constructor(value: Raw.AudioCompressorEffect) {
@@ -10078,6 +10750,10 @@ export class AudioCompressorEffect {
  * @need implementation: impl-sdk-return-contract
  */
 export class AudioSoftClipEffect {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): AudioEffect {
+    return AudioEffect.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.AudioSoftClipEffect
   private constructor(value: Raw.AudioSoftClipEffect) {
@@ -10155,6 +10831,10 @@ export class AudioSoftClipEffect {
  * @need implementation: impl-sdk-return-contract
  */
 export class AudioReverbEffect {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): AudioEffect {
+    return AudioEffect.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.AudioReverbEffect
   private constructor(value: Raw.AudioReverbEffect) {
@@ -10976,6 +11656,10 @@ export class FloatCurve {
  * @need implementation: impl-sdk-return-contract
  */
 export class Geometry {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): EngineObject {
+    return EngineObject.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.Geometry
   private constructor(value: Raw.Geometry) {
@@ -11304,6 +11988,10 @@ export class VertexElement {
  * @need implementation: impl-sdk-return-contract
  */
 export class IndexBuffer {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): EngineObject {
+    return EngineObject.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.IndexBuffer
   private constructor(value: Raw.IndexBuffer) {
@@ -11442,6 +12130,10 @@ export class IndexBuffer {
  * @need implementation: impl-sdk-return-contract
  */
 export class VertexBuffer {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): EngineObject {
+    return EngineObject.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.VertexBuffer
   private constructor(value: Raw.VertexBuffer) {
@@ -11786,6 +12478,10 @@ export class KawaiiPhysicsRootBoneSetting {
  * @need implementation: impl-sdk-return-contract
  */
 export class KawaiiPhysicsSphericalLimit {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): KawaiiPhysicsCollisionLimitBaseValue {
+    return KawaiiPhysicsCollisionLimitBaseValue.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.KawaiiPhysicsSphericalLimit
   private constructor(value: Raw.KawaiiPhysicsSphericalLimit) {
@@ -11832,6 +12528,10 @@ export class KawaiiPhysicsSphericalLimit {
  * @need implementation: impl-sdk-return-contract
  */
 export class KawaiiPhysicsCapsuleLimit {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): KawaiiPhysicsCollisionLimitBaseValue {
+    return KawaiiPhysicsCollisionLimitBaseValue.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.KawaiiPhysicsCapsuleLimit
   private constructor(value: Raw.KawaiiPhysicsCapsuleLimit) {
@@ -11878,6 +12578,10 @@ export class KawaiiPhysicsCapsuleLimit {
  * @need implementation: impl-sdk-return-contract
  */
 export class KawaiiPhysicsBoxLimit {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): KawaiiPhysicsCollisionLimitBaseValue {
+    return KawaiiPhysicsCollisionLimitBaseValue.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.KawaiiPhysicsBoxLimit
   private constructor(value: Raw.KawaiiPhysicsBoxLimit) {
@@ -11920,6 +12624,10 @@ export class KawaiiPhysicsBoxLimit {
  * @need implementation: impl-sdk-return-contract
  */
 export class KawaiiPhysicsPlanarLimit {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): KawaiiPhysicsCollisionLimitBaseValue {
+    return KawaiiPhysicsCollisionLimitBaseValue.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.KawaiiPhysicsPlanarLimit
   private constructor(value: Raw.KawaiiPhysicsPlanarLimit) {
@@ -12354,6 +13062,10 @@ export class TextureFrame {
  * @need implementation: impl-sdk-return-contract
  */
 export class Pass {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): RefCounted {
+    return RefCounted.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.Pass
   private constructor(value: Raw.Pass) {
@@ -14400,6 +15112,10 @@ export class WaterSurfaceSample {
  * @need implementation: impl-sdk-return-contract
  */
 export class WaterViewState {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): EngineObject {
+    return EngineObject.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.WaterViewState
   private constructor(value: Raw.WaterViewState) {
@@ -15329,6 +16045,10 @@ export class ToonShadingParams {
  * @need implementation: impl-sdk-return-contract
  */
 export class PackageFile {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): EngineObject {
+    return EngineObject.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.PackageFile
   private constructor(value: Raw.PackageFile) {
@@ -16902,6 +17622,10 @@ export class Deserializer {
  * @need implementation: impl-sdk-return-contract
  */
 export class SvgElement {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): RefCounted {
+    return RefCounted.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.SvgElement
   private constructor(value: Raw.SvgElement) {
@@ -18016,6 +18740,10 @@ export class SvgElement {
  * @need implementation: impl-sdk-return-contract
  */
 export class SvgInstance {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): EngineObject {
+    return EngineObject.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.SvgInstance
   private constructor(value: Raw.SvgInstance) {

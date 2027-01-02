@@ -2685,7 +2685,7 @@ export class SourceFacts {
       documentation: 'Deprecated. Use SetDepthFogDensity (same value).',
       invocation: 'instance',
       declaration: 'Zone:SetFogDensity(density) end',
-      annotations: ['@param density number', '@return nil'],
+      annotations: ['@deprecated', '@param density number', '@return nil'],
     },
     {
       source: '.emmylua/Zone.d.lua',
@@ -2696,7 +2696,7 @@ export class SourceFacts {
       documentation: 'Deprecated. Use SetDepthFogStart (same value).',
       invocation: 'instance',
       declaration: 'Zone:SetFogStart(start) end',
-      annotations: ['@param start number', '@return nil'],
+      annotations: ['@deprecated', '@param start number', '@return nil'],
     },
     {
       source: '.emmylua/Zone.d.lua',
@@ -2707,7 +2707,7 @@ export class SourceFacts {
       documentation: 'Deprecated. Use SetDepthFogEnd (same value).',
       invocation: 'instance',
       declaration: 'Zone:SetFogEnd(end_) end',
-      annotations: ['@param end_ number', '@return nil'],
+      annotations: ['@deprecated', '@param end_ number', '@return nil'],
     },
     {
       source: '.emmylua/Zone.d.lua',
@@ -2718,7 +2718,7 @@ export class SourceFacts {
       documentation: 'Deprecated. Use SetHeightFogHeight (same value).',
       invocation: 'instance',
       declaration: 'Zone:SetFogHeight(height) end',
-      annotations: ['@param height number', '@return nil'],
+      annotations: ['@deprecated', '@param height number', '@return nil'],
     },
     {
       source: '.emmylua/Zone.d.lua',
@@ -2730,7 +2730,7 @@ export class SourceFacts {
         'Deprecated. Use SetHeightFogFalloff(scale * 100): heightFogFalloff is 100x fogHeightScale.',
       invocation: 'instance',
       declaration: 'Zone:SetFogHeightScale(scale) end',
-      annotations: ['@param scale number', '@return nil'],
+      annotations: ['@deprecated', '@param scale number', '@return nil'],
     },
     {
       source: '.emmylua/Zone.d.lua',
@@ -2752,7 +2752,7 @@ export class SourceFacts {
       documentation: 'Deprecated. Use SetHeightFogEnable (same value).',
       invocation: 'instance',
       declaration: 'Zone:SetHeightFog(enable) end',
-      annotations: ['@param enable boolean', '@return nil'],
+      annotations: ['@deprecated', '@param enable boolean', '@return nil'],
     },
     {
       source: '.emmylua/Zone.d.lua',
@@ -4134,7 +4134,7 @@ export class SourceFacts {
       documentation: 'Deprecated. Use GetDepthFogDensity (same value).',
       invocation: 'instance',
       declaration: 'Zone:GetFogDensity() end',
-      annotations: ['@return number'],
+      annotations: ['@deprecated', '@return number'],
     },
     {
       source: '.emmylua/Zone.d.lua',
@@ -4145,7 +4145,7 @@ export class SourceFacts {
       documentation: 'Deprecated. Use GetDepthFogStart (same value).',
       invocation: 'instance',
       declaration: 'Zone:GetFogStart() end',
-      annotations: ['@return number'],
+      annotations: ['@deprecated', '@return number'],
     },
     {
       source: '.emmylua/Zone.d.lua',
@@ -4156,7 +4156,7 @@ export class SourceFacts {
       documentation: 'Deprecated. Use GetDepthFogEnd (same value).',
       invocation: 'instance',
       declaration: 'Zone:GetFogEnd() end',
-      annotations: ['@return number'],
+      annotations: ['@deprecated', '@return number'],
     },
     {
       source: '.emmylua/Zone.d.lua',
@@ -4167,7 +4167,7 @@ export class SourceFacts {
       documentation: 'Deprecated. Use GetHeightFogHeight (same value).',
       invocation: 'instance',
       declaration: 'Zone:GetFogHeight() end',
-      annotations: ['@return number'],
+      annotations: ['@deprecated', '@return number'],
     },
     {
       source: '.emmylua/Zone.d.lua',
@@ -4179,7 +4179,7 @@ export class SourceFacts {
         'Deprecated. Use GetHeightFogFalloff() / 100: heightFogFalloff is 100x fogHeightScale.',
       invocation: 'instance',
       declaration: 'Zone:GetFogHeightScale() end',
-      annotations: ['@return number'],
+      annotations: ['@deprecated', '@return number'],
     },
     {
       source: '.emmylua/Zone.d.lua',
@@ -4201,7 +4201,7 @@ export class SourceFacts {
       documentation: 'Deprecated. Use GetHeightFogEnable (same value).',
       invocation: 'instance',
       declaration: 'Zone:GetHeightFog() end',
-      annotations: ['@return boolean'],
+      annotations: ['@deprecated', '@return boolean'],
     },
     {
       source: '.emmylua/Zone.d.lua',

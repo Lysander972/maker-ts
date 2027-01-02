@@ -20,7 +20,14 @@ declare module 'maker/internal' {
      */
     SubscribeToEvent(
       eventType: StringHash | string,
-      callback: ((this: void, eventType: StringHash, eventData: VariantMap) => void) | string,
+      callback:
+        | ((
+            this: void,
+            self: LuaScriptObject,
+            eventType: StringHash,
+            eventData: VariantMap,
+          ) => void)
+        | string,
     ): void
     /**
      * Subscribe to an event from a specific sender
@@ -32,7 +39,14 @@ declare module 'maker/internal' {
     SubscribeToEvent(
       sender: Object,
       eventType: StringHash | string,
-      callback: ((this: void, eventType: StringHash, eventData: VariantMap) => void) | string,
+      callback:
+        | ((
+            this: void,
+            self: LuaScriptObject,
+            eventType: StringHash,
+            eventData: VariantMap,
+          ) => void)
+        | string,
     ): void
     /**
      * Unsubscribe from a global event
@@ -71,31 +85,33 @@ declare module 'maker/internal' {
   }
   const LuaScriptObject: {
     /** Called when the script object is created */
-    Start: ((this: void) => void) | undefined
+    Start: ((this: void, self: LuaScriptObject) => void) | undefined
     /** Called when the script object is destroyed */
-    Stop: ((this: void) => void) | undefined
+    Stop: ((this: void, self: LuaScriptObject) => void) | undefined
     /** Called before the first Update (only once) */
-    DelayedStart: ((this: void) => void) | undefined
+    DelayedStart: ((this: void, self: LuaScriptObject) => void) | undefined
     /** Called every frame during scene update */
-    Update: ((this: void, timeStep: number) => void) | undefined
+    Update: ((this: void, self: LuaScriptObject, timeStep: number) => void) | undefined
     /** Called every frame after scene update */
-    PostUpdate: ((this: void, timeStep: number) => void) | undefined
+    PostUpdate: ((this: void, self: LuaScriptObject, timeStep: number) => void) | undefined
     /** Called at fixed physics update intervals */
-    FixedUpdate: ((this: void, timeStep: number) => void) | undefined
+    FixedUpdate: ((this: void, self: LuaScriptObject, timeStep: number) => void) | undefined
     /** Called after physics update */
-    FixedPostUpdate: ((this: void, timeStep: number) => void) | undefined
+    FixedPostUpdate: ((this: void, self: LuaScriptObject, timeStep: number) => void) | undefined
     /** Called when loading from file/network */
-    Load: ((this: void, deserializer: Deserializer) => void) | undefined
+    Load: ((this: void, self: LuaScriptObject, deserializer: Deserializer) => void) | undefined
     /** Called when saving to file/network */
-    Save: ((this: void, serializer: Serializer) => void) | undefined
+    Save: ((this: void, self: LuaScriptObject, serializer: Serializer) => void) | undefined
     /** Called when receiving network update */
-    ReadNetworkUpdate: ((this: void, deserializer: Deserializer) => void) | undefined
+    ReadNetworkUpdate:
+      ((this: void, self: LuaScriptObject, deserializer: Deserializer) => void) | undefined
     /** Called when sending network update */
-    WriteNetworkUpdate: ((this: void, serializer: Serializer) => void) | undefined
+    WriteNetworkUpdate:
+      ((this: void, self: LuaScriptObject, serializer: Serializer) => void) | undefined
     /** Called after attributes are applied */
-    ApplyAttributes: ((this: void) => void) | undefined
+    ApplyAttributes: ((this: void, self: LuaScriptObject) => void) | undefined
     /** Called when the node's transform changes */
-    TransformChanged: ((this: void) => void) | undefined
+    TransformChanged: ((this: void, self: LuaScriptObject) => void) | undefined
   }
   /**
    * Create a new script object class that inherits from LuaScriptObject
@@ -105,5 +121,5 @@ declare module 'maker/internal' {
    *   function MyClass:Update(timeStep) ... end
    * @returns A new script object class
    */
-  function ScriptObject(): LuaScriptObject
+  function ScriptObject(): { GetNode: (this: void, ...args: unknown[]) => unknown }
 }

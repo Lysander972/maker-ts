@@ -79,6 +79,8 @@
 
 ### 工具与检查
 
+- 引擎 Lua SDK 的上游可能随时变更。任何以 Lua SDK 声明缺陷或不可靠行为为依据的手工补丁，都必须登记对应的真实引擎复现用例。测试须在当前引擎复现原声明的具体缺陷，并验证修正后的行为，才能证明该补丁仍然合法。用例缺失、证据缺失、缺陷无法复现、修正验证失败或用例与补丁失配均须使测试失败。不得用注释、历史日志、模拟对象、静态声明检查或跳过测试替代本次真实引擎执行。上游修复后同步删除失效补丁及其用例，重新生成 SDK。
+
 - 正式编译按 `design-standard-tstl` 保留 TSTL 的调用、继承和运行库行为。游戏 Lua 的 AOT 优化暂停开发，仅在 `pnpm run test:tstl-aot` 中按 `dsn-tstl-aot` 装配实验插件，不接入常规编译、默认测试或用户配置。禁止修改依赖源码或在文件读写回调中打补丁。新增基准输入在 `test/tstl-cases.ts` 按参数生成。
 
 - Windows x64、Linux x64、macOS arm64 分别在本机运行 `pnpm run build:aot:windows`、`pnpm run build:aot:linux`、`pnpm run build:aot:macos`。独立程序用 `pnpm run test:aot` 验证。CI 先按 package.json 版本查重，使用 esbuild 打包三平台入口。锁定的 npm CLI 在 dry-run 中明确确认 OIDC 交换成功后才直接发布。认证失败时核对 npm 的 maker-ts 绑定为 Lysander972/maker-ts、npm.yml、环境 npm、允许 npm publish。修复后仅重跑失败的 publish 作业，复用 prepare 的同一归档。只需本地打包时用 `pnpm run build:npm`。发行说明从根 README 提取公开部分，将图标替换为 Pages 绝对地址。Bun AOT 二进制和 npm 压缩包只留在 `_build/`，不提交到 Git。
@@ -88,6 +90,6 @@
 - 用 `pnpm run jscpd` 检查 `src/` 的重复代码，与游戏模板的 `npm run check:duplicates` 共用 `templates/game/.jscpd.json`。
 - 检查独立游戏工程时，使用 `pnpm run check -- --project ../Game --game-entry src/main.ts`。入口相对于项目目录解析。Native Method 由 Packages 中的独立 ESLint 包判定；maker-ts 不按 Node 模块名整表禁用。
 - `src/bootstrap` 负责装配。`inspection` 通过接口读取项目，运行时依赖不得指向 `cli`、`bootstrap` 和 `infrastructure`。`cli` 与 `infrastructure` 不互相引入，也不回引 `bootstrap`。
-- 更新 SDK 输入时，在工具仓库运行 `pnpm run sync-sdk`。核对 `workspaces/maker-empty-sdk/` 与 `src/sdk/` 中的静态事实、声明和版本锁。TS 游戏工作区使用 npm，模板依赖由 MakerPackage.gameManifest 从根清单选取。修改脚手架时，同步核对 `src/workspace/ProjectScaffolder.ts` 的迁移白名单和 `test/sdk.test.ts` 的独立预期清单。
+- 运行 `pnpm run sync-sdk` 和 `pnpm run sync-ui` 时，通过内置 Maker 查询上游版本。按 `src/sdk/maker-sdk.lock.json` 的 sourceVersion 获取官方开发包，核验归档 SHA-256 和包内版本。同一进程在内存中共享开发包和已修正声明。`sync-sdk` 将供查阅的生效声明输出到 `_build/sdk/.emmylua/`。升级时核对官方版本、归档、声明、库和文档，更新版本锁并复核补丁、UI 扫描结果和生成物。TS 游戏工作区使用 npm，模板依赖由 MakerPackage.gameManifest 从根清单选取。修改脚手架时，同步核对 `src/workspace/ProjectScaffolder.ts` 的迁移白名单和 `test/sdk.test.ts` 的独立预期清单。
 - 需要检查需求图时使用 `pnpm run requirements:build` 或 `pnpm run requirements:audit`（`requirements-trace` CLI）。需求入口为 `docs/requirements/index.rst`，正文位于 `docs/requirements/sources/`，配置为 `docs/requirements/ubproject.toml`。构建后查看 `_build/requirements/local/graph/output/index.html` 和同目录的 `needs.json`。工具仓库与模板锁定同一 npm 发行版。
 - `pnpm run hooks:install` 配置当前仓库的 `.githooks`。提交钩子直接在当前工作区执行 `check --stages all`，复用工程配置和本地依赖。

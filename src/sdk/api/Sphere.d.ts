@@ -26,21 +26,41 @@ declare module 'maker/internal' {
     GetPoint(theta: number, phi: number): Vector3
   }
   const Sphere: {
+    /** @luaParameterTypes Sphere */
     (sphere: Sphere): Sphere
+    /** @luaParameterTypes Vector3,number */
     (center: Vector3, radius: number): Sphere
+    /** @luaParameterTypes BoundingBox */
     (box: BoundingBox): Sphere
+    /** @luaParameterTypes Frustum */
     (frustum: Frustum): Sphere
+    /** @luaParameterTypes Polyhedron */
     (poly: Polyhedron): Sphere
     (): Sphere
-    /** @noSelf */
+    /**
+     * @luaParameterTypes Sphere
+     * @noSelf
+     */
     'new'(sphere: Sphere): Sphere
-    /** @noSelf */
+    /**
+     * @luaParameterTypes Vector3,number
+     * @noSelf
+     */
     'new'(center: Vector3, radius: number): Sphere
-    /** @noSelf */
+    /**
+     * @luaParameterTypes BoundingBox
+     * @noSelf
+     */
     'new'(box: BoundingBox): Sphere
-    /** @noSelf */
+    /**
+     * @luaParameterTypes Frustum
+     * @noSelf
+     */
     'new'(frustum: Frustum): Sphere
-    /** @noSelf */
+    /**
+     * @luaParameterTypes Polyhedron
+     * @noSelf
+     */
     'new'(poly: Polyhedron): Sphere
     /** @noSelf */
     'new'(): Sphere

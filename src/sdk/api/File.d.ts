@@ -228,12 +228,20 @@ declare module 'maker/internal' {
     WriteLine(value: string): boolean
   }
   const File: {
+    /** @luaParameterTypes string,FileMode */
     (fileName: string, mode?: FileMode): File
+    /** @luaParameterTypes PackageFile,string */
     (package: PackageFile, fileName: string): File
     (): File
-    /** @noSelf */
+    /**
+     * @luaParameterTypes string,FileMode
+     * @noSelf
+     */
     'new'(fileName: string, mode?: FileMode): File
-    /** @noSelf */
+    /**
+     * @luaParameterTypes PackageFile,string
+     * @noSelf
+     */
     'new'(package: PackageFile, fileName: string): File
     /** @noSelf */
     'new'(): File

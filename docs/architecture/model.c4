@@ -54,7 +54,6 @@ model {
           '.gitattributes',
           '.github/**',
           'pnpm-workspace.yaml',
-          'workspaces/',
           'docs/*'
         ]
       }
@@ -78,6 +77,7 @@ model {
   maker.bootstrap -> maker.workspace '装配工作区服务'
   maker.bootstrap -> maker.infrastructure '注入基础设施适配器'
 
+  maker.maintenance -> maker.sdk '读取官方开发包及应用声明补丁'
   maker.maintenance -> maker.infrastructure '使用工具运行环境'
   maker.maintenance -> maker.workspace '准备游戏脚手架'
   maker.maintenance -> maker.compiler '生成工程资源'

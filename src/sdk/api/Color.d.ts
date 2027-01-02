@@ -61,14 +61,22 @@ declare module 'maker/internal' {
     ToString(): string
   }
   const Color: {
+    /** @luaParameterTypes Color */
     (color: Color): Color
+    /** @luaParameterTypes Color,number */
     (color: Color, a: number): Color
     (r: number, g: number, b: number): Color
     (r: number, g: number, b: number, a: number): Color
     (): Color
-    /** @noSelf */
+    /**
+     * @luaParameterTypes Color
+     * @noSelf
+     */
     'new'(color: Color): Color
-    /** @noSelf */
+    /**
+     * @luaParameterTypes Color,number
+     * @noSelf
+     */
     'new'(color: Color, a: number): Color
     /** @noSelf */
     'new'(r: number, g: number, b: number): Color

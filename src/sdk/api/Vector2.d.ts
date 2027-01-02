@@ -36,10 +36,14 @@ declare module 'maker/internal' {
     ToString(): string
   }
   const Vector2: {
+    /** @luaParameterTypes Vector2 */
     (vector: Vector2): Vector2
     (x: number, y: number): Vector2
     (): Vector2
-    /** @noSelf */
+    /**
+     * @luaParameterTypes Vector2
+     * @noSelf
+     */
     'new'(vector: Vector2): Vector2
     /** @noSelf */
     'new'(x: number, y: number): Vector2
@@ -68,12 +72,20 @@ declare module 'maker/internal' {
     Length(): number
   }
   const IntVector2: {
+    /** @luaParameterTypes integer,integer */
     (x: number, y: number): IntVector2
+    /** @luaParameterTypes IntVector2 */
     (rhs: IntVector2): IntVector2
     (): IntVector2
-    /** @noSelf */
+    /**
+     * @luaParameterTypes integer,integer
+     * @noSelf
+     */
     'new'(x: number, y: number): IntVector2
-    /** @noSelf */
+    /**
+     * @luaParameterTypes IntVector2
+     * @noSelf
+     */
     'new'(rhs: IntVector2): IntVector2
     /** @noSelf */
     'new'(): IntVector2

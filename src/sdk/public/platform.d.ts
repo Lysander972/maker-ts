@@ -104,6 +104,7 @@ export type LogEventCallback = (this: void, code: number, message: string) => vo
  * @need implementation: impl-sdk-return-contract
  */
 export declare class PlatformSdk {
+    private static get binding();
     private constructor();
     /** 检查宿主 SDK 是否可用。登录状态需单独判断。 */
     static isAvailable(): boolean;

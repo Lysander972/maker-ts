@@ -2,7 +2,7 @@ import { CodebaseConfiguration } from './src/inspection/rules/CodebaseConfigurat
 
 export default [
   {
-    ignores: ['.tmp/**', '_build/**', 'workspaces/**', 'test/games/**'],
+    ignores: ['.tmp/**', '_build/**', 'test/games/**'],
   },
   ...CodebaseConfiguration.create(
     ['src/**/*.ts'],

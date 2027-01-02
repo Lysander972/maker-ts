@@ -106,22 +106,6 @@ export declare class FileSelectorEntryValue {
     static create(name: string, directory: boolean): FileSelectorEntryValue;
 }
 /**
- * Kawaii physics collision limit base value data record.
- * @need implementation: impl-sdk-option-boundary
- * @need implementation: impl-sdk-return-contract
- */
-export declare class KawaiiPhysicsCollisionLimitBaseValue {
-    private constructor();
-    /** 驱动碰撞限制的骨骼，序列化字段为 Driving Bone。 */
-    get drivingBone(): string;
-    /** 相对驱动骨骼的位置偏移，序列化字段为 Offset Location。 */
-    get offsetLocation(): ApiMath.Vector3;
-    /** 相对驱动骨骼的旋转偏移，序列化字段为 Offset Rotation。 */
-    get offsetRotation(): ApiMath.Quaternion;
-    /** 根据各字段构造 KawaiiPhysicsCollisionLimitBaseValue 值。 */
-    static create(drivingBone: string, offsetLocation: ApiMath.Vector3, offsetRotation: ApiMath.Quaternion): KawaiiPhysicsCollisionLimitBaseValue;
-}
-/**
  * Model morph data record.
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
@@ -261,6 +245,8 @@ export declare class JSONArrayValue {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class LuaFileValue {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): ApiResources.Resource;
     private constructor();
     /** 返回当前对象的名称。 */
     GetName(): string;

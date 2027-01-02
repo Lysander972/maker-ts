@@ -11,11 +11,6 @@ declare module 'maker/internal' {
     | 'GetTimerPeriod'
     | 'GetElapsedTime'
     | 'GetFramesPerSecond'
-    | 'GetSystemTime'
-    | 'GetTimeSinceEpoch'
-    | 'GetTimeSinceEpochMs'
-    | 'GetTimeStamp'
-    | 'Sleep'
   > {
     frameNumber: number
     timeStep: number
@@ -26,13 +21,14 @@ declare module 'maker/internal' {
     GetTimerPeriod(): number
     GetElapsedTime(): number
     GetFramesPerSecond(): number
+  }
+  const Time: {
     GetSystemTime(): number
     GetTimeSinceEpoch(): number
     GetTimeSinceEpochMs(): number
     GetTimeStamp(): string
     Sleep(mSec: number): LuaMultiReturn<[undefined]>
   }
-  const Time: Pick<Time, 'GetTimeSinceEpochMs'>
   function GetTime(): Time
   const time: Time
 }

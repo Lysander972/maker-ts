@@ -218,9 +218,13 @@ declare module 'maker/internal' {
     ToSound(right?: AudioBuffer, looped?: boolean): Sound
   }
   const AudioBuffer: {
+    /** @luaParameterTypes integer,number */
     (sampleRate: number, seconds: number): AudioBuffer
     (): AudioBuffer
-    /** @noSelf */
+    /**
+     * @luaParameterTypes integer,number
+     * @noSelf
+     */
     'new'(sampleRate: number, seconds: number): AudioBuffer
     /** @noSelf */
     'new'(): AudioBuffer

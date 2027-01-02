@@ -19,12 +19,20 @@ declare module 'maker/internal' {
     Clear(): LuaMultiReturn<[undefined]>
   }
   const Spline: {
+    /** @luaParameterTypes InterpolationMode */
     (mode: InterpolationMode): Spline
+    /** @luaParameterTypes Spline */
     (rhs: Spline): Spline
     (): Spline
-    /** @noSelf */
+    /**
+     * @luaParameterTypes InterpolationMode
+     * @noSelf
+     */
     'new'(mode: InterpolationMode): Spline
-    /** @noSelf */
+    /**
+     * @luaParameterTypes Spline
+     * @noSelf
+     */
     'new'(rhs: Spline): Spline
     /** @noSelf */
     'new'(): Spline

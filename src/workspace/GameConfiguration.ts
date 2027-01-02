@@ -1,5 +1,3 @@
-import type { RuleId } from 'static-oop-for-aot'
-
 /**
  * @need implementation: impl-pnpm
  * @need implementation: impl-scaffold-complete
@@ -56,19 +54,10 @@ export class GameConfiguration {
     ) + '\n'
 
   /**
-   * 游戏源码由 ESLint 统一检查未使用声明，JSDoc 插件会标记异常类型引用。
+   * 未使用声明和 JSDoc 类型引用统一由 staticOop 预设检查。
    * @need implementation: impl-official-configuration
    */
   public static eslint(): string {
-    const rules: Map<RuleId, boolean> = new Map<RuleId, boolean>([
-      ['static-oop/closed-world', false],
-      ['static-oop/no-reflection', false],
-      ['@typescript-eslint/no-unused-vars', true],
-      ['jsdoc/no-undefined-types', true],
-      ['jsdoc/require-throws-type', true],
-    ])
-    const settings: string[] = []
-    for (const [rule, enabled] of rules) settings.push(`    '${rule}': ${String(enabled)},`)
     return `/// <reference types="node" />
 
 import { staticOop } from 'static-oop-for-aot'
@@ -80,7 +69,8 @@ const data = ['src/i18n.ts', 'src/i18n/**/*.ts']
 const options = {
   parserOptions: { project: './tsconfig.json', tsconfigRootDir: import.meta.dirname },
   rules: {
-${settings.join('\n')}
+    'static-oop/closed-world': false,
+    'static-oop/no-reflection': false,
   },
   whitelist: {
     maker: true,
@@ -130,7 +120,6 @@ export default [
     ...nativeMethods.configs.recommended,
     files: ['${GameConfiguration.ts}', '${GameConfiguration.tsx}'],
   },
-  { rules: { '@typescript-eslint/no-extraneous-class': 'off' } },
 ]
 `
   }

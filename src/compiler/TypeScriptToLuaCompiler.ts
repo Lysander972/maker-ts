@@ -1,3 +1,4 @@
+import { Lua54Library } from './Lua54Library.ts'
 import { Option } from 'static-oop-for-aot'
 import { AssetError } from './AssetConfig.ts'
 import { CompilerError, type CompiledFile } from './BuildOutput.ts'
@@ -191,6 +192,7 @@ export class TypeScriptToLuaCompiler {
       { visitors: compilation.i18n.visitors },
       { visitors: new UiTsxPlugin(project, modules, resources.registeredComponents).visitors },
       { visitors: stack.visitors },
+      { beforeEmit: Lua54Library.beforeEmit },
       {
         printer: annotations.printer,
         visitors: annotations.visitors,

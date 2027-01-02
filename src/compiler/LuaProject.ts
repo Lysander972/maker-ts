@@ -1,4 +1,16 @@
 import { Dict, Option } from 'static-oop-for-aot'
+import {
+  ContextType,
+  getFunctionContextType,
+} from 'typescript-to-lua/dist/transformation/utils/function-context.js'
+import {
+  transformInPrecedingStatementScope,
+  type WithPrecedingStatements,
+} from 'typescript-to-lua/dist/transformation/utils/preceding-statements.js'
+import {
+  LuaLibFeature,
+  transformLuaLibFunction,
+} from 'typescript-to-lua/dist/transformation/utils/lualib.js'
 import { GameLibraries } from './GameLibraries.ts'
 import assert from 'node:assert/strict'
 import { resolve } from 'node:path'
@@ -43,7 +55,75 @@ export class LuaProject implements lua.Plugin {
     return undefined
   }
 
+  /**
+   * TSTL 在类声明之前收集静态字段的展开临时量。将这些语句与表达式一起求值。
+   * @need implementation: impl-sdk-probe
+   */
+  private static array(
+    this: void,
+    node: ts.ArrayLiteralExpression,
+    context: lua.TransformationContext,
+  ): lua.Expression {
+    if (
+      !ts.isPropertyDeclaration(node.parent) ||
+      (ts.getCombinedModifierFlags(node.parent) & ts.ModifierFlags.Static) === 0
+    )
+      return context.superTransformExpression(node)
+    const { precedingStatements, result }: WithPrecedingStatements<lua.Expression> =
+      transformInPrecedingStatementScope(context, (): lua.Expression =>
+        context.superTransformExpression(node),
+      )
+    if (precedingStatements.length === 0) return result
+    const block: lua.Block = lua.createBlock([
+      ...precedingStatements,
+      lua.createReturnStatement([result]),
+    ])
+    return lua.createCallExpression(lua.createFunctionExpression(block, []), [], node)
+  }
+
+  /**
+   * @need implementation: impl-sdk-probe
+   */
+  private static identifier(
+    this: void,
+    node: ts.Identifier,
+    context: lua.TransformationContext,
+  ): lua.Expression {
+    if (
+      node.text === 'Number' &&
+      ts.isCallExpression(node.parent) &&
+      node.parent.arguments.includes(node) &&
+      Option.fromUndefined(context.checker.getSymbolAtLocation(node))
+        .flatMap((symbol: ts.Symbol): Option<ts.Declaration> =>
+          Option.fromUndefined(symbol.valueDeclaration),
+        )
+        .mapOr(false, (decl: ts.Declaration): boolean =>
+          context.program.isSourceFileDefaultLibrary(decl.getSourceFile()),
+        )
+    ) {
+      // TSTL 只在直接调用时转换内建 Number。作为回调传递时按目标函数的 this 约定传值。
+      const target: Option<ts.Type> = Option.fromUndefined(context.checker.getContextualType(node))
+      const value: lua.Identifier = lua.createIdentifier('value')
+      const call: lua.CallExpression = transformLuaLibFunction(
+        context,
+        LuaLibFeature.Number,
+        node,
+        value,
+      )
+      const args: lua.Identifier[] =
+        target.isSome() && getFunctionContextType(context, target.value) === ContextType.Void
+          ? [value]
+          : [lua.createIdentifier('_'), value]
+      return lua.createFunctionExpression(
+        lua.createBlock([lua.createReturnStatement([call])]),
+        args,
+      )
+    }
+    return context.superTransformExpression(node)
+  }
   public readonly visitors: lua.Visitors = {
+    ...Dict.fromEntries([[ts.SyntaxKind.ArrayLiteralExpression, LuaProject.array]]),
+    ...Dict.fromEntries([[ts.SyntaxKind.Identifier, LuaProject.identifier]]),
     ...Dict.fromEntries([
       [
         ts.SyntaxKind.PropertyAccessExpression,

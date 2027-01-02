@@ -2,7 +2,6 @@ import * as ApiMath from './math.js';
 import * as ApiResources from './resources.js';
 import * as ApiScene from './scene.js';
 import * as ApiRendering from './rendering.js';
-import * as ApiEvents from './events.js';
 import * as ApiPointers from './pointers.js';
 import * as ApiScripts from './scripts.js';
 import * as ApiValues from './values.js';
@@ -23,6 +22,7 @@ export declare class JsonCodec {
      * @returns The JSON string
      */
     static encode(value: ApiServices.CloudValue): string;
+    private static scalar;
     /**
      * Decode a JSON string into a Lua value.
      * JSON objects become Lua tables with string keys;
@@ -30,6 +30,9 @@ export declare class JsonCodec {
      * @returns The decoded Lua value
      */
     static decode(text: string): ApiServices.CloudValue;
+    private static stringEnd;
+    private static parse;
+    private static restore;
     /** 取得表示 JSON 空值的 CloudValue。 */
     static nullValue(): ApiServices.CloudValue;
     /** 运行时使用的 JSON 模块名。 */
@@ -106,7 +109,7 @@ export declare class VariantFields {
     /** 按键从 VariantMap 读取 ResourceRefList 值。 */
     static GetResourceRefList(values: ApiResources.VariantMap, key: string): ApiResources.ResourceRefList;
     /** 按键从 VariantMap 读取 Ptr 值。 */
-    static GetPtr(values: ApiResources.VariantMap, key: string): ApiPointers.RefCounted;
+    static GetPtr(values: ApiResources.VariantMap, key: string): ApiResources.RefCounted;
     /** 按键从 VariantMap 读取 VoidPtr 值。 */
     static GetVoidPtr(values: ApiResources.VariantMap, key: string, typeName: string): ApiServices.CloudValue;
 }
@@ -200,23 +203,23 @@ export declare class AnimationData {
 export declare class VariantValues {
     private constructor();
     /** 读取 JSONValue 的空数组值。 */
-    static readJSONValueEmptyArray(receiver: ApiResources.JSONValue): ApiValues.JSONArrayValue;
+    static readJSONValueEmptyArray(receiver: ApiResources.ReadonlyJSONValue): ApiValues.JSONArrayValue;
     /** 读取 JSONValue 的空对象值。 */
-    static readJSONValueEmptyObject(receiver: ApiResources.JSONValue): ApiValues.JSONObjectValue;
+    static readJSONValueEmptyObject(receiver: ApiResources.ReadonlyJSONValue): ApiValues.JSONObjectValue;
     /** 设置 JSONValue 的数组内容。 */
     static JSONValueSetArray(receiver: ApiResources.JSONValue, value: ApiValues.JSONArrayValue): void;
     /** 设置 JSONValue 的对象内容。 */
     static JSONValueSetObject(receiver: ApiResources.JSONValue, value: ApiValues.JSONObjectValue): void;
     /** 读取 JSONValue 的数组内容。 */
-    static JSONValueGetArray(receiver: ApiResources.JSONValue): ApiValues.JSONArrayValue;
+    static JSONValueGetArray(receiver: ApiResources.ReadonlyJSONValue): ApiValues.JSONArrayValue;
     /** 读取 JSONValue 的对象内容。 */
-    static JSONValueGetObject(receiver: ApiResources.JSONValue): ApiValues.JSONObjectValue;
+    static JSONValueGetObject(receiver: ApiResources.ReadonlyJSONValue): ApiValues.JSONObjectValue;
     /** 按可选类型名读取 Variant 的内容，并封装为 CloudValue。 */
     static VariantGet(receiver: ApiResources.Variant, ...options: [typeValue?: string]): ApiServices.CloudValue;
     /** 读取 Variant 的无类型指针。 */
     static VariantGetVoidPtr(receiver: ApiResources.Variant, typeValue: string): ApiServices.CloudValue;
     /** 读取 Variant 的对象指针。 */
-    static VariantGetPtr(receiver: ApiResources.Variant): ApiPointers.RefCounted;
+    static VariantGetPtr(receiver: ApiResources.Variant): ApiResources.RefCounted;
     /**
      * 从 JSONArrayValue 构造 JSONValue。
      * @need implementation: impl-sdk-option-boundary
@@ -317,11 +320,11 @@ export declare class ScriptObjects {
     /** 设置 LuaScriptInstance 的脚本文件。 */
     static LuaScriptInstanceSetScriptFile(receiver: ApiScene.LuaScriptInstance, scriptFile: ApiValues.LuaFileValue): void;
     /** 取消脚本实例对指定发送者的具名事件订阅。 */
-    static LuaScriptInstanceUnsubscribeFromEventFrom(receiver: ApiScene.LuaScriptInstance, sender: ApiPointers.EngineObject, eventName: string): void;
+    static LuaScriptInstanceUnsubscribeFromEventFrom(receiver: ApiScene.LuaScriptInstance, sender: ApiResources.EngineObject, eventName: string): void;
     /** 取消脚本实例对指定发送者的全部事件订阅。 */
-    static LuaScriptInstanceUnsubscribeFromEvents(receiver: ApiScene.LuaScriptInstance, sender: ApiPointers.EngineObject): void;
+    static LuaScriptInstanceUnsubscribeFromEvents(receiver: ApiScene.LuaScriptInstance, sender: ApiResources.EngineObject): void;
     /** 查询脚本实例是否订阅了指定发送者的事件。 */
-    static LuaScriptInstanceHasSubscribedToEventFrom(receiver: ApiScene.LuaScriptInstance, sender: ApiPointers.EngineObject, eventName: string): boolean;
+    static LuaScriptInstanceHasSubscribedToEventFrom(receiver: ApiScene.LuaScriptInstance, sender: ApiResources.EngineObject, eventName: string): boolean;
     /** 读取 LuaScriptInstance 的脚本文件。 */
     static LuaScriptInstanceGetScriptFile(receiver: ApiScene.LuaScriptInstance): ApiValues.LuaFileValue;
     /** 从脚本文件创建指定类型的对象，返回是否成功。 */
@@ -349,7 +352,7 @@ export declare class PhysicsObjects {
 export declare class ObjectAttributes {
     private constructor();
     /** 读取 Serializable 的属性信息。 */
-    static SerializableGetAttributeInfo(receiver: ApiEvents.Serializable, index: number): ApiValues.AttributeInfoValue;
+    static SerializableGetAttributeInfo(receiver: ApiResources.Serializable, index: number): ApiValues.AttributeInfoValue;
 }
 /**
  * 注册 Spine 的轨道、动画和自定义事件监听器。

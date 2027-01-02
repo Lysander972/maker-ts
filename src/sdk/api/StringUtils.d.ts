@@ -19,7 +19,7 @@ declare module 'maker/internal' {
   function ToMatrix3x4(source: string): Matrix3x4
   function ToMatrix4(source: string): Matrix4
   /** @param value - function or function name */
-  function ToString(value: ((...args: unknown[]) => unknown) | string): string
+  function ToString(value: ((this: void, ...args: unknown[]) => unknown) | string): string
   function ToStringHex(value: number): string
   function IsAlpha(ch: number): boolean
   function IsDigit(ch: number): boolean

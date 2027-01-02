@@ -28,18 +28,30 @@ declare module 'maker/internal' {
     ToString(): string
   }
   const Rect: {
+    /** @luaParameterTypes Rect */
     (rect: Rect): Rect
+    /** @luaParameterTypes Vector2,Vector2 */
     (min: Vector2, max: Vector2): Rect
     (left: number, top: number, right: number, bottom: number): Rect
+    /** @luaParameterTypes Vector4 */
     (vector: Vector4): Rect
     (): Rect
-    /** @noSelf */
+    /**
+     * @luaParameterTypes Rect
+     * @noSelf
+     */
     'new'(rect: Rect): Rect
-    /** @noSelf */
+    /**
+     * @luaParameterTypes Vector2,Vector2
+     * @noSelf
+     */
     'new'(min: Vector2, max: Vector2): Rect
     /** @noSelf */
     'new'(left: number, top: number, right: number, bottom: number): Rect
-    /** @noSelf */
+    /**
+     * @luaParameterTypes Vector4
+     * @noSelf
+     */
     'new'(vector: Vector4): Rect
     /** @noSelf */
     'new'(): Rect
@@ -62,12 +74,20 @@ declare module 'maker/internal' {
     Merge(rect: IntRect): LuaMultiReturn<[undefined]>
   }
   const IntRect: {
+    /** @luaParameterTypes integer,integer,integer,integer */
     (left: number, top: number, right: number, bottom: number): IntRect
+    /** @luaParameterTypes IntVector2,IntVector2 */
     (min: IntVector2, max: IntVector2): IntRect
     (): IntRect
-    /** @noSelf */
+    /**
+     * @luaParameterTypes integer,integer,integer,integer
+     * @noSelf
+     */
     'new'(left: number, top: number, right: number, bottom: number): IntRect
-    /** @noSelf */
+    /**
+     * @luaParameterTypes IntVector2,IntVector2
+     * @noSelf
+     */
     'new'(min: IntVector2, max: IntVector2): IntRect
     /** @noSelf */
     'new'(): IntRect

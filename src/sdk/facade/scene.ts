@@ -5,12 +5,105 @@ import * as Raw from 'maker/internal'
 import { SdkReturn } from './checkSdkReturn.js'
 import { Option } from 'static-oop-for-aot'
 
+class NodeOperations {
+  private constructor() {}
+  public static nodeSetPosition(
+    native: Pick<Raw.Node, 'SetPosition'>,
+    position: ApiMath.Vector3,
+  ): void {
+    const [result] = native.SetPosition(position.native)
+    SdkReturn.check(result, 'Node:SetPosition .emmylua/Node.d.lua:100 #1', { kind: 'nil' })
+  }
+  public static nodeSetRotation(
+    native: Pick<Raw.Node, 'SetRotation'>,
+    rotation: ApiMath.Quaternion,
+  ): void {
+    const [result] = native.SetRotation(rotation.native)
+    SdkReturn.check(result, 'Node:SetRotation .emmylua/Node.d.lua:113 #1', { kind: 'nil' })
+  }
+  public static nodeSetScale(native: Pick<Raw.Node, 'SetScale'>, scale: ApiMath.Vector3): void {
+    const [result] = native.SetScale(scale.native)
+    SdkReturn.check(result, 'Node:SetScale .emmylua/Node.d.lua:129 #1', {
+      kind: 'nil',
+    })
+  }
+  public static nodeCreateChild(
+    native: Pick<Raw.Node, 'CreateChild'>,
+    ...options: [name?: string, mode?: number, id?: number, temporary?: boolean]
+  ): Node {
+    return Node.wrap(
+      SdkReturn.check(
+        native.CreateChild(...options),
+        'Node:CreateChild .emmylua/Node.d.lua:346 #1',
+        {
+          kind: 'Node',
+          classes: ['Node', 'Scene'],
+        },
+      ),
+    )
+  }
+  public static nodeGetPosition(native: Pick<Raw.Node, 'GetPosition'>): ApiMath.Vector3 {
+    return ApiMath.Vector3.wrap(
+      SdkReturn.check(native.GetPosition(), 'Node:GetPosition .emmylua/Node.d.lua:498 #1', {
+        kind: 'Vector3',
+        classes: ['Vector3'],
+      }),
+    )
+  }
+  public static nodeGetRotation(native: Pick<Raw.Node, 'GetRotation'>): ApiMath.Quaternion {
+    return ApiMath.Quaternion.wrap(
+      SdkReturn.check(native.GetRotation(), 'Node:GetRotation .emmylua/Node.d.lua:504 #1', {
+        kind: 'Quaternion',
+        classes: ['Quaternion'],
+      }),
+    )
+  }
+  public static nodeGetScale(native: Pick<Raw.Node, 'GetScale'>): ApiMath.Vector3 {
+    return ApiMath.Vector3.wrap(
+      SdkReturn.check(native.GetScale(), 'Node:GetScale .emmylua/Node.d.lua:519 #1', {
+        kind: 'Vector3',
+        classes: ['Vector3'],
+      }),
+    )
+  }
+  public static nodeGetChild(
+    native: Pick<Raw.Node, 'GetChild'>,
+    name: string,
+    ...options: [recursive?: boolean]
+  ): Node {
+    return Node.wrap(
+      SdkReturn.check(
+        native.GetChild(name, ...options),
+        'Node:GetChild .emmylua/Node.d.lua:594 #1',
+        {
+          kind: 'Node',
+          classes: ['Node', 'Scene'],
+        },
+      ),
+    )
+  }
+  public static nodeGetChildren(
+    native: Pick<Raw.Node, 'GetChildren'>,
+    ...options: [recursive?: boolean]
+  ): ReadonlyArray<Node> {
+    return SdkReturn.check(
+      native.GetChildren(...options),
+      'Node:GetChildren .emmylua/Node.d.lua:632 #1',
+      { kind: 'array', element: { kind: 'Node', classes: ['Node', 'Scene'] } },
+    ).map((v) => Node.wrap(v))
+  }
+}
+
 /**
  * 场景节点，保存相对父节点的变换，可挂载组件并管理子节点。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
 export class Node {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): ApiResources.Animatable {
+    return ApiResources.Animatable.wrap(this.native)
+  }
   /** 按字符串键保存节点变量。 */
   public SetVar(key: string, value: ApiResources.Variant): void {
     const [result] = this.native.SetVar(key, value.native)
@@ -6591,6 +6684,18 @@ export class Node {
  * @need implementation: impl-sdk-return-contract
  */
 export class Scene {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Omit<
+    Node,
+    'GetComponent' | 'Load' | 'LoadXML' | 'SaveXML' | 'LoadJSON' | 'SaveJSON'
+  > {
+    // 子类遮蔽同名成员，仅通过父类封装访问余下的成员。
+    const inherited: Omit<
+      Raw.Node,
+      'GetComponent' | 'Load' | 'LoadXML' | 'SaveXML' | 'LoadJSON' | 'SaveJSON'
+    > = this.native
+    return Node.wrap(inherited as Raw.Node)
+  }
   /** @internal */
   public readonly native: Raw.Scene
   private constructor(value: Raw.Scene) {
@@ -8310,6 +8415,10 @@ export class Scene {
  * @need implementation: impl-sdk-return-contract
  */
 export class Camera {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Component {
+    return Component.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.Camera
   private constructor(value: Raw.Camera) {
@@ -8936,6 +9045,10 @@ export class Camera {
  * @need implementation: impl-sdk-return-contract
  */
 export class Light {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Drawable {
+    return Drawable.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.Light
   private constructor(value: Raw.Light) {
@@ -10136,6 +10249,10 @@ export class Light {
  * @need implementation: impl-sdk-return-contract
  */
 export class Component {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): ApiResources.Animatable {
+    return ApiResources.Animatable.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.Component
   private constructor(value: Raw.Component) {
@@ -11291,6 +11408,10 @@ export class Component {
  * @need implementation: impl-sdk-return-contract
  */
 export class StaticModel {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Drawable {
+    return Drawable.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.StaticModel
   private constructor(value: Raw.StaticModel) {
@@ -11496,6 +11617,10 @@ export class StaticModel {
  * @need implementation: impl-sdk-return-contract
  */
 export class AnimatedModel {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): StaticModel {
+    return StaticModel.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.AnimatedModel
   private constructor(value: Raw.AnimatedModel) {
@@ -11798,6 +11923,10 @@ export class AnimatedModel {
  * @need implementation: impl-sdk-return-contract
  */
 export class RigidBody {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Component {
+    return Component.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.RigidBody
   private constructor(value: Raw.RigidBody) {
@@ -12559,6 +12688,10 @@ export class RigidBody {
  * @need implementation: impl-sdk-return-contract
  */
 export class CollisionShape {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Component {
+    return Component.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.CollisionShape
   private constructor(value: Raw.CollisionShape) {
@@ -13435,6 +13568,12 @@ export class CollisionShape {
  * @need implementation: impl-sdk-return-contract
  */
 export class PhysicsWorld {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Omit<Component, 'DrawDebugGeometry'> {
+    // 子类遮蔽同名成员，仅通过父类封装访问余下的成员。
+    const inherited: Omit<Raw.Component, 'DrawDebugGeometry'> = this.native
+    return Component.wrap(inherited as Raw.Component)
+  }
   /** @internal */
   public readonly native: Raw.PhysicsWorld
   private constructor(value: Raw.PhysicsWorld) {
@@ -13840,6 +13979,10 @@ export class PhysicsWorld {
  * @need implementation: impl-sdk-return-contract
  */
 export class AnimationController {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Component {
+    return Component.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.AnimationController
   private constructor(value: Raw.AnimationController) {
@@ -14199,6 +14342,10 @@ export class AnimationController {
  * @need implementation: impl-sdk-return-contract
  */
 export class SoundSource {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Component {
+    return Component.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.SoundSource
   private constructor(value: Raw.SoundSource) {
@@ -14209,8 +14356,8 @@ export class SoundSource {
     return new SoundSource(value)
   }
   /** Resource currently assigned to the source. */
-  public get sound(): ApiResources.Sound {
-    return ApiResources.Sound.wrap(this.native.sound)
+  public get sound(): Option<ApiResources.Sound> {
+    return Option.fromUndefined(this.native.sound).map((value) => ApiResources.Sound.wrap(value))
   }
   /** Sound type used for gain grouping. */
   public get soundType(): string {
@@ -14396,14 +14543,14 @@ export class SoundSource {
     })
   }
   /** Return the resource currently assigned to the source. */
-  public GetSound(): ApiResources.Sound {
-    return ApiResources.Sound.wrap(
+  public GetSound(): Option<ApiResources.Sound> {
+    return Option.fromUndefined(
       SdkReturn.check(
         this.native.GetSound(),
         'SoundSource:GetSound .emmylua/SoundSource.d.lua:113 #1',
-        { kind: 'Sound', classes: ['Sound'] },
+        { kind: 'union', alternatives: [{ kind: 'Sound', classes: ['Sound'] }, { kind: 'nil' }] },
       ),
-    )
+    ).map((value) => ApiResources.Sound.wrap(value))
   }
   /** Return the source sound type. */
   public GetSoundType(): string {
@@ -14535,6 +14682,18 @@ export class SoundSource {
  * @need implementation: impl-sdk-return-contract
  */
 export class Sprite {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Omit<
+    UIElement,
+    'position' | 'scale' | 'SetPosition' | 'SetScale' | 'GetPosition' | 'GetScale'
+  > {
+    // 子类遮蔽同名成员，仅通过父类封装访问余下的成员。
+    const inherited: Omit<
+      Raw.UIElement,
+      'position' | 'scale' | 'SetPosition' | 'SetScale' | 'GetPosition' | 'GetScale'
+    > = this.native
+    return UIElement.wrap(inherited as Raw.UIElement)
+  }
   /** @internal */
   public readonly native: Raw.Sprite
   private constructor(value: Raw.Sprite) {
@@ -14776,6 +14935,10 @@ export class Sprite {
  * @need implementation: impl-sdk-return-contract
  */
 export class Text {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): UISelectable {
+    return UISelectable.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.Text
   private constructor(value: Raw.Text) {
@@ -15194,6 +15357,10 @@ export class Text {
  * @need implementation: impl-sdk-return-contract
  */
 export class UIElement {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): ApiResources.Animatable {
+    return ApiResources.Animatable.wrap(this.native)
+  }
   /** Set UIElement var. */
   public SetVar(key: string, value: ApiResources.Variant): void {
     const [result] = this.native.SetVar(key, value.native)
@@ -17275,6 +17442,12 @@ export class UIElement {
  * @need implementation: impl-sdk-return-contract
  */
 export class Octree {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Omit<Component, 'DrawDebugGeometry'> {
+    // 子类遮蔽同名成员，仅通过父类封装访问余下的成员。
+    const inherited: Omit<Raw.Component, 'DrawDebugGeometry'> = this.native
+    return Component.wrap(inherited as Raw.Component)
+  }
   /** @internal */
   public readonly native: Raw.Octree
   private constructor(value: Raw.Octree) {
@@ -17652,6 +17825,10 @@ interface ComponentTypes {
  * @need implementation: impl-sdk-return-contract
  */
 export class AimOffset {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Component {
+    return Component.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.AimOffset
   private constructor(value: Raw.AimOffset) {
@@ -17916,6 +18093,10 @@ export class AimOffset {
  * @need implementation: impl-sdk-return-contract
  */
 export class AnimatedSprite2D {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): StaticSprite2D {
+    return StaticSprite2D.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.AnimatedSprite2D
   private constructor(value: Raw.AnimatedSprite2D) {
@@ -18048,6 +18229,10 @@ export class AnimatedSprite2D {
  * @need implementation: impl-sdk-return-contract
  */
 export class AnimationStateMachine {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Component {
+    return Component.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.AnimationStateMachine
   private constructor(value: Raw.AnimationStateMachine) {
@@ -18478,6 +18663,10 @@ export class AnimationStateMachine {
  * @need implementation: impl-sdk-return-contract
  */
 export class BillboardSet {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Drawable {
+    return Drawable.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.BillboardSet
   private constructor(value: Raw.BillboardSet) {
@@ -18711,6 +18900,10 @@ export class BillboardSet {
  * @need implementation: impl-sdk-return-contract
  */
 export class CascadeParticleSystemInstance {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Component {
+    return Component.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.CascadeParticleSystemInstance
   private constructor(value: Raw.CascadeParticleSystemInstance) {
@@ -19287,6 +19480,10 @@ export class CascadeParticleSystemInstance {
  * @need implementation: impl-sdk-return-contract
  */
 export class CharacterComponent {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Component {
+    return Component.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.CharacterComponent
   private constructor(value: Raw.CharacterComponent) {
@@ -19683,6 +19880,10 @@ export class CharacterComponent {
  * @need implementation: impl-sdk-return-contract
  */
 export class CollisionBox2D {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): CollisionShape2D {
+    return CollisionShape2D.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.CollisionBox2D
   private constructor(value: Raw.CollisionBox2D) {
@@ -19787,6 +19988,10 @@ export class CollisionBox2D {
  * @need implementation: impl-sdk-return-contract
  */
 export class CollisionChain2D {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): CollisionShape2D {
+    return CollisionShape2D.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.CollisionChain2D
   private constructor(value: Raw.CollisionChain2D) {
@@ -19876,6 +20081,10 @@ export class CollisionChain2D {
  * @need implementation: impl-sdk-return-contract
  */
 export class CollisionCircle2D {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): CollisionShape2D {
+    return CollisionShape2D.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.CollisionCircle2D
   private constructor(value: Raw.CollisionCircle2D) {
@@ -19948,6 +20157,10 @@ export class CollisionCircle2D {
  * @need implementation: impl-sdk-return-contract
  */
 export class CollisionEdge2D {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): CollisionShape2D {
+    return CollisionShape2D.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.CollisionEdge2D
   private constructor(value: Raw.CollisionEdge2D) {
@@ -20022,6 +20235,10 @@ export class CollisionEdge2D {
  * @need implementation: impl-sdk-return-contract
  */
 export class CollisionPolygon2D {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): CollisionShape2D {
+    return CollisionShape2D.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.CollisionPolygon2D
   private constructor(value: Raw.CollisionPolygon2D) {
@@ -20094,6 +20311,10 @@ export class CollisionPolygon2D {
  * @need implementation: impl-sdk-return-contract
  */
 export class CollisionShape2D {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Component {
+    return Component.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.CollisionShape2D
   private constructor(value: Raw.CollisionShape2D) {
@@ -20318,6 +20539,10 @@ export class CollisionShape2D {
  * @need implementation: impl-sdk-return-contract
  */
 export class Constraint {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Component {
+    return Component.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.Constraint
   private constructor(value: Raw.Constraint) {
@@ -20702,6 +20927,10 @@ export class Constraint {
  * @need implementation: impl-sdk-return-contract
  */
 export class Constraint2D {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Component {
+    return Component.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.Constraint2D
   private constructor(value: Raw.Constraint2D) {
@@ -20781,6 +21010,10 @@ export class Constraint2D {
  * @need implementation: impl-sdk-return-contract
  */
 export class ConstraintDistance2D {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Constraint2D {
+    return Constraint2D.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.ConstraintDistance2D
   private constructor(value: Raw.ConstraintDistance2D) {
@@ -20927,6 +21160,10 @@ export class ConstraintDistance2D {
  * @need implementation: impl-sdk-return-contract
  */
 export class ConstraintFriction2D {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Constraint2D {
+    return Constraint2D.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.ConstraintFriction2D
   private constructor(value: Raw.ConstraintFriction2D) {
@@ -21021,6 +21258,10 @@ export class ConstraintFriction2D {
  * @need implementation: impl-sdk-return-contract
  */
 export class ConstraintGear2D {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Constraint2D {
+    return Constraint2D.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.ConstraintGear2D
   private constructor(value: Raw.ConstraintGear2D) {
@@ -21147,6 +21388,10 @@ export class ConstraintGear2D {
  * @need implementation: impl-sdk-return-contract
  */
 export class ConstraintMotor2D {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Constraint2D {
+    return Constraint2D.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.ConstraintMotor2D
   private constructor(value: Raw.ConstraintMotor2D) {
@@ -21293,6 +21538,10 @@ export class ConstraintMotor2D {
  * @need implementation: impl-sdk-return-contract
  */
 export class ConstraintMouse2D {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Constraint2D {
+    return Constraint2D.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.ConstraintMouse2D
   private constructor(value: Raw.ConstraintMouse2D) {
@@ -21412,6 +21661,10 @@ export class ConstraintMouse2D {
  * @need implementation: impl-sdk-return-contract
  */
 export class ConstraintPrismatic2D {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Constraint2D {
+    return Constraint2D.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.ConstraintPrismatic2D
   private constructor(value: Raw.ConstraintPrismatic2D) {
@@ -21633,6 +21886,10 @@ export class ConstraintPrismatic2D {
  * @need implementation: impl-sdk-return-contract
  */
 export class ConstraintPulley2D {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Constraint2D {
+    return Constraint2D.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.ConstraintPulley2D
   private constructor(value: Raw.ConstraintPulley2D) {
@@ -21781,6 +22038,10 @@ export class ConstraintPulley2D {
  * @need implementation: impl-sdk-return-contract
  */
 export class ConstraintRevolute2D {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Constraint2D {
+    return Constraint2D.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.ConstraintRevolute2D
   private constructor(value: Raw.ConstraintRevolute2D) {
@@ -21975,6 +22236,10 @@ export class ConstraintRevolute2D {
  * @need implementation: impl-sdk-return-contract
  */
 export class ConstraintRope2D {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Constraint2D {
+    return Constraint2D.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.ConstraintRope2D
   private constructor(value: Raw.ConstraintRope2D) {
@@ -22069,6 +22334,10 @@ export class ConstraintRope2D {
  * @need implementation: impl-sdk-return-contract
  */
 export class ConstraintWeld2D {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Constraint2D {
+    return Constraint2D.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.ConstraintWeld2D
   private constructor(value: Raw.ConstraintWeld2D) {
@@ -22161,6 +22430,10 @@ export class ConstraintWeld2D {
  * @need implementation: impl-sdk-return-contract
  */
 export class ConstraintWheel2D {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Constraint2D {
+    return Constraint2D.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.ConstraintWheel2D
   private constructor(value: Raw.ConstraintWheel2D) {
@@ -22353,6 +22626,12 @@ export class ConstraintWheel2D {
  * @need implementation: impl-sdk-return-contract
  */
 export class CrowdAgent {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Omit<Component, 'DrawDebugGeometry'> {
+    // 子类遮蔽同名成员，仅通过父类封装访问余下的成员。
+    const inherited: Omit<Raw.Component, 'DrawDebugGeometry'> = this.native
+    return Component.wrap(inherited as Raw.Component)
+  }
   /** @internal */
   public readonly native: Raw.CrowdAgent
   private constructor(value: Raw.CrowdAgent) {
@@ -22759,6 +23038,12 @@ export class CrowdAgent {
  * @need implementation: impl-sdk-return-contract
  */
 export class CrowdManager {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Omit<Component, 'DrawDebugGeometry'> {
+    // 子类遮蔽同名成员，仅通过父类封装访问余下的成员。
+    const inherited: Omit<Raw.Component, 'DrawDebugGeometry'> = this.native
+    return Component.wrap(inherited as Raw.Component)
+  }
   /** @internal */
   public readonly native: Raw.CrowdManager
   private constructor(value: Raw.CrowdManager) {
@@ -23202,6 +23487,10 @@ export class CrowdManager {
  * @need implementation: impl-sdk-return-contract
  */
 export class CustomGeometry {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Drawable {
+    return Drawable.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.CustomGeometry
   private constructor(value: Raw.CustomGeometry) {
@@ -23468,6 +23757,10 @@ export class CustomGeometry {
  * @need implementation: impl-sdk-return-contract
  */
 export class DebugRenderer {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Component {
+    return Component.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.DebugRenderer
   private constructor(value: Raw.DebugRenderer) {
@@ -23817,6 +24110,10 @@ export class DebugRenderer {
  * @need implementation: impl-sdk-return-contract
  */
 export class DecalSet {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Drawable {
+    return Drawable.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.DecalSet
   private constructor(value: Raw.DecalSet) {
@@ -24000,6 +24297,10 @@ export class DecalSet {
  * @need implementation: impl-sdk-return-contract
  */
 export class DepthOfField {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Component {
+    return Component.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.DepthOfField
   private constructor(value: Raw.DepthOfField) {
@@ -24231,6 +24532,10 @@ export class DepthOfField {
  * @need implementation: impl-sdk-return-contract
  */
 export class Drawable {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Component {
+    return Component.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.Drawable
   private constructor(value: Raw.Drawable) {
@@ -24709,6 +25014,10 @@ export class Drawable {
  * @need implementation: impl-sdk-return-contract
  */
 export class Drawable2D {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Drawable {
+    return Drawable.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.Drawable2D
   private constructor(value: Raw.Drawable2D) {
@@ -24770,6 +25079,10 @@ export class Drawable2D {
  * @need implementation: impl-sdk-return-contract
  */
 export class DynamicNavigationMesh {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): NavigationMesh {
+    return NavigationMesh.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.DynamicNavigationMesh
   private constructor(value: Raw.DynamicNavigationMesh) {
@@ -24862,6 +25175,10 @@ export class DynamicNavigationMesh {
  * @need implementation: impl-sdk-return-contract
  */
 export class FFTWaterSurface {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): WaterSurface {
+    return WaterSurface.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.FFTWaterSurface
   private constructor(value: Raw.FFTWaterSurface) {
@@ -25072,6 +25389,10 @@ export class FFTWaterSurface {
  * @need implementation: impl-sdk-return-contract
  */
 export class GerstnerWaterSurface {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): WaterSurface {
+    return WaterSurface.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.GerstnerWaterSurface
   private constructor(value: Raw.GerstnerWaterSurface) {
@@ -25359,6 +25680,10 @@ export class GerstnerWaterSurface {
  * @need implementation: impl-sdk-return-contract
  */
 export class GrassField {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Drawable {
+    return Drawable.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.GrassField
   private constructor(value: Raw.GrassField) {
@@ -26218,6 +26543,10 @@ export class GrassField {
  * @need implementation: impl-sdk-return-contract
  */
 export class IKConstraint {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Component {
+    return Component.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.IKConstraint
   private constructor(value: Raw.IKConstraint) {
@@ -26282,6 +26611,10 @@ export class IKConstraint {
  * @need implementation: impl-sdk-return-contract
  */
 export class IKEffector {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Component {
+    return Component.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.IKEffector
   private constructor(value: Raw.IKEffector) {
@@ -26495,6 +26828,12 @@ export class IKEffector {
  * @need implementation: impl-sdk-return-contract
  */
 export class IKSolver {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Omit<Component, 'DrawDebugGeometry'> {
+    // 子类遮蔽同名成员，仅通过父类封装访问余下的成员。
+    const inherited: Omit<Raw.Component, 'DrawDebugGeometry'> = this.native
+    return Component.wrap(inherited as Raw.Component)
+  }
   /** @internal */
   public readonly native: Raw.IKSolver
   private constructor(value: Raw.IKSolver) {
@@ -26638,6 +26977,10 @@ export class IKSolver {
  * @need implementation: impl-sdk-return-contract
  */
 export class KawaiiPhysics {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Component {
+    return Component.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.KawaiiPhysics
   private constructor(value: Raw.KawaiiPhysics) {
@@ -27655,6 +27998,10 @@ export class KawaiiPhysics {
  * @need implementation: impl-sdk-return-contract
  */
 export class KinematicCharacterController {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Component {
+    return Component.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.KinematicCharacterController
   private constructor(value: Raw.KinematicCharacterController) {
@@ -28065,6 +28412,10 @@ export class KinematicCharacterController {
  * @need implementation: impl-sdk-return-contract
  */
 export class LocalFogVolume {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Component {
+    return Component.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.LocalFogVolume
   private constructor(value: Raw.LocalFogVolume) {
@@ -28276,6 +28627,10 @@ export class LocalFogVolume {
  * @need implementation: impl-sdk-return-contract
  */
 export class LogicComponent {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Component {
+    return Component.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.LogicComponent
   private constructor(value: Raw.LogicComponent) {
@@ -28293,6 +28648,10 @@ export class LogicComponent {
  * @need implementation: impl-sdk-return-contract
  */
 export class LuaScriptInstance {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Component {
+    return Component.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.LuaScriptInstance
   private constructor(value: Raw.LuaScriptInstance) {
@@ -28378,6 +28737,10 @@ export class LuaScriptInstance {
  * @need implementation: impl-sdk-return-contract
  */
 export class MergedStaticModel {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): StaticModel {
+    return StaticModel.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.MergedStaticModel
   private constructor(value: Raw.MergedStaticModel) {
@@ -28426,6 +28789,10 @@ export class MergedStaticModel {
  * @need implementation: impl-sdk-return-contract
  */
 export class NavArea {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Component {
+    return Component.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.NavArea
   private constructor(value: Raw.NavArea) {
@@ -28501,6 +28868,10 @@ export class NavArea {
  * @need implementation: impl-sdk-return-contract
  */
 export class Navigable {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Component {
+    return Component.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.Navigable
   private constructor(value: Raw.Navigable) {
@@ -28541,6 +28912,12 @@ export class Navigable {
  * @need implementation: impl-sdk-return-contract
  */
 export class NavigationMesh {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Omit<Component, 'DrawDebugGeometry'> {
+    // 子类遮蔽同名成员，仅通过父类封装访问余下的成员。
+    const inherited: Omit<Raw.Component, 'DrawDebugGeometry'> = this.native
+    return Component.wrap(inherited as Raw.Component)
+  }
   /** @internal */
   public readonly native: Raw.NavigationMesh
   private constructor(value: Raw.NavigationMesh) {
@@ -29360,6 +29737,10 @@ export class NavigationMesh {
  * @need implementation: impl-sdk-return-contract
  */
 export class NetworkPriority {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Component {
+    return Component.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.NetworkPriority
   private constructor(value: Raw.NetworkPriority) {
@@ -29485,6 +29866,12 @@ export class NetworkPriority {
  * @need implementation: impl-sdk-return-contract
  */
 export class Obstacle {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Omit<Component, 'DrawDebugGeometry'> {
+    // 子类遮蔽同名成员，仅通过父类封装访问余下的成员。
+    const inherited: Omit<Raw.Component, 'DrawDebugGeometry'> = this.native
+    return Component.wrap(inherited as Raw.Component)
+  }
   /** @internal */
   public readonly native: Raw.Obstacle
   private constructor(value: Raw.Obstacle) {
@@ -29551,6 +29938,10 @@ export class Obstacle {
  * @need implementation: impl-sdk-return-contract
  */
 export class OffMeshConnection {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Component {
+    return Component.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.OffMeshConnection
   private constructor(value: Raw.OffMeshConnection) {
@@ -29691,6 +30082,10 @@ export class OffMeshConnection {
  * @need implementation: impl-sdk-return-contract
  */
 export class Paintable {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Component {
+    return Component.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.Paintable
   private constructor(value: Raw.Paintable) {
@@ -29827,6 +30222,10 @@ export class Paintable {
  * @need implementation: impl-sdk-return-contract
  */
 export class ParticleEmitter {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): BillboardSet {
+    return BillboardSet.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.ParticleEmitter
   private constructor(value: Raw.ParticleEmitter) {
@@ -30001,6 +30400,10 @@ export class ParticleEmitter {
  * @need implementation: impl-sdk-return-contract
  */
 export class ParticleEmitter2D {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Drawable2D {
+    return Drawable2D.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.ParticleEmitter2D
   private constructor(value: Raw.ParticleEmitter2D) {
@@ -30120,6 +30523,10 @@ export class ParticleEmitter2D {
  * @need implementation: impl-sdk-return-contract
  */
 export class PhysicsWorld2D {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Component {
+    return Component.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.PhysicsWorld2D
   private constructor(value: Raw.PhysicsWorld2D) {
@@ -30546,6 +30953,10 @@ export class PhysicsWorld2D {
  * @need implementation: impl-sdk-return-contract
  */
 export class PlaneWaterSurface {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): WaterSurface {
+    return WaterSurface.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.PlaneWaterSurface
   private constructor(value: Raw.PlaneWaterSurface) {
@@ -30578,6 +30989,10 @@ export class PlaneWaterSurface {
  * @need implementation: impl-sdk-return-contract
  */
 export class PrefabReference {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Component {
+    return Component.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.PrefabReference
   private constructor(value: Raw.PrefabReference) {
@@ -30653,6 +31068,10 @@ export class PrefabReference {
  * @need implementation: impl-sdk-return-contract
  */
 export class ProceduralSky {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Component {
+    return Component.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.ProceduralSky
   private constructor(value: Raw.ProceduralSky) {
@@ -31072,6 +31491,10 @@ export class ProceduralSky {
  * @need implementation: impl-sdk-return-contract
  */
 export class RaycastVehicle {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): LogicComponent {
+    return LogicComponent.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.RaycastVehicle
   private constructor(value: Raw.RaycastVehicle) {
@@ -31589,6 +32012,10 @@ export class RaycastVehicle {
  * @need implementation: impl-sdk-return-contract
  */
 export class Renderer2D {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Drawable {
+    return Drawable.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.Renderer2D
   private constructor(value: Raw.Renderer2D) {
@@ -31630,6 +32057,10 @@ export class Renderer2D {
  * @need implementation: impl-sdk-return-contract
  */
 export class RibbonTrail {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Drawable {
+    return Drawable.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.RibbonTrail
   private constructor(value: Raw.RibbonTrail) {
@@ -32007,6 +32438,10 @@ export class RibbonTrail {
  * @need implementation: impl-sdk-return-contract
  */
 export class RigidBody2D {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Component {
+    return Component.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.RigidBody2D
   private constructor(value: Raw.RigidBody2D) {
@@ -32392,6 +32827,10 @@ export class RigidBody2D {
  * @need implementation: impl-sdk-return-contract
  */
 export class SkinTextureBuffer {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Component {
+    return Component.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.SkinTextureBuffer
   private constructor(value: Raw.SkinTextureBuffer) {
@@ -32423,6 +32862,10 @@ export class SkinTextureBuffer {
  * @need implementation: impl-sdk-return-contract
  */
 export class SkyAtmosphere {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Component {
+    return Component.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.SkyAtmosphere
   private constructor(value: Raw.SkyAtmosphere) {
@@ -33141,6 +33584,10 @@ export class SkyAtmosphere {
  * @need implementation: impl-sdk-return-contract
  */
 export class SkyLightCapture {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Component {
+    return Component.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.SkyLightCapture
   private constructor(value: Raw.SkyLightCapture) {
@@ -33471,6 +33918,10 @@ export class SkyLightCapture {
  * @need implementation: impl-sdk-return-contract
  */
 export class Skybox {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): StaticModel {
+    return StaticModel.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.Skybox
   private constructor(value: Raw.Skybox) {
@@ -33488,6 +33939,10 @@ export class Skybox {
  * @need implementation: impl-sdk-return-contract
  */
 export class SoundListener {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Component {
+    return Component.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.SoundListener
   private constructor(value: Raw.SoundListener) {
@@ -33505,6 +33960,10 @@ export class SoundListener {
  * @need implementation: impl-sdk-return-contract
  */
 export class SoundSource3D {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): SoundSource {
+    return SoundSource.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.SoundSource3D
   private constructor(value: Raw.SoundSource3D) {
@@ -33729,6 +34188,10 @@ export class SoundSource3D {
  * @need implementation: impl-sdk-return-contract
  */
 export class SplinePath {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Component {
+    return Component.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.SplinePath
   private constructor(value: Raw.SplinePath) {
@@ -33888,6 +34351,10 @@ export class SplinePath {
  * @need implementation: impl-sdk-return-contract
  */
 export class StaticModelGroup {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): StaticModel {
+    return StaticModel.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.StaticModelGroup
   private constructor(value: Raw.StaticModelGroup) {
@@ -33954,6 +34421,10 @@ export class StaticModelGroup {
  * @need implementation: impl-sdk-return-contract
  */
 export class StaticModelMerger {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Component {
+    return Component.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.StaticModelMerger
   private constructor(value: Raw.StaticModelMerger) {
@@ -34121,6 +34592,10 @@ export class StaticModelMerger {
  * @need implementation: impl-sdk-return-contract
  */
 export class StaticSprite2D {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Drawable2D {
+    return Drawable2D.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.StaticSprite2D
   private constructor(value: Raw.StaticSprite2D) {
@@ -34487,6 +34962,10 @@ export class StaticSprite2D {
  * @need implementation: impl-sdk-return-contract
  */
 export class StretchableSprite2D {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): StaticSprite2D {
+    return StaticSprite2D.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.StretchableSprite2D
   private constructor(value: Raw.StretchableSprite2D) {
@@ -34531,6 +35010,10 @@ export class StretchableSprite2D {
  * @need implementation: impl-sdk-return-contract
  */
 export class Terrain {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Component {
+    return Component.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.Terrain
   private constructor(value: Raw.Terrain) {
@@ -35167,6 +35650,10 @@ export class Terrain {
  * @need implementation: impl-sdk-return-contract
  */
 export class TerrainPatch {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Drawable {
+    return Drawable.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.TerrainPatch
   private constructor(value: Raw.TerrainPatch) {
@@ -35399,6 +35886,10 @@ export class TerrainPatch {
  * @need implementation: impl-sdk-return-contract
  */
 export class Text3D {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Drawable {
+    return Drawable.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.Text3D
   private constructor(value: Raw.Text3D) {
@@ -35982,6 +36473,10 @@ export class Text3D {
  * @need implementation: impl-sdk-return-contract
  */
 export class TileMap2D {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Component {
+    return Component.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.TileMap2D
   private constructor(value: Raw.TileMap2D) {
@@ -36087,6 +36582,10 @@ export class TileMap2D {
  * @need implementation: impl-sdk-return-contract
  */
 export class TileMapLayer2D {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Component {
+    return Component.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.TileMapLayer2D
   private constructor(value: Raw.TileMapLayer2D) {
@@ -36268,6 +36767,10 @@ export class TileMapLayer2D {
  * @need implementation: impl-sdk-return-contract
  */
 export class UIComponent {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Component {
+    return Component.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.UIComponent
   private constructor(value: Raw.UIComponent) {
@@ -36370,6 +36873,10 @@ export class UIComponent {
  * @need implementation: impl-sdk-return-contract
  */
 export class VolumetricCloud {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Component {
+    return Component.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.VolumetricCloud
   private constructor(value: Raw.VolumetricCloud) {
@@ -37446,6 +37953,10 @@ export class VolumetricCloud {
  * @need implementation: impl-sdk-return-contract
  */
 export class VoxelAssembly {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Component {
+    return Component.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.VoxelAssembly
   private constructor(value: Raw.VoxelAssembly) {
@@ -37870,6 +38381,10 @@ export class VoxelAssembly {
  * @need implementation: impl-sdk-return-contract
  */
 export class VoxelCharacterController {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Component {
+    return Component.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.VoxelCharacterController
   private constructor(value: Raw.VoxelCharacterController) {
@@ -38444,6 +38959,10 @@ export class VoxelCharacterController {
  * @need implementation: impl-sdk-return-contract
  */
 export class VoxelConstraint {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Component {
+    return Component.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.VoxelConstraint
   private constructor(value: Raw.VoxelConstraint) {
@@ -39100,6 +39619,10 @@ export class VoxelConstraint {
  * @need implementation: impl-sdk-return-contract
  */
 export class VoxelPhysicsWorld {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Component {
+    return Component.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.VoxelPhysicsWorld
   private constructor(value: Raw.VoxelPhysicsWorld) {
@@ -41125,6 +41648,10 @@ export class VoxelPhysicsWorld {
  * @need implementation: impl-sdk-return-contract
  */
 export class VoxelRollingContact {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Component {
+    return Component.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.VoxelRollingContact
   private constructor(value: Raw.VoxelRollingContact) {
@@ -41516,6 +42043,10 @@ export class VoxelRollingContact {
  * @need implementation: impl-sdk-return-contract
  */
 export class VoxelVehicle {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Component {
+    return Component.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.VoxelVehicle
   private constructor(value: Raw.VoxelVehicle) {
@@ -41842,6 +42373,10 @@ export class VoxelVehicle {
  * @need implementation: impl-sdk-return-contract
  */
 export class VoxelVolume {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Component {
+    return Component.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.VoxelVolume
   private constructor(value: Raw.VoxelVolume) {
@@ -43248,6 +43783,10 @@ export class VoxelVolume {
  * @need implementation: impl-sdk-return-contract
  */
 export class WaterBody {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Component {
+    return Component.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.WaterBody
   private constructor(value: Raw.WaterBody) {
@@ -43529,6 +44068,10 @@ export class WaterBody {
  * @need implementation: impl-sdk-return-contract
  */
 export class WaterSurface {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Component {
+    return Component.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.WaterSurface
   private constructor(value: Raw.WaterSurface) {
@@ -43559,6 +44102,10 @@ export class WaterSurface {
  * @need implementation: impl-sdk-return-contract
  */
 export class WaterWorld {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Component {
+    return Component.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.WaterWorld
   private constructor(value: Raw.WaterWorld) {
@@ -43611,6 +44158,10 @@ export class WaterWorld {
  * @need implementation: impl-sdk-return-contract
  */
 export class WorldPartitionCell {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Component {
+    return Component.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.WorldPartitionCell
   private constructor(value: Raw.WorldPartitionCell) {
@@ -43680,6 +44231,10 @@ export class WorldPartitionCell {
  * @need implementation: impl-sdk-return-contract
  */
 export class WorldPartitionComponent {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Component {
+    return Component.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.WorldPartitionComponent
   private constructor(value: Raw.WorldPartitionComponent) {
@@ -43854,6 +44409,10 @@ export class WorldPartitionComponent {
  * @need implementation: impl-sdk-return-contract
  */
 export class Zone {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Drawable {
+    return Drawable.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.Zone
   private constructor(value: Raw.Zone) {
@@ -44903,44 +45462,10 @@ export class Zone {
     const [result] = this.native.SetFogColor(color.native)
     SdkReturn.check(result, 'Zone:SetFogColor .emmylua/Zone.d.lua:262 #1', { kind: 'nil' })
   }
-  /** Deprecated. Use SetDepthFogDensity (same value). */
-  public SetFogDensity(density: number): void {
-    const [result] = this.native.SetFogDensity(density)
-    SdkReturn.check(result, 'Zone:SetFogDensity .emmylua/Zone.d.lua:268 #1', { kind: 'nil' })
-  }
-  /** Deprecated. Use SetDepthFogStart (same value). */
-  public SetFogStart(start: number): void {
-    const [result] = this.native.SetFogStart(start)
-    SdkReturn.check(result, 'Zone:SetFogStart .emmylua/Zone.d.lua:274 #1', {
-      kind: 'nil',
-    })
-  }
-  /** Deprecated. Use SetDepthFogEnd (same value). */
-  public SetFogEnd(end_: number): void {
-    const [result] = this.native.SetFogEnd(end_)
-    SdkReturn.check(result, 'Zone:SetFogEnd .emmylua/Zone.d.lua:280 #1', {
-      kind: 'nil',
-    })
-  }
-  /** Deprecated. Use SetHeightFogHeight (same value). */
-  public SetFogHeight(height: number): void {
-    const [result] = this.native.SetFogHeight(height)
-    SdkReturn.check(result, 'Zone:SetFogHeight .emmylua/Zone.d.lua:286 #1', { kind: 'nil' })
-  }
-  /** Deprecated. Use SetHeightFogFalloff(scale * 100): heightFogFalloff is 100x fogHeightScale. */
-  public SetFogHeightScale(scale: number): void {
-    const [result] = this.native.SetFogHeightScale(scale)
-    SdkReturn.check(result, 'Zone:SetFogHeightScale .emmylua/Zone.d.lua:292 #1', { kind: 'nil' })
-  }
   /** Set Zone priority. */
   public SetPriority(priority: number): void {
     const [result] = this.native.SetPriority(priority)
     SdkReturn.check(result, 'Zone:SetPriority .emmylua/Zone.d.lua:296 #1', { kind: 'nil' })
-  }
-  /** Deprecated. Use SetHeightFogEnable (same value). */
-  public SetHeightFog(enable: boolean): void {
-    const [result] = this.native.SetHeightFog(enable)
-    SdkReturn.check(result, 'Zone:SetHeightFog .emmylua/Zone.d.lua:302 #1', { kind: 'nil' })
   }
   /** Set Zone sky fog intensity. */
   public SetSkyFogIntensity(value: number): void {
@@ -45716,58 +46241,12 @@ export class Zone {
       }),
     )
   }
-  /** Deprecated. Use GetDepthFogDensity (same value). */
-  public GetFogDensity(): number {
-    return SdkReturn.check(
-      this.native.GetFogDensity(),
-      'Zone:GetFogDensity .emmylua/Zone.d.lua:836 #1',
-      { kind: 'number' },
-    )
-  }
-  /** Deprecated. Use GetDepthFogStart (same value). */
-  public GetFogStart(): number {
-    return SdkReturn.check(
-      this.native.GetFogStart(),
-      'Zone:GetFogStart .emmylua/Zone.d.lua:841 #1',
-      { kind: 'number' },
-    )
-  }
-  /** Deprecated. Use GetDepthFogEnd (same value). */
-  public GetFogEnd(): number {
-    return SdkReturn.check(this.native.GetFogEnd(), 'Zone:GetFogEnd .emmylua/Zone.d.lua:846 #1', {
-      kind: 'number',
-    })
-  }
-  /** Deprecated. Use GetHeightFogHeight (same value). */
-  public GetFogHeight(): number {
-    return SdkReturn.check(
-      this.native.GetFogHeight(),
-      'Zone:GetFogHeight .emmylua/Zone.d.lua:851 #1',
-      { kind: 'number' },
-    )
-  }
-  /** Deprecated. Use GetHeightFogFalloff() / 100: heightFogFalloff is 100x fogHeightScale. */
-  public GetFogHeightScale(): number {
-    return SdkReturn.check(
-      this.native.GetFogHeightScale(),
-      'Zone:GetFogHeightScale .emmylua/Zone.d.lua:856 #1',
-      { kind: 'number' },
-    )
-  }
   /** Return Zone priority. */
   public GetPriority(): number {
     return SdkReturn.check(
       this.native.GetPriority(),
       'Zone:GetPriority .emmylua/Zone.d.lua:859 #1',
       { kind: 'integer' },
-    )
-  }
-  /** Deprecated. Use GetHeightFogEnable (same value). */
-  public GetHeightFog(): boolean {
-    return SdkReturn.check(
-      this.native.GetHeightFog(),
-      'Zone:GetHeightFog .emmylua/Zone.d.lua:864 #1',
-      { kind: 'boolean' },
     )
   }
   /** Return Zone sky fog intensity. */
@@ -47772,91 +48251,96 @@ export class InstanceShaderValue {
   }
 }
 
-class NodeOperations {
-  private constructor() {}
-  public static nodeSetPosition(
-    native: Pick<Raw.Node, 'SetPosition'>,
-    position: ApiMath.Vector3,
-  ): void {
-    const [result] = native.SetPosition(position.native)
-    SdkReturn.check(result, 'Node:SetPosition .emmylua/Node.d.lua:100 #1', { kind: 'nil' })
+/**
+ * 支持选中状态的界面元素。
+ * @need implementation: impl-sdk-option-boundary
+ * @need implementation: impl-sdk-return-contract
+ */
+export class UISelectable {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): UIElement {
+    return UIElement.wrap(this.native)
   }
-  public static nodeSetRotation(
-    native: Pick<Raw.Node, 'SetRotation'>,
-    rotation: ApiMath.Quaternion,
-  ): void {
-    const [result] = native.SetRotation(rotation.native)
-    SdkReturn.check(result, 'Node:SetRotation .emmylua/Node.d.lua:113 #1', { kind: 'nil' })
+  /** @internal */
+  public readonly native: Raw.UISelectable
+  private constructor(value: Raw.UISelectable) {
+    this.native = value
   }
-  public static nodeSetScale(native: Pick<Raw.Node, 'SetScale'>, scale: ApiMath.Vector3): void {
-    const [result] = native.SetScale(scale.native)
-    SdkReturn.check(result, 'Node:SetScale .emmylua/Node.d.lua:129 #1', {
+  /** @internal */
+  public static wrap(value: Raw.UISelectable): UISelectable {
+    return new UISelectable(value)
+  }
+  /** The UISelectable selection color. */
+  public get selectionColor(): ApiMath.Color {
+    return ApiMath.Color.wrap(this.native.selectionColor)
+  }
+  /** Set the UISelectable selection color. */
+  public set selectionColor(value: ApiMath.Color) {
+    this.native.selectionColor = value.native
+  }
+  /** The UISelectable hover color. */
+  public get hoverColor(): ApiMath.Color {
+    return ApiMath.Color.wrap(this.native.hoverColor)
+  }
+  /** Set the UISelectable hover color. */
+  public set hoverColor(value: ApiMath.Color) {
+    this.native.hoverColor = value.native
+  }
+  /** Set UISelectable selection color. */
+  public SetSelectionColor(color: ApiMath.Color): void {
+    const [result] = this.native.SetSelectionColor(color.native)
+    SdkReturn.check(result, 'UISelectable:SetSelectionColor .emmylua/UISelectable.d.lua:15 #1', {
       kind: 'nil',
     })
   }
-  public static nodeCreateChild(
-    native: Pick<Raw.Node, 'CreateChild'>,
-    ...options: [name?: string, mode?: number, id?: number, temporary?: boolean]
-  ): Node {
-    return Node.wrap(
+  /** Set UISelectable hover color. */
+  public SetHoverColor(color: ApiMath.Color): void {
+    const [result] = this.native.SetHoverColor(color.native)
+    SdkReturn.check(result, 'UISelectable:SetHoverColor .emmylua/UISelectable.d.lua:19 #1', {
+      kind: 'nil',
+    })
+  }
+  /** Return UISelectable selection color. */
+  public GetSelectionColor(): ApiMath.Color {
+    return ApiMath.Color.wrap(
       SdkReturn.check(
-        native.CreateChild(...options),
-        'Node:CreateChild .emmylua/Node.d.lua:346 #1',
+        this.native.GetSelectionColor(),
+        'UISelectable:GetSelectionColor .emmylua/UISelectable.d.lua:22 #1',
+        { kind: 'Color', classes: ['Color'] },
+      ),
+    )
+  }
+  /** Return UISelectable hover color. */
+  public GetHoverColor(): ApiMath.Color {
+    return ApiMath.Color.wrap(
+      SdkReturn.check(
+        this.native.GetHoverColor(),
+        'UISelectable:GetHoverColor .emmylua/UISelectable.d.lua:25 #1',
+        { kind: 'Color', classes: ['Color'] },
+      ),
+    )
+  }
+  /** 创建使用默认参数的 UISelectable。 */
+  public static construct(): UISelectable {
+    return UISelectable.wrap(
+      SdkReturn.check(
+        Raw.UISelectable.new(),
+        'UISelectable.new .emmylua/UISelectable.d.lua:11 #1',
         {
-          kind: 'Node',
-          classes: ['Node', 'Scene'],
+          kind: 'UISelectable',
+          classes: ['UISelectable', 'Text'],
         },
       ),
     )
   }
-  public static nodeGetPosition(native: Pick<Raw.Node, 'GetPosition'>): ApiMath.Vector3 {
-    return ApiMath.Vector3.wrap(
-      SdkReturn.check(native.GetPosition(), 'Node:GetPosition .emmylua/Node.d.lua:498 #1', {
-        kind: 'Vector3',
-        classes: ['Vector3'],
+
+  /** 创建使用默认参数的 UISelectable。 */
+  public static create(): UISelectable {
+    return UISelectable.wrap(
+      SdkReturn.check(Raw.UISelectable(), 'UISelectable .emmylua/UISelectable.d.lua:6 #1', {
+        kind: 'UISelectable',
+        classes: ['UISelectable', 'Text'],
       }),
     )
-  }
-  public static nodeGetRotation(native: Pick<Raw.Node, 'GetRotation'>): ApiMath.Quaternion {
-    return ApiMath.Quaternion.wrap(
-      SdkReturn.check(native.GetRotation(), 'Node:GetRotation .emmylua/Node.d.lua:504 #1', {
-        kind: 'Quaternion',
-        classes: ['Quaternion'],
-      }),
-    )
-  }
-  public static nodeGetScale(native: Pick<Raw.Node, 'GetScale'>): ApiMath.Vector3 {
-    return ApiMath.Vector3.wrap(
-      SdkReturn.check(native.GetScale(), 'Node:GetScale .emmylua/Node.d.lua:519 #1', {
-        kind: 'Vector3',
-        classes: ['Vector3'],
-      }),
-    )
-  }
-  public static nodeGetChild(
-    native: Pick<Raw.Node, 'GetChild'>,
-    name: string,
-    ...options: [recursive?: boolean]
-  ): Node {
-    return Node.wrap(
-      SdkReturn.check(
-        native.GetChild(name, ...options),
-        'Node:GetChild .emmylua/Node.d.lua:594 #1',
-        {
-          kind: 'Node',
-          classes: ['Node', 'Scene'],
-        },
-      ),
-    )
-  }
-  public static nodeGetChildren(
-    native: Pick<Raw.Node, 'GetChildren'>,
-    ...options: [recursive?: boolean]
-  ): ReadonlyArray<Node> {
-    return SdkReturn.check(
-      native.GetChildren(...options),
-      'Node:GetChildren .emmylua/Node.d.lua:632 #1',
-      { kind: 'array', element: { kind: 'Node', classes: ['Node', 'Scene'] } },
-    ).map((v) => Node.wrap(v))
   }
 }

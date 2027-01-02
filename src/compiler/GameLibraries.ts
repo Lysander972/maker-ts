@@ -314,7 +314,10 @@ export class Option<T> {
     }
     for (const file of inputs) {
       if (file.endsWith('.d.ts')) continue
-      record(readFileSync(file, 'utf8'))
+      const input: Option<ts.SourceFile> = Option.fromUndefined(
+        project.virtualSources.get(resolve(file)),
+      )
+      record(input.isSome() ? input.value.text : readFileSync(file, 'utf8'))
     }
     if (imports.has('maker') || imports.has('maker-ts')) {
       declarations.push(fileURLToPath(new URL('raw.d.ts', sdk)))

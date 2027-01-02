@@ -6,7 +6,5 @@
 /docs/*.png binary
 /docs/maker-ts.svg text eol=lf
 /src/bootstrap/main.ts text eol=lf
-/workspaces/build-artifacts.bundle binary
-/workspaces/maker-empty-sdk/** text eol=lf
 *.ts text eol=lf
 *.mjs text eol=lf

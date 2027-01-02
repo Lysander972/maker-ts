@@ -22,18 +22,34 @@ declare module 'maker/internal' {
     ToVector4(): Vector4
   }
   const Plane: {
+    /** @luaParameterTypes Plane */
     (plane: Plane): Plane
+    /** @luaParameterTypes Vector3,Vector3,Vector3 */
     (v0: Vector3, v1: Vector3, v2: Vector3): Plane
+    /** @luaParameterTypes Vector3,Vector3 */
     (normal: Vector3, point: Vector3): Plane
+    /** @luaParameterTypes Vector4 */
     (plane: Vector4): Plane
     (): Plane
-    /** @noSelf */
+    /**
+     * @luaParameterTypes Plane
+     * @noSelf
+     */
     'new'(plane: Plane): Plane
-    /** @noSelf */
+    /**
+     * @luaParameterTypes Vector3,Vector3,Vector3
+     * @noSelf
+     */
     'new'(v0: Vector3, v1: Vector3, v2: Vector3): Plane
-    /** @noSelf */
+    /**
+     * @luaParameterTypes Vector3,Vector3
+     * @noSelf
+     */
     'new'(normal: Vector3, point: Vector3): Plane
-    /** @noSelf */
+    /**
+     * @luaParameterTypes Vector4
+     * @noSelf
+     */
     'new'(plane: Vector4): Plane
     /** @noSelf */
     'new'(): Plane

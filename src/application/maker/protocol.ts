@@ -1,3 +1,4 @@
+import type { DevKitSource } from '../../sdk/DevKit.ts'
 import { Option } from 'static-oop-for-aot'
 export interface MakerProxyManager {
   closeAll(): Promise<void>
@@ -182,10 +183,13 @@ export interface CanvasCharacterOptions {
   readonly with_lines?: boolean | undefined
 }
 
-export interface MakerLibraryExports extends Omit<
-  MakerLibrary,
-  'invokeLocal' | 'workspaceTool' | 'buildPreview' | 'previewSession' | 'validationResources'
-> {
+export interface MakerLibraryExports
+  extends
+    DevKitSource,
+    Omit<
+      MakerLibrary,
+      'invokeLocal' | 'workspaceTool' | 'buildPreview' | 'previewSession' | 'validationResources'
+    > {
   readPreviewRecord(project: string): { readonly target?: string } | undefined
   createMakerRemoteProxyManager(): MakerProxyManager
   invokeMaker(

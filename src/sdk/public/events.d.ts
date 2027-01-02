@@ -1,6 +1,5 @@
-import * as ApiResources from './resources.js';
+import { Serializable, Animation, ObjectAnimation, ParticleEffect2D, ParticleEffect, Resource, Sound, Texture2D, Texture, Variant, VariantMap, VectorBuffer } from './resources.js';
 import { Option } from 'static-oop-for-aot';
-import { Animation, ObjectAnimation, ParticleEffect2D, ParticleEffect, Resource, Sound, Texture2D, Texture, Variant, VariantMap, VectorBuffer } from './resources.js';
 import { AnimationState, Camera, CollisionShape2D, Component, CrowdAgent, Drawable, NavigationMesh, Node, Obstacle, PhysicsWorld2D, PhysicsWorld, RigidBody2D, RigidBody, Scene, SoundSource, UIElement, VoxelAssembly, VoxelPhysicsWorld, VoxelVolume, WorldPartitionComponent } from './scene.js';
 import { IntVector2, StringHash, Vector3 } from './math.js';
 import { RenderSurface } from './rendering.js';
@@ -26,42 +25,6 @@ export declare class SDL_Event {
     private constructor();
     /** 判断两者是否引用同一引擎对象。 */
     equals(other: SDL_Event): boolean;
-}
-/**
- * Serializable，继承自 Object。
- * @need implementation: impl-sdk-option-boundary
- * @need implementation: impl-sdk-return-contract
- */
-export declare class Serializable {
-    private constructor();
-    /** 是否为临时对象。 */
-    get temporary(): boolean;
-    /** 设置是否为临时对象。 */
-    set temporary(value: boolean);
-    /** 设置对象的临时标记，临时对象不随场景保存。 */
-    SetTemporary(enable: boolean): void;
-    /** 检查对象是否被标记为临时对象。 */
-    IsTemporary(): boolean;
-    /** Set Serializable intercept network update. */
-    SetInterceptNetworkUpdate(attributeName: string, enable: boolean): void;
-    /** Return Serializable intercept network update. */
-    GetInterceptNetworkUpdate(attributeName: string): boolean;
-    /** 将已写入的属性应用到对象。 */
-    ApplyAttributes(): void;
-    /** 读取指定属性的当前值。 */
-    GetAttribute(index: number): Variant;
-    /** 返回指定属性的默认值。 */
-    GetAttributeDefault(index: number): Variant;
-    /** Return Serializable number of attributes. */
-    GetNumAttributes(): number;
-    /** 写入指定属性的值。 */
-    SetAttribute(index: number, value: ApiResources.Variant): boolean;
-    /** Set Serializable attribute by name. */
-    SetAttributeByName(name: string, value: ApiResources.Variant): boolean;
-    /** Return Serializable attribute by name. */
-    GetAttributeByName(name: string): ApiResources.Variant;
-    /** Return Serializable attribute default by name. */
-    GetAttributeDefaultByName(name: string): ApiResources.Variant;
 }
 /**
  * 按事件名索引的值快照。值为 never 的事件只向回调传递事件名。

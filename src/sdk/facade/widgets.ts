@@ -1,9 +1,5 @@
-import * as ApiScene from './scene.js'
-import * as Raw from 'maker/internal'
-import { SdkReturn } from './checkSdkReturn.js'
-import { Node, Scene, Sprite, Text, UIElement, type Camera } from './scene.js'
-import { Color, IntRect, IntVector2, Vector2 } from './math.js'
 import {
+  EngineObject,
   Texture2D,
   Texture,
   type Image,
@@ -11,6 +7,12 @@ import {
   type File,
   type XMLFile,
 } from './resources.js'
+import { Node, Scene, Sprite, Text, UIElement, UISelectable, type Camera } from './scene.js'
+import * as Raw from 'maker/internal'
+import { SdkReturn } from './checkSdkReturn.js'
+
+import { Color, IntRect, IntVector2, Vector2 } from './math.js'
+
 import { Viewport } from './rendering.js'
 
 /**
@@ -19,6 +21,10 @@ import { Viewport } from './rendering.js'
  * @need implementation: impl-sdk-return-contract
  */
 export class UI {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): EngineObject {
+    return EngineObject.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.UI
   private constructor(value: Raw.UI) {
@@ -934,12 +940,8 @@ export class UI {
     SdkReturn.check(result, 'UI:SetCustomSize .emmylua/UI.d.lua:160 #1', { kind: 'nil' })
   }
   /** Return UI element at XY. */
-  public GetElementAtXY(
-    x: number,
-    y: number,
-    ...options: [enabledOnly?: boolean]
-  ): ApiScene.UIElement {
-    return ApiScene.UIElement.wrap(
+  public GetElementAtXY(x: number, y: number, ...options: [enabledOnly?: boolean]): UIElement {
+    return UIElement.wrap(
       SdkReturn.check(
         this.native.GetElementAt(x, y, ...options),
         'UI:GetElementAt .emmylua/UI.d.lua:183 #1',
@@ -1210,6 +1212,10 @@ export class UI {
  * @need implementation: impl-sdk-return-contract
  */
 export class BorderImage {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): UIElement {
+    return UIElement.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.BorderImage
   private constructor(value: Raw.BorderImage) {
@@ -1467,6 +1473,10 @@ export class BorderImage {
  * @need implementation: impl-sdk-return-contract
  */
 export class Button {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): BorderImage {
+    return BorderImage.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.Button
   private constructor(value: Raw.Button) {
@@ -1710,6 +1720,10 @@ export class Button {
  * @need implementation: impl-sdk-return-contract
  */
 export class CheckBox {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): BorderImage {
+    return BorderImage.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.CheckBox
   private constructor(value: Raw.CheckBox) {
@@ -1799,6 +1813,10 @@ export class CheckBox {
  * @need implementation: impl-sdk-return-contract
  */
 export class Cursor {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): BorderImage {
+    return BorderImage.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.Cursor
   private constructor(value: Raw.Cursor) {
@@ -1902,6 +1920,10 @@ export class Cursor {
  * @need implementation: impl-sdk-return-contract
  */
 export class DropDownList {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Menu {
+    return Menu.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.DropDownList
   private constructor(value: Raw.DropDownList) {
@@ -2217,6 +2239,10 @@ export class DropDownList {
  * @need implementation: impl-sdk-return-contract
  */
 export class LineEdit {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): BorderImage {
+    return BorderImage.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.LineEdit
   private constructor(value: Raw.LineEdit) {
@@ -2477,6 +2503,12 @@ export class LineEdit {
  * @need implementation: impl-sdk-return-contract
  */
 export class ListView {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Omit<ScrollView, 'IsSelected'> {
+    // 子类遮蔽同名成员，仅通过父类封装访问余下的成员。
+    const inherited: Omit<Raw.ScrollView, 'IsSelected'> = this.native
+    return ScrollView.wrap(inherited as Raw.ScrollView)
+  }
   /** @internal */
   public readonly native: Raw.ListView
   private constructor(value: Raw.ListView) {
@@ -2988,6 +3020,10 @@ export class ListView {
  * @need implementation: impl-sdk-return-contract
  */
 export class Menu {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Button {
+    return Button.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.Menu
   private constructor(value: Raw.Menu) {
@@ -3143,6 +3179,10 @@ export class Menu {
  * @need implementation: impl-sdk-return-contract
  */
 export class MessageBox {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): EngineObject {
+    return EngineObject.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.MessageBox
   private constructor(value: Raw.MessageBox) {
@@ -3276,6 +3316,10 @@ export class MessageBox {
  * @need implementation: impl-sdk-return-contract
  */
 export class ProgressBar {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): BorderImage {
+    return BorderImage.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.ProgressBar
   private constructor(value: Raw.ProgressBar) {
@@ -3464,6 +3508,10 @@ export class ProgressBar {
  * @need implementation: impl-sdk-return-contract
  */
 export class ScrollBar {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): BorderImage {
+    return BorderImage.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.ScrollBar
   private constructor(value: Raw.ScrollBar) {
@@ -3682,6 +3730,10 @@ export class ScrollBar {
  * @need implementation: impl-sdk-return-contract
  */
 export class ScrollView {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): UIElement {
+    return UIElement.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.ScrollView
   private constructor(value: Raw.ScrollView) {
@@ -4017,6 +4069,10 @@ export class ScrollView {
  * @need implementation: impl-sdk-return-contract
  */
 export class Slider {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): BorderImage {
+    return BorderImage.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.Slider
   private constructor(value: Raw.Slider) {
@@ -4168,6 +4224,10 @@ export class Slider {
  * @need implementation: impl-sdk-return-contract
  */
 export class ToolTip {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): UIElement {
+    return UIElement.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.ToolTip
   private constructor(value: Raw.ToolTip) {
@@ -4224,101 +4284,15 @@ export class ToolTip {
 }
 
 /**
- * 支持选中状态的界面元素。
- * @need implementation: impl-sdk-option-boundary
- * @need implementation: impl-sdk-return-contract
- */
-export class UISelectable {
-  /** @internal */
-  public readonly native: Raw.UISelectable
-  private constructor(value: Raw.UISelectable) {
-    this.native = value
-  }
-  /** @internal */
-  public static wrap(value: Raw.UISelectable): UISelectable {
-    return new UISelectable(value)
-  }
-  /** The UISelectable selection color. */
-  public get selectionColor(): Color {
-    return Color.wrap(this.native.selectionColor)
-  }
-  /** Set the UISelectable selection color. */
-  public set selectionColor(value: Color) {
-    this.native.selectionColor = value.native
-  }
-  /** The UISelectable hover color. */
-  public get hoverColor(): Color {
-    return Color.wrap(this.native.hoverColor)
-  }
-  /** Set the UISelectable hover color. */
-  public set hoverColor(value: Color) {
-    this.native.hoverColor = value.native
-  }
-  /** Set UISelectable selection color. */
-  public SetSelectionColor(color: Color): void {
-    const [result] = this.native.SetSelectionColor(color.native)
-    SdkReturn.check(result, 'UISelectable:SetSelectionColor .emmylua/UISelectable.d.lua:15 #1', {
-      kind: 'nil',
-    })
-  }
-  /** Set UISelectable hover color. */
-  public SetHoverColor(color: Color): void {
-    const [result] = this.native.SetHoverColor(color.native)
-    SdkReturn.check(result, 'UISelectable:SetHoverColor .emmylua/UISelectable.d.lua:19 #1', {
-      kind: 'nil',
-    })
-  }
-  /** Return UISelectable selection color. */
-  public GetSelectionColor(): Color {
-    return Color.wrap(
-      SdkReturn.check(
-        this.native.GetSelectionColor(),
-        'UISelectable:GetSelectionColor .emmylua/UISelectable.d.lua:22 #1',
-        { kind: 'Color', classes: ['Color'] },
-      ),
-    )
-  }
-  /** Return UISelectable hover color. */
-  public GetHoverColor(): Color {
-    return Color.wrap(
-      SdkReturn.check(
-        this.native.GetHoverColor(),
-        'UISelectable:GetHoverColor .emmylua/UISelectable.d.lua:25 #1',
-        { kind: 'Color', classes: ['Color'] },
-      ),
-    )
-  }
-  /** 创建使用默认参数的 UISelectable。 */
-  public static construct(): UISelectable {
-    return UISelectable.wrap(
-      SdkReturn.check(
-        Raw.UISelectable.new(),
-        'UISelectable.new .emmylua/UISelectable.d.lua:11 #1',
-        {
-          kind: 'UISelectable',
-          classes: ['UISelectable', 'Text'],
-        },
-      ),
-    )
-  }
-
-  /** 创建使用默认参数的 UISelectable。 */
-  public static create(): UISelectable {
-    return UISelectable.wrap(
-      SdkReturn.check(Raw.UISelectable(), 'UISelectable .emmylua/UISelectable.d.lua:6 #1', {
-        kind: 'UISelectable',
-        classes: ['UISelectable', 'Text'],
-      }),
-    )
-  }
-}
-
-/**
  * View3D，继承自 Window。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
 export class View3D {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): Window {
+    return Window.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.View3D
   private constructor(value: Raw.View3D) {
@@ -4461,6 +4435,10 @@ export class View3D {
  * @need implementation: impl-sdk-return-contract
  */
 export class Window {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): BorderImage {
+    return BorderImage.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.Window
   private constructor(value: Raw.Window) {
@@ -4727,6 +4705,10 @@ export class Window {
  * @need implementation: impl-sdk-return-contract
  */
 export class HierarchyContainer {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): UIElement {
+    return UIElement.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.HierarchyContainer
   private constructor(value: Raw.HierarchyContainer) {

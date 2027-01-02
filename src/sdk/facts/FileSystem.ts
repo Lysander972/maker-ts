@@ -37,7 +37,7 @@ import type { MakerApiEntry } from '../MakerApiFacts.ts'
 // ---@param fileName string
 // ---@param newTime integer
 // ---@return boolean
-// ---@return string
+// ---@return string # Web Runtime: not allowed
 // ---@return boolean
 // ---@return boolean
 // ---@param pathName string
@@ -53,12 +53,12 @@ import type { MakerApiEntry } from '../MakerApiFacts.ts'
 // ---@param flags integer
 // ---@param recursive boolean
 // ---@return string[]
-// ---@return string
-// ---@return string
+// ---@return string # Web Runtime: not allowed
+// ---@return string # Web Runtime: not allowed
 // ---@param org string
 // ---@param app string
 // ---@return string
-// ---@return string
+// ---@return string # Web Runtime: not allowed
 // ---@return boolean
 // -- Global functions
 // ---@param fullPath string
@@ -271,7 +271,7 @@ export class SourceFacts {
       documentation: '',
       invocation: 'instance',
       declaration: 'FileSystem:GetCurrentDir() end',
-      annotations: ['@return string'],
+      annotations: ['@return string # Web Runtime: not allowed'],
     },
     {
       source: '.emmylua/FileSystem.d.lua',
@@ -365,7 +365,7 @@ export class SourceFacts {
       documentation: '',
       invocation: 'instance',
       declaration: 'FileSystem:GetProgramDir() end',
-      annotations: ['@return string'],
+      annotations: ['@return string # Web Runtime: not allowed'],
     },
     {
       source: '.emmylua/FileSystem.d.lua',
@@ -376,7 +376,7 @@ export class SourceFacts {
       documentation: '',
       invocation: 'instance',
       declaration: 'FileSystem:GetUserDocumentsDir() end',
-      annotations: ['@return string'],
+      annotations: ['@return string # Web Runtime: not allowed'],
     },
     {
       source: '.emmylua/FileSystem.d.lua',
@@ -398,7 +398,7 @@ export class SourceFacts {
       documentation: '',
       invocation: 'instance',
       declaration: 'FileSystem:GetTemporaryDir() end',
-      annotations: ['@return string'],
+      annotations: ['@return string # Web Runtime: not allowed'],
     },
     {
       source: '.emmylua/FileSystem.d.lua',

@@ -122,6 +122,7 @@ declare module 'maker/internal' {
      * @param count - 获取数量
      * @param events - 回调表 { ok = function(rankList: ClientCloudRankItem[]) }
      * @param args - 可选的附加字段名
+     * @luaParameterTypes string,number,number,ScoreEvents,string
      */
     GetRankList(
       key: string,
@@ -190,6 +191,4 @@ declare module 'maker/internal' {
     error?: (this: void, code: string, reason: string) => void
   }
   const clientCloud: ClientCloud
-  /** &#64;deprecated 为兼容老项目保留，推荐使用 clientCloud */
-  const clientScore: ClientCloud
 }

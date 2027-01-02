@@ -17,15 +17,27 @@ declare module 'maker/internal' {
     Empty(): boolean
   }
   const Polyhedron: {
+    /** @luaParameterTypes Polyhedron */
     (polyhedron: Polyhedron): Polyhedron
+    /** @luaParameterTypes BoundingBox */
     (box: BoundingBox): Polyhedron
+    /** @luaParameterTypes Frustum */
     (frustum: Frustum): Polyhedron
     (): Polyhedron
-    /** @noSelf */
+    /**
+     * @luaParameterTypes Polyhedron
+     * @noSelf
+     */
     'new'(polyhedron: Polyhedron): Polyhedron
-    /** @noSelf */
+    /**
+     * @luaParameterTypes BoundingBox
+     * @noSelf
+     */
     'new'(box: BoundingBox): Polyhedron
-    /** @noSelf */
+    /**
+     * @luaParameterTypes Frustum
+     * @noSelf
+     */
     'new'(frustum: Frustum): Polyhedron
     /** @noSelf */
     'new'(): Polyhedron

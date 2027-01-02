@@ -1,10 +1,18 @@
+declare const _G: Record<string, unknown>
 import * as Raw from 'maker/internal'
 import { SdkReturn } from './checkSdkReturn.js'
 import { Option } from 'static-oop-for-aot'
 import { Node, LuaScriptInstance, Scene } from './scene.js'
-import { VariantMap, type File, type VectorBuffer, Deserializer, Serializer } from './resources.js'
+import {
+  VariantMap,
+  type File,
+  type VectorBuffer,
+  Deserializer,
+  Serializer,
+  EngineObject,
+} from './resources.js'
 import { CloudValue } from './services.js'
-import { EngineObject } from './pointers.js'
+
 import { StringHash } from './math.js'
 /**
  * Internal event handler class (not directly used in Lua scripting)
@@ -554,7 +562,12 @@ export class ScriptInstance {
   }
   /** 按事件名注册脚本回调，回调接收名称哈希和参数表。可用 sender 限定来源。 */
   public SubscribeToEvent(name: string, callback: ScriptCallback, sender?: Node): void {
-    const receive = function (this: void, event: Raw.StringHash, data: Raw.VariantMap): void {
+    const receive = function (
+      this: void,
+      _script: Raw.LuaScriptObject,
+      event: Raw.StringHash,
+      data: Raw.VariantMap,
+    ): void {
       callback(StringHash.wrap(event), VariantMap.wrap(data))
     }
     if (sender === undefined) this.native.SubscribeToEvent(name, receive)
@@ -595,21 +608,12 @@ export class ScriptInstance {
     )
   }
 
-  /**
-   * Create a new script object class that inherits from LuaScriptObject
-   * Usage:
-   *   MyClass = ScriptObject()
-   *   function MyClass:Start() ... end
-   *   function MyClass:Update(timeStep) ... end
-   * @returns A new script object class
-   */
-  public static create(): ScriptInstance {
-    return ScriptInstance.wrap(
-      SdkReturn.check(
-        Raw.ScriptObject(),
-        'ScriptObject .emmylua/LuaScriptObject.manual.d.lua:137 #1',
-        { kind: 'LuaScriptObject', classes: ['LuaScriptObject'] },
-      ),
+  /** 声明可按名称挂载到节点的脚本原型。 */
+  public static register(name: string): void {
+    _G[name] = SdkReturn.check(
+      Raw.ScriptObject(),
+      'ScriptObject .emmylua/LuaScriptObject.manual.d.lua:137 #1',
+      { kind: 'table', fields: { GetNode: { kind: 'function' } } },
     )
   }
   /** 在节点上创建脚本对象。创建失败时返回空 Option。 */
@@ -630,7 +634,14 @@ export class ScriptInstance {
           {
             kind: 'union',
             alternatives: [
-              { kind: 'LuaScriptObject', classes: ['LuaScriptObject'] },
+              {
+                kind: 'LuaScriptObject',
+                classes: ['LuaScriptObject'],
+                fields: {
+                  node: { kind: 'Node', classes: ['Node', 'Scene'] },
+                  instance: { kind: 'LuaScriptInstance', classes: ['LuaScriptInstance'] },
+                },
+              },
               { kind: 'nil' },
             ],
           },
@@ -643,7 +654,14 @@ export class ScriptInstance {
         {
           kind: 'union',
           alternatives: [
-            { kind: 'LuaScriptObject', classes: ['LuaScriptObject'] },
+            {
+              kind: 'LuaScriptObject',
+              classes: ['LuaScriptObject'],
+              fields: {
+                node: { kind: 'Node', classes: ['Node', 'Scene'] },
+                instance: { kind: 'LuaScriptInstance', classes: ['LuaScriptInstance'] },
+              },
+            },
             { kind: 'nil' },
           ],
         },
@@ -660,7 +678,14 @@ export class ScriptInstance {
           {
             kind: 'union',
             alternatives: [
-              { kind: 'LuaScriptObject', classes: ['LuaScriptObject'] },
+              {
+                kind: 'LuaScriptObject',
+                classes: ['LuaScriptObject'],
+                fields: {
+                  node: { kind: 'Node', classes: ['Node', 'Scene'] },
+                  instance: { kind: 'LuaScriptInstance', classes: ['LuaScriptInstance'] },
+                },
+              },
               { kind: 'nil' },
             ],
           },
@@ -673,7 +698,14 @@ export class ScriptInstance {
         {
           kind: 'union',
           alternatives: [
-            { kind: 'LuaScriptObject', classes: ['LuaScriptObject'] },
+            {
+              kind: 'LuaScriptObject',
+              classes: ['LuaScriptObject'],
+              fields: {
+                node: { kind: 'Node', classes: ['Node', 'Scene'] },
+                instance: { kind: 'LuaScriptInstance', classes: ['LuaScriptInstance'] },
+              },
+            },
             { kind: 'nil' },
           ],
         },
@@ -704,41 +736,49 @@ export class ScriptLifecycle {
   }
   /** Called every frame during scene update */
   public static Update(callback: (this: void, timeStep: number) => void): void {
-    Raw.LuaScriptObject.Update = callback
+    Raw.LuaScriptObject.Update = (_script, timeStep) => {
+      callback(timeStep)
+    }
   }
   /** Called every frame after scene update */
   public static PostUpdate(callback: (this: void, timeStep: number) => void): void {
-    Raw.LuaScriptObject.PostUpdate = callback
+    Raw.LuaScriptObject.PostUpdate = (_script, timeStep) => {
+      callback(timeStep)
+    }
   }
   /** Called at fixed physics update intervals */
   public static FixedUpdate(callback: (this: void, timeStep: number) => void): void {
-    Raw.LuaScriptObject.FixedUpdate = callback
+    Raw.LuaScriptObject.FixedUpdate = (_script, timeStep) => {
+      callback(timeStep)
+    }
   }
   /** Called after physics update */
   public static FixedPostUpdate(callback: (this: void, timeStep: number) => void): void {
-    Raw.LuaScriptObject.FixedPostUpdate = callback
+    Raw.LuaScriptObject.FixedPostUpdate = (_script, timeStep) => {
+      callback(timeStep)
+    }
   }
   /** Called when loading from file/network */
   public static Load(callback: (this: void, source: Deserializer) => void): void {
-    Raw.LuaScriptObject.Load = (source) => {
+    Raw.LuaScriptObject.Load = (_script, source) => {
       callback(Deserializer.wrap(source))
     }
   }
   /** Called when saving to file/network */
   public static Save(callback: (this: void, target: Serializer) => void): void {
-    Raw.LuaScriptObject.Save = (target) => {
+    Raw.LuaScriptObject.Save = (_script, target) => {
       callback(Serializer.wrap(target))
     }
   }
   /** Called when receiving network update */
   public static ReadNetworkUpdate(callback: (this: void, source: Deserializer) => void): void {
-    Raw.LuaScriptObject.ReadNetworkUpdate = (source) => {
+    Raw.LuaScriptObject.ReadNetworkUpdate = (_script, source) => {
       callback(Deserializer.wrap(source))
     }
   }
   /** Called when sending network update */
   public static WriteNetworkUpdate(callback: (this: void, target: Serializer) => void): void {
-    Raw.LuaScriptObject.WriteNetworkUpdate = (target) => {
+    Raw.LuaScriptObject.WriteNetworkUpdate = (_script, target) => {
       callback(Serializer.wrap(target))
     }
   }

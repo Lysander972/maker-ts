@@ -50,9 +50,13 @@ declare module 'maker/internal' {
     IsCompressed(): boolean
   }
   const PackageFile: {
+    /** @luaParameterTypes string,PackageIOMode,integer */
     (fileName: string, mode?: PackageIOMode, startOffset?: number): PackageFile
     (): PackageFile
-    /** @noSelf */
+    /**
+     * @luaParameterTypes string,PackageIOMode,integer
+     * @noSelf
+     */
     'new'(fileName: string, mode?: PackageIOMode, startOffset?: number): PackageFile
     /** @noSelf */
     'new'(): PackageFile

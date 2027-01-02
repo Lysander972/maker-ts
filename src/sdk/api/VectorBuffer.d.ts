@@ -103,9 +103,13 @@ declare module 'maker/internal' {
     WriteLine(value: string): boolean
   }
   const VectorBuffer: {
+    /** @luaParameterTypes Deserializer,integer */
     (source: Deserializer, size: number): VectorBuffer
     (): VectorBuffer
-    /** @noSelf */
+    /**
+     * @luaParameterTypes Deserializer,integer
+     * @noSelf
+     */
     'new'(source: Deserializer, size: number): VectorBuffer
     /** @noSelf */
     'new'(): VectorBuffer

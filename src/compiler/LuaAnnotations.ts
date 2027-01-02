@@ -83,6 +83,27 @@ class AnnotatedPrinter extends StackPrinter {
           ],
         })
     }
+    if (
+      lua.isVariableDeclarationStatement(statement) &&
+      Option.fromUndefined(statement.right).isSome()
+    ) {
+      // table.unpack 只向 LSP 提供 unknown?，解构后的类型由 TS 对该分支的元组收窄决定。
+      const casts: string[] = statement.left.flatMap((id: lua.Identifier): string[] =>
+        Option.fromUndefined(id.symbolId)
+          .flatMap((symbol: lua.SymbolId): Option<string> =>
+            Option.fromUndefined(this.bindings.get(symbol)),
+          )
+          .mapOr<string[]>([], (kind: string): string[] => ['-@cast ' + id.text + ' ' + kind]),
+      )
+      if (casts.length > 0)
+        return super.printStatement({
+          ...statement,
+          trailingComments: [
+            ...Option.fromUndefined(statement.trailingComments).getOr([]),
+            ...casts,
+          ],
+        })
+    }
     if (lua.isVariableDeclarationStatement(statement) || lua.isAssignmentStatement(statement)) {
       const overload: Option<string> = AnnotatedPrinter.signature(
         this.signatures,
@@ -174,7 +195,71 @@ export class LuaAnnotations implements lua.Plugin {
     ).print(tree)
   }
 
+  /**
+   * 把第一层的原生接收者类型保留给 EmmyLua，避免未知参数吞掉错误成员。
+   * @need implementation: impl-sdk-probe
+   */
+  private nativeInterface(symbol: ts.Symbol): boolean {
+    return Option.fromUndefined(symbol.declarations)
+      .getOr([])
+      .some(
+        (d: ts.Declaration): boolean =>
+          ts.isInterfaceDeclaration(d) &&
+          ts.isModuleBlock(d.parent) &&
+          d.parent.parent.name.text === 'maker/internal',
+      )
+  }
+  private bindingShape(type: ts.Type, declaration: ts.Node): string {
+    if (type.isUnion()) {
+      const parts: Set<string> = new Set(
+        type.types.map((t: ts.Type): string => this.bindingShape(t, declaration)),
+      )
+      return parts.has('') ? '' : [...parts].join('|')
+    }
+    const kind: string = this.scalar(type)
+    if (kind !== 'table') return kind
+    const native: Option<ts.Symbol> = Option.fromUndefined(type.getProperty('native'))
+    if (native.isNone()) return type.isClassOrInterface() ? 'table' : ''
+    const handle: ts.Type = this.checker.getTypeOfSymbolAtLocation(native.value, declaration)
+    const name: Option<ts.Symbol> = Option.fromUndefined(handle.getSymbol())
+    return name.isSome() && this.nativeInterface(name.value)
+      ? '{ native: ' + name.value.name + ' }'
+      : 'table'
+  }
+  private rawParameters(
+    node: ts.FunctionDeclaration,
+    context: lua.TransformationContext,
+  ): lua.Statement[] {
+    const statements: lua.Statement[] = context.superTransformStatements(node)
+    const comments: string[] = []
+    for (const param of node.parameters) {
+      if (!ts.isIdentifier(param.name)) continue
+      const symbol: Option<ts.Symbol> = Option.fromUndefined(
+        this.checker.getTypeAtLocation(param).getSymbol(),
+      )
+      if (symbol.isNone() || !this.nativeInterface(symbol.value)) continue
+      comments.push('-@param ' + param.name.text + ' ' + symbol.value.name)
+    }
+    if (comments.length > 0) {
+      const initial: Option<lua.Statement> = Option.fromUndefined(statements[0])
+      assert.ok(initial.isSome())
+      const first: lua.Statement = initial.value
+      first.leadingComments = [
+        ...Option.fromUndefined(first.leadingComments).getOr([]),
+        ...comments,
+      ]
+    }
+    return statements
+  }
+
   public readonly visitors: lua.Visitors = {
+    ...Dict.fromEntries([
+      [
+        ts.SyntaxKind.FunctionDeclaration,
+        (node: ts.FunctionDeclaration, context: lua.TransformationContext): lua.Statement[] =>
+          this.rawParameters(node, context),
+      ],
+    ]),
     ...Dict.fromEntries([
       [
         ts.SyntaxKind.Identifier,
@@ -204,8 +289,9 @@ export class LuaAnnotations implements lua.Plugin {
             )
               continue
             const type: ts.Type = this.checker.getTypeAtLocation(declaration.value.name)
-            const kind: string = this.scalar(type)
-            if (kind === 'number' || kind === 'string' || kind === 'boolean') bindings.set(id, kind)
+            if (type !== type.getNonNullableType()) continue
+            const kind: string = this.bindingShape(type, declaration.value)
+            if (kind !== '') bindings.set(id, kind)
           }
           this.bindings.set(file, { types: bindings })
           return file
@@ -298,6 +384,147 @@ export class LuaAnnotations implements lua.Plugin {
     return result
   }
 
+  /**
+   * EmmyLua 对同名函数只按第一条签名推断最少参数。保留 TS 已解析到的短重载。
+   * @need implementation: impl-sdk-clean-lua
+   */
+  private nativeCall(
+    node: ts.CallExpression,
+    method: ts.SignatureDeclaration,
+    call: lua.Expression,
+  ): void {
+    if (!lua.isMethodCallExpression(call) && !lua.isCallExpression(call)) return
+    const scope: Option<ts.ModuleDeclaration> = Option.fromUndefined(
+      ts.findAncestor(method, ts.isModuleDeclaration),
+    )
+    if (scope.isNone() || scope.value.name.text !== 'maker/internal') return
+    const tag: Option<ts.JSDocTag> = Option.fromUndefined(
+      ts
+        .getJSDocTags(method)
+        .find((item: ts.JSDocTag): boolean => item.tagName.text === 'luaParameterTypes'),
+    )
+    const original: string[] = tag
+      .flatMap((item: ts.JSDocTag): Option<string> =>
+        Option.fromUndefined(item.comment).flatMap(
+          (comment: NonNullable<ts.JSDocTag['comment']>): Option<string> =>
+            Option.fromUndefined(ts.getTextOfJSDocComment(comment)),
+        ),
+      )
+      .mapOr<string[]>([], (text: string): string[] => text.split(','))
+    this.bindingArguments(node, call.params, original)
+    if (
+      lua.isMethodCallExpression(call) &&
+      ts.isMethodSignature(method) &&
+      ts.isPropertyAccessExpression(node.expression)
+    )
+      this.methodReceiver(node, method, call, node.expression)
+  }
+  private bindingArguments(
+    node: ts.CallExpression,
+    params: readonly lua.Expression[],
+    original: readonly string[],
+  ): void {
+    for (const [i, arg] of node.arguments.entries()) {
+      const value: Option<lua.Expression> = Option.fromUndefined(params[i])
+      if (value.isNone()) continue
+      const input: ts.Expression = ts.isPropertyAccessExpression(arg) ? arg.expression : arg
+      if (!ts.isIdentifier(input)) continue
+      const variable: Option<ts.Declaration> = Option.fromUndefined(
+        this.checker.getSymbolAtLocation(input),
+      ).flatMap((sym: ts.Symbol): Option<ts.Declaration> =>
+        Option.fromUndefined(sym.valueDeclaration),
+      )
+      if (variable.isNone() || !ts.isBindingElement(variable.value)) continue
+      this.bindingArgument(arg, value.value, variable.value, Option.fromUndefined(original[i]))
+    }
+  }
+  private bindingArgument(
+    arg: ts.Expression,
+    output: lua.Expression,
+    variable: ts.BindingElement,
+    literal: Option<string>,
+  ): void {
+    const type: ts.Type = this.checker.getTypeAtLocation(arg)
+    if (
+      literal.isSome() &&
+      (type.flags & ts.TypeFlags.NumberLike) !== 0 &&
+      literal.value !== 'number'
+    ) {
+      this.results.set(output, literal.value)
+    } else if (this.checker.getTypeAtLocation(variable.name).isUnion()) {
+      const symbol: Option<ts.Symbol> = Option.fromUndefined(type.getSymbol())
+      if (symbol.isSome() && this.nativeInterface(symbol.value))
+        this.results.set(output, symbol.value.name)
+      else if ((type.flags & ts.TypeFlags.NumberLike) !== 0) this.results.set(output, 'number')
+    }
+  }
+  private methodReceiver(
+    node: ts.CallExpression,
+    method: ts.MethodSignature,
+    call: lua.MethodCallExpression,
+    access: ts.PropertyAccessExpression,
+  ): void {
+    const owner: ts.Node = method.parent
+    const signatures: readonly ts.Signature[] = this.checker
+      .getTypeAtLocation(node.expression)
+      .getCallSignatures()
+    const overload: boolean = signatures.some(
+      (s: ts.Signature): boolean =>
+        s.parameters.filter((p: ts.Symbol): boolean => (p.flags & ts.SymbolFlags.Optional) === 0)
+          .length > node.arguments.length,
+    )
+    const optional: boolean = ts.isNonNullExpression(access.expression)
+    if (
+      !optional &&
+      (!overload ||
+        Option.fromUndefined(method.typeParameters).isSome() ||
+        !ts.isInterfaceDeclaration(owner))
+    )
+      return
+    const receiver: string = ts.isInterfaceDeclaration(owner) ? owner.name.text : 'table'
+    this.receiverSignature(node, method, call, receiver)
+  }
+  private receiverSignature(
+    node: ts.CallExpression,
+    method: ts.MethodSignature,
+    call: lua.MethodCallExpression,
+    receiver: string,
+  ): void {
+    const args: string[] = ['self: ' + receiver]
+    for (const param of method.parameters) {
+      const value: ts.Type = this.checker.getTypeAtLocation(param).getNonNullableType()
+      const name: Option<ts.Symbol> = Option.fromUndefined(value.getSymbol())
+      const kind: string =
+        name.isSome() && this.nativeInterface(name.value) ? name.value.name : this.scalar(value)
+      if (kind === '' || Option.fromUndefined(param.dotDotDotToken).isSome()) return
+      args.push(
+        param.name.getText() +
+          (Option.fromUndefined(param.questionToken).isSome() ? '?' : '') +
+          ': ' +
+          kind,
+      )
+    }
+    const result: ts.Type = this.checker.getTypeAtLocation(node)
+    const output: string = Option.fromUndefined(method.type).mapOr(
+      false,
+      (type: ts.TypeNode): boolean => type.getText() === 'LuaMultiReturn<[undefined]>',
+    )
+      ? 'nil'
+      : this.scalar(result)
+    if (output === '' && (result.flags & ts.TypeFlags.Void) === 0) return
+    const suffix: string = output === '' ? '' : ': ' + output
+    this.results.set(
+      call.prefixExpression,
+      '{ ' +
+        method.name.getText().replaceAll("'", '') +
+        ': fun(' +
+        args.join(', ') +
+        ')' +
+        suffix +
+        ' }',
+    )
+  }
+
   private call(node: ts.CallExpression, context: lua.TransformationContext): lua.Expression {
     const expression: lua.Expression = context.superTransformExpression(node)
     const declaration: Option<NonNullable<ts.Signature['declaration']>> = Option.fromUndefined(
@@ -307,6 +534,11 @@ export class LuaAnnotations implements lua.Plugin {
     )
     if (declaration.isNone()) return expression
     const method: NonNullable<ts.Signature['declaration']> = declaration.value
+    const value: lua.Expression = lua.isParenthesizedExpression(expression)
+      ? expression.expression
+      : expression
+    if (method.getSourceFile().isDeclarationFile && !ts.isJSDocSignature(method))
+      this.nativeCall(node, method, value)
     if (
       (!ts.isMethodDeclaration(method) && !ts.isFunctionDeclaration(method)) ||
       Option.fromUndefined(method.type).isNone() ||

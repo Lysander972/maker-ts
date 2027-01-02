@@ -88,11 +88,7 @@ test('游戏脚本、CLI 帮助和工具分发共用分层命令，旧入口不�
   const script = t.mock.method(NpmInstall, 'script', () => 7)
   assert.equal(await Main.run(['--help']), 0)
   const names = output.map((line) => line.split(' ')[1]!)
-  assert.deepEqual(names, [
-    '--version',
-    ...Object.keys(scripts),
-    ...(existsSync('workspaces/maker-empty-sdk/.emmylua') ? ['sync-sdk'] : []),
-  ])
+  assert.deepEqual(names, ['--version', ...Object.keys(scripts), 'sync-sdk'])
   assert.equal(new Set(names).size, names.length)
   assert.equal(new Set(Object.values(scripts)).size, Object.keys(scripts).length)
   for (const [name, target] of Object.entries<string>(scripts)) {

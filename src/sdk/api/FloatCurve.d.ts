@@ -59,9 +59,13 @@ declare module 'maker/internal' {
     leaveTangentWeight: number
   }
   const FloatCurveKey: {
+    /** @luaParameterTypes number,number,FloatCurveInterpolation */
     (time: number, value: number, interpMode?: FloatCurveInterpolation): FloatCurveKey
     (): FloatCurveKey
-    /** @noSelf */
+    /**
+     * @luaParameterTypes number,number,FloatCurveInterpolation
+     * @noSelf
+     */
     'new'(time: number, value: number, interpMode?: FloatCurveInterpolation): FloatCurveKey
     /** @noSelf */
     'new'(): FloatCurveKey
@@ -91,9 +95,13 @@ declare module 'maker/internal' {
     GetTension(): number
   }
   const FloatCurve: {
+    /** @luaParameterTypes FloatCurve */
     (other: FloatCurve): FloatCurve
     (): FloatCurve
-    /** @noSelf */
+    /**
+     * @luaParameterTypes FloatCurve
+     * @noSelf
+     */
     'new'(other: FloatCurve): FloatCurve
     /** @noSelf */
     'new'(): FloatCurve

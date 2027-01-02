@@ -1,5 +1,7 @@
+import type { DevKit } from '../sdk/DevKit.ts'
+import { SdkPatches } from '../sdk/SdkPatches.ts'
 import { Option } from 'static-oop-for-aot'
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import prettier from 'prettier'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -27,8 +29,10 @@ export class SyncSdkCommand {
     this.serializer = serializer
   }
   /** @fallback Lua 文件可仅含说明而无声明。 */
-  public async run(): Promise<number> {
-    const facts: MakerApiFacts = this.analyzer.analyze()
+  public async run(kit: DevKit): Promise<number> {
+    const sources: ReadonlyMap<string, string> = kit.declarations
+    const facts: MakerApiFacts = this.analyzer.analyze(sources)
+    SdkPatches.write(sources)
     const imports: string[] = []
     const entries: string[] = []
     mkdirSync(new URL('facts/', this.output), { recursive: true })
@@ -37,9 +41,7 @@ export class SyncSdkCommand {
       facts.entries,
       (item: MakerApiEntry): string => item.source,
     )
-    for (const file of readdirSync(
-      new URL('../../workspaces/maker-empty-sdk/.emmylua/', this.output),
-    ).sort()) {
+    for (const [file, original] of sources) {
       const source: string = '.emmylua/' + file
       const items: readonly MakerApiEntry[] = Array.from(
         Option.fromUndefined(groups.get(source)).getOr([]),
@@ -49,10 +51,6 @@ export class SyncSdkCommand {
       const path: string = 'facts/' + name + '.ts'
       imports.push('import { SourceFacts as ' + symbol + " } from './" + path + "'")
       entries.push('...' + symbol + '.entries')
-      const original: string = readFileSync(
-        new URL('../../workspaces/maker-empty-sdk/' + source, this.output),
-        'utf8',
-      ).replaceAll('\r\n', '\n')
       const notes: string = original
         .split('\n')
         .filter((line: string): boolean => line.includes('--'))
@@ -92,6 +90,7 @@ export class SyncSdkCommand {
       JSON.stringify(
         {
           sourceVersion: facts.sourceVersion,
+          archiveHash: kit.archiveHash,
           declarationHash: facts.declarationHash,
           generatorVersion: MakerPackage.version(),
         },

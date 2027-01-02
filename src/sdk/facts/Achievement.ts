@@ -52,7 +52,7 @@ import type { MakerApiEntry } from '../MakerApiFacts.ts'
 // ---@param callback? fun(code: integer, message: string) 最多触发一次；0 表示本地持久化成功
 // ---@return boolean
 // ---@overload fun(self: SDK, name: string, callback: fun(code: integer, message: string)): boolean
-// ---@type SDK
+// ---@type SDK?
 export class SourceFacts {
   private constructor() {}
   public static readonly entries: readonly MakerApiEntry[] = [
@@ -473,7 +473,7 @@ export class SourceFacts {
       documentation: '',
       invocation: 'global',
       declaration: 'sdk = {}',
-      annotations: ['@type SDK'],
+      annotations: ['@type SDK?'],
     },
   ]
 }

@@ -52,7 +52,6 @@ declare module 'maker/internal' {
     | 'SetSRGB'
     | 'SetDither'
     | 'SetFlushGPU'
-    | 'SetOrientations'
     | 'ToggleFullscreen'
     | 'Maximize'
     | 'Minimize'
@@ -112,24 +111,6 @@ declare module 'maker/internal' {
     | 'GetCurrentMonitor'
     | 'GetMaximized'
     | 'GetDisplayDPI'
-    | 'GetAlphaFormat'
-    | 'GetLuminanceFormat'
-    | 'GetLuminanceAlphaFormat'
-    | 'GetRGBFormat'
-    | 'GetRGBAFormat'
-    | 'GetRGBA16Format'
-    | 'GetRGBAFloat16Format'
-    | 'GetRGBAFloat32Format'
-    | 'GetRG16Format'
-    | 'GetRGFloat16Format'
-    | 'GetRGFloat32Format'
-    | 'GetFloat16Format'
-    | 'GetFloat32Format'
-    | 'GetLinearDepthFormat'
-    | 'GetDepthStencilFormat'
-    | 'GetReadableDepthFormat'
-    | 'GetFormat'
-    | 'GetMaxBones'
   > {
     initialized: boolean
     windowTitle: string
@@ -195,8 +176,6 @@ declare module 'maker/internal' {
     SetSRGB(enable: boolean): LuaMultiReturn<[undefined]>
     SetDither(enable: boolean): LuaMultiReturn<[undefined]>
     SetFlushGPU(enable: boolean): LuaMultiReturn<[undefined]>
-    /** Disabled. Use common.setDeviceOrientation({ value = "portrait"|"landscape" }). */
-    SetOrientations(orientations: string): LuaMultiReturn<[undefined]>
     ToggleFullscreen(): boolean
     Maximize(): LuaMultiReturn<[undefined]>
     Minimize(): LuaMultiReturn<[undefined]>
@@ -266,6 +245,8 @@ declare module 'maker/internal' {
     GetCurrentMonitor(): number
     GetMaximized(): boolean
     GetDisplayDPI(monitor?: number): Vector3
+  }
+  const Graphics: {
     GetAlphaFormat(): number
     GetLuminanceFormat(): number
     GetLuminanceAlphaFormat(): number
@@ -285,7 +266,6 @@ declare module 'maker/internal' {
     GetFormat(formatName: string): number
     GetMaxBones(): number
   }
-  const Graphics: {}
   function GetGraphics(): Graphics
   const graphics: Graphics
 }

@@ -489,9 +489,13 @@ declare module 'maker/internal' {
     GetDiagnostic(): string
   }
   const KawaiiPhysics: {
+    /** @luaParameterTypes Context */
     (context: Context): KawaiiPhysics
     (): KawaiiPhysics
-    /** @noSelf */
+    /**
+     * @luaParameterTypes Context
+     * @noSelf
+     */
     'new'(context: Context): KawaiiPhysics
     /** @noSelf */
     'new'(): KawaiiPhysics

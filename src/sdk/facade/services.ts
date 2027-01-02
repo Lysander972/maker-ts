@@ -1,9 +1,19 @@
-import * as ApiMath from './math.js'
+import {
+  RefCounted,
+  EngineObject,
+  ResourceRef,
+  ResourceRefList,
+  Variant,
+  VariantMap,
+  VectorBuffer,
+  XMLFile,
+  type File,
+  type Image,
+  type JSONValue,
+  type PackageFile,
+  type Deserializer,
+} from './resources.js'
 
-import * as ApiResources from './resources.js'
-import * as Raw from 'maker/internal'
-import { SdkReturn } from './checkSdkReturn.js'
-import { Option } from 'static-oop-for-aot'
 import {
   BoundingBox,
   Color,
@@ -20,21 +30,171 @@ import {
   Vector4,
   StringHash,
 } from './math.js'
-import {
-  ResourceRef,
-  ResourceRefList,
-  Variant,
-  VariantMap,
-  VectorBuffer,
-  XMLFile,
-  type File,
-  type Image,
-  type JSONValue,
-  type PackageFile,
-  type Deserializer,
-} from './resources.js'
+
+import * as Raw from 'maker/internal'
+import { SdkReturn } from './checkSdkReturn.js'
+import { Option } from 'static-oop-for-aot'
+
 import { Component, Node, Scene, Text, UIElement } from './scene.js'
 import { BorderImage, LineEdit, Button, Window, ListView, DropDownList } from './widgets.js'
+
+class CloudCallbacks {
+  private constructor() {}
+  public static archiveInfo(info: Raw.CloudSceneInfo): ArchiveInfo {
+    return { version: info.version, totalBytes: info.totalBytes, chunkCount: info.chunkCount }
+  }
+  public static saveEvents(listener: SaveListener): Raw.CloudSceneSaveEvents {
+    return {
+      ok: (info) => {
+        listener.saved(CloudCallbacks.archiveInfo(info))
+      },
+      error: (code, reason) => {
+        listener.failed(code, reason)
+      },
+    }
+  }
+  public static loadEvents(listener: LoadListener): Raw.CloudSceneLoadEvents {
+    return {
+      ok: (scene, data, info) => {
+        listener.loaded(Scene.wrap(scene), CloudValue.wrap(data), CloudCallbacks.archiveInfo(info))
+      },
+      error: (code, reason) => {
+        listener.failed(code, reason)
+      },
+    }
+  }
+  public static batchCallbacks(events?: CloudListener): [] | [Raw.ScoreEvents] {
+    return events === undefined ? [] : [CloudCallbacks.cloudEvents(events)]
+  }
+  public static cloudEvents(listener: CloudListener): Raw.ScoreEvents {
+    return CloudCallbacks.scoreEvents(listener, (...values) => {
+      listener.ok(...values.map((value) => CloudValue.wrap(value)))
+    })
+  }
+  public static scoreEvents(
+    listener: Pick<CloudListener, 'error' | 'timeout'>,
+    ok: (this: void, ...args: unknown[]) => void,
+  ): Raw.ScoreEvents {
+    return {
+      ok: ok,
+      error: (code, reason) => {
+        listener.error(code, reason)
+      },
+      timeout: () => {
+        listener.timeout()
+      },
+    }
+  }
+  public static readClientCloudRankItem(
+    this: void,
+    item: Raw.ClientCloudRankItem,
+  ): ClientCloudRankItem {
+    return {
+      userId: item.userId,
+      player: item.player,
+      iscore: item.iscore,
+      score: CloudValue.wrap(item.score),
+      sscore: item.sscore,
+    }
+  }
+  public static readServerCloudRankItem(
+    this: void,
+    item: Raw.ServerCloudRankItem,
+  ): ServerCloudRankItem {
+    return {
+      userId: item.userId,
+      player: item.player,
+      score: CloudValue.wrap(item.score),
+      iscore: item.iscore,
+      sscore: item.sscore,
+    }
+  }
+  public static readServerCloudBatchGetResult(
+    this: void,
+    item: Raw.ServerCloudBatchGetResult,
+  ): ServerCloudBatchGetResult {
+    return {
+      userId: item.userId,
+      score: CloudValue.wrap(item.score),
+      iscore: item.iscore,
+      sscore: item.sscore,
+    }
+  }
+  public static readServerCloudMessageItem(
+    this: void,
+    item: Raw.ServerCloudMessageItem,
+  ): ServerCloudMessageItem {
+    return {
+      message_id: item.message_id,
+      key: item.key,
+      value: CloudValue.wrap(item.value),
+      time: Option.fromUndefined(item.time),
+    }
+  }
+  public static readListItem(this: void, item: Raw.ListItem): ListItem {
+    return {
+      user_id: item.user_id,
+      key: item.key,
+      value: CloudValue.wrap(item.value),
+      list_id: item.list_id,
+      time: item.time,
+    }
+  }
+  public static readRankItem(this: void, item: Raw.RankItem): RankItem {
+    return {
+      player: item.player,
+      score: ScoreFields.wrap(item.score),
+      iscore: ScoreFields.wrap(item.iscore),
+      sscore: ScoreFields.wrap(item.sscore),
+    }
+  }
+  public static readMoneyDetail(item: Raw.MoneyDetail): MoneyDetail {
+    return { key: item.key, value: item.value, user_id: item.user_id }
+  }
+  public static readItem(this: void, item: Raw.Item): Item {
+    return {
+      user_id: item.user_id,
+      key: item.key,
+      item_name: item.item_name,
+      expire_type: item.expire_type,
+      expire_time: CloudValue.wrap(item.expire_time),
+      count: item.count,
+      value: CloudValue.wrap(item.value),
+      item_id: item.item_id,
+    }
+  }
+  public static readMessageItem(this: void, item: Raw.MessageItem): MessageItem {
+    return {
+      message_id: item.message_id,
+      src_user_id: item.src_user_id,
+      target_user_id: item.target_user_id,
+      key: item.key,
+      read: item.read,
+      value: CloudValue.wrap(item.value),
+      time: item.time,
+    }
+  }
+  public static queryEvents<T, U>(
+    listener: QueryListener<U>,
+    decode: (this: void, value: T, index: number, rows: readonly T[]) => U,
+  ): Raw.ScoreEvents {
+    return CloudCallbacks.scoreEvents(listener, (...args) => {
+      const values = args[0] as ReadonlyArray<T>
+      listener.ok(values.map((value, index, rows) => decode(value, index, rows)))
+    })
+  }
+  public static sceneSaveOptions(
+    data?: CloudValue,
+    compress?: boolean,
+    blockSize?: number,
+  ): Raw.CloudSceneSaveOptions {
+    const options: Raw.CloudSceneSaveOptions = {}
+    if (data !== undefined) options.data = data.native
+    if (compress !== undefined) options.compress = compress
+    if (blockSize !== undefined) options.blockSize = blockSize
+    return options
+  }
+}
 
 /**
  * 查询帧号、帧间隔和引擎运行时间。
@@ -42,6 +202,10 @@ import { BorderImage, LineEdit, Button, Window, ListView, DropDownList } from '.
  * @need implementation: impl-sdk-return-contract
  */
 export class Time {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): EngineObject {
+    return EngineObject.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.Time
   private constructor(value: Raw.Time) {
@@ -108,34 +272,34 @@ export class Time {
     )
   }
   /** Return Time system time. */
-  public GetSystemTime(): number {
+  public static GetSystemTime(): number {
     return SdkReturn.check(
-      this.native.GetSystemTime(),
-      'Time:GetSystemTime .emmylua/Timer.d.lua:27 #1',
+      Raw.Time.GetSystemTime(),
+      'Time.GetSystemTime .emmylua/Timer.d.lua:27 #1',
       { kind: 'integer' },
     )
   }
   /** Return Time time since epoch. */
-  public GetTimeSinceEpoch(): number {
+  public static GetTimeSinceEpoch(): number {
     return SdkReturn.check(
-      this.native.GetTimeSinceEpoch(),
-      'Time:GetTimeSinceEpoch .emmylua/Timer.d.lua:30 #1',
+      Raw.Time.GetTimeSinceEpoch(),
+      'Time.GetTimeSinceEpoch .emmylua/Timer.d.lua:30 #1',
       { kind: 'integer' },
     )
   }
 
   /** Return Time time stamp. */
-  public GetTimeStamp(): string {
+  public static GetTimeStamp(): string {
     return SdkReturn.check(
-      this.native.GetTimeStamp(),
-      'Time:GetTimeStamp .emmylua/Timer.d.lua:36 #1',
+      Raw.Time.GetTimeStamp(),
+      'Time.GetTimeStamp .emmylua/Timer.d.lua:36 #1',
       { kind: 'string' },
     )
   }
   /** 使当前线程暂停指定时长。 */
-  public Sleep(mSec: number): void {
-    const [result] = this.native.Sleep(mSec)
-    SdkReturn.check(result, 'Time:Sleep .emmylua/Timer.d.lua:40 #1', {
+  public static Sleep(mSec: number): void {
+    const [result] = Raw.Time.Sleep(mSec)
+    SdkReturn.check(result, 'Time.Sleep .emmylua/Timer.d.lua:40 #1', {
       kind: 'nil',
     })
   }
@@ -143,7 +307,7 @@ export class Time {
   public static GetTimeSinceEpochMs(): number {
     return SdkReturn.check(
       Raw.Time.GetTimeSinceEpochMs(),
-      'Time:GetTimeSinceEpochMs .emmylua/Timer.d.lua:33 #1',
+      'Time.GetTimeSinceEpochMs .emmylua/Timer.d.lua:33 #1',
       { kind: 'integer' },
     )
   }
@@ -168,6 +332,10 @@ export class Time {
  * @need implementation: impl-sdk-return-contract
  */
 export class Log {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): EngineObject {
+    return EngineObject.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.Log
   private constructor(value: Raw.Log) {
@@ -295,6 +463,10 @@ export class Log {
  * @need implementation: impl-sdk-return-contract
  */
 export class Input {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): EngineObject {
+    return EngineObject.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.Input
   private constructor(value: Raw.Input) {
@@ -1182,6 +1354,10 @@ export class JoystickState {
  * @need implementation: impl-sdk-return-contract
  */
 export class Graphics {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): EngineObject {
+    return EngineObject.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.Graphics
   private constructor(value: Raw.Graphics) {
@@ -1477,13 +1653,6 @@ export class Graphics {
   public SetFlushGPU(enable: boolean): void {
     const [result] = this.native.SetFlushGPU(enable)
     SdkReturn.check(result, 'Graphics:SetFlushGPU .emmylua/Graphics.d.lua:106 #1', { kind: 'nil' })
-  }
-  /** Disabled. Use common.setDeviceOrientation({ value = "portrait"|"landscape" }). */
-  public SetOrientations(orientations: string): void {
-    const [result] = this.native.SetOrientations(orientations)
-    SdkReturn.check(result, 'Graphics:SetOrientations .emmylua/Graphics.d.lua:112 #1', {
-      kind: 'nil',
-    })
   }
   /** Toggle Graphics fullscreen. */
   public ToggleFullscreen(): boolean {
@@ -1942,146 +2111,146 @@ export class Graphics {
     )
   }
   /** Return Graphics alpha format. */
-  public GetAlphaFormat(): number {
+  public static GetAlphaFormat(): number {
     return SdkReturn.check(
-      this.native.GetAlphaFormat(),
-      'Graphics:GetAlphaFormat .emmylua/Graphics.d.lua:310 #1',
+      Raw.Graphics.GetAlphaFormat(),
+      'Graphics.GetAlphaFormat .emmylua/Graphics.d.lua:310 #1',
       { kind: 'integer' },
     )
   }
   /** Return Graphics luminance format. */
-  public GetLuminanceFormat(): number {
+  public static GetLuminanceFormat(): number {
     return SdkReturn.check(
-      this.native.GetLuminanceFormat(),
-      'Graphics:GetLuminanceFormat .emmylua/Graphics.d.lua:313 #1',
+      Raw.Graphics.GetLuminanceFormat(),
+      'Graphics.GetLuminanceFormat .emmylua/Graphics.d.lua:313 #1',
       { kind: 'integer' },
     )
   }
   /** Return Graphics luminance alpha format. */
-  public GetLuminanceAlphaFormat(): number {
+  public static GetLuminanceAlphaFormat(): number {
     return SdkReturn.check(
-      this.native.GetLuminanceAlphaFormat(),
-      'Graphics:GetLuminanceAlphaFormat .emmylua/Graphics.d.lua:316 #1',
+      Raw.Graphics.GetLuminanceAlphaFormat(),
+      'Graphics.GetLuminanceAlphaFormat .emmylua/Graphics.d.lua:316 #1',
       { kind: 'integer' },
     )
   }
   /** Return Graphics RGB format. */
-  public GetRGBFormat(): number {
+  public static GetRGBFormat(): number {
     return SdkReturn.check(
-      this.native.GetRGBFormat(),
-      'Graphics:GetRGBFormat .emmylua/Graphics.d.lua:319 #1',
+      Raw.Graphics.GetRGBFormat(),
+      'Graphics.GetRGBFormat .emmylua/Graphics.d.lua:319 #1',
       { kind: 'integer' },
     )
   }
   /** Return Graphics RGBA format. */
-  public GetRGBAFormat(): number {
+  public static GetRGBAFormat(): number {
     return SdkReturn.check(
-      this.native.GetRGBAFormat(),
-      'Graphics:GetRGBAFormat .emmylua/Graphics.d.lua:322 #1',
+      Raw.Graphics.GetRGBAFormat(),
+      'Graphics.GetRGBAFormat .emmylua/Graphics.d.lua:322 #1',
       { kind: 'integer' },
     )
   }
   /** Return Graphics RGBA16 format. */
-  public GetRGBA16Format(): number {
+  public static GetRGBA16Format(): number {
     return SdkReturn.check(
-      this.native.GetRGBA16Format(),
-      'Graphics:GetRGBA16Format .emmylua/Graphics.d.lua:325 #1',
+      Raw.Graphics.GetRGBA16Format(),
+      'Graphics.GetRGBA16Format .emmylua/Graphics.d.lua:325 #1',
       { kind: 'integer' },
     )
   }
   /** Return Graphics RGBA float16 format. */
-  public GetRGBAFloat16Format(): number {
+  public static GetRGBAFloat16Format(): number {
     return SdkReturn.check(
-      this.native.GetRGBAFloat16Format(),
-      'Graphics:GetRGBAFloat16Format .emmylua/Graphics.d.lua:328 #1',
+      Raw.Graphics.GetRGBAFloat16Format(),
+      'Graphics.GetRGBAFloat16Format .emmylua/Graphics.d.lua:328 #1',
       { kind: 'integer' },
     )
   }
   /** Return Graphics RGBA float32 format. */
-  public GetRGBAFloat32Format(): number {
+  public static GetRGBAFloat32Format(): number {
     return SdkReturn.check(
-      this.native.GetRGBAFloat32Format(),
-      'Graphics:GetRGBAFloat32Format .emmylua/Graphics.d.lua:331 #1',
+      Raw.Graphics.GetRGBAFloat32Format(),
+      'Graphics.GetRGBAFloat32Format .emmylua/Graphics.d.lua:331 #1',
       { kind: 'integer' },
     )
   }
   /** Return Graphics RG16 format. */
-  public GetRG16Format(): number {
+  public static GetRG16Format(): number {
     return SdkReturn.check(
-      this.native.GetRG16Format(),
-      'Graphics:GetRG16Format .emmylua/Graphics.d.lua:334 #1',
+      Raw.Graphics.GetRG16Format(),
+      'Graphics.GetRG16Format .emmylua/Graphics.d.lua:334 #1',
       { kind: 'integer' },
     )
   }
   /** Return Graphics RG float16 format. */
-  public GetRGFloat16Format(): number {
+  public static GetRGFloat16Format(): number {
     return SdkReturn.check(
-      this.native.GetRGFloat16Format(),
-      'Graphics:GetRGFloat16Format .emmylua/Graphics.d.lua:337 #1',
+      Raw.Graphics.GetRGFloat16Format(),
+      'Graphics.GetRGFloat16Format .emmylua/Graphics.d.lua:337 #1',
       { kind: 'integer' },
     )
   }
   /** Return Graphics RG float32 format. */
-  public GetRGFloat32Format(): number {
+  public static GetRGFloat32Format(): number {
     return SdkReturn.check(
-      this.native.GetRGFloat32Format(),
-      'Graphics:GetRGFloat32Format .emmylua/Graphics.d.lua:340 #1',
+      Raw.Graphics.GetRGFloat32Format(),
+      'Graphics.GetRGFloat32Format .emmylua/Graphics.d.lua:340 #1',
       { kind: 'integer' },
     )
   }
   /** Return Graphics float16 format. */
-  public GetFloat16Format(): number {
+  public static GetFloat16Format(): number {
     return SdkReturn.check(
-      this.native.GetFloat16Format(),
-      'Graphics:GetFloat16Format .emmylua/Graphics.d.lua:343 #1',
+      Raw.Graphics.GetFloat16Format(),
+      'Graphics.GetFloat16Format .emmylua/Graphics.d.lua:343 #1',
       { kind: 'integer' },
     )
   }
   /** Return Graphics float32 format. */
-  public GetFloat32Format(): number {
+  public static GetFloat32Format(): number {
     return SdkReturn.check(
-      this.native.GetFloat32Format(),
-      'Graphics:GetFloat32Format .emmylua/Graphics.d.lua:346 #1',
+      Raw.Graphics.GetFloat32Format(),
+      'Graphics.GetFloat32Format .emmylua/Graphics.d.lua:346 #1',
       { kind: 'integer' },
     )
   }
   /** Return Graphics linear depth format. */
-  public GetLinearDepthFormat(): number {
+  public static GetLinearDepthFormat(): number {
     return SdkReturn.check(
-      this.native.GetLinearDepthFormat(),
-      'Graphics:GetLinearDepthFormat .emmylua/Graphics.d.lua:349 #1',
+      Raw.Graphics.GetLinearDepthFormat(),
+      'Graphics.GetLinearDepthFormat .emmylua/Graphics.d.lua:349 #1',
       { kind: 'integer' },
     )
   }
   /** Return Graphics depth stencil format. */
-  public GetDepthStencilFormat(): number {
+  public static GetDepthStencilFormat(): number {
     return SdkReturn.check(
-      this.native.GetDepthStencilFormat(),
-      'Graphics:GetDepthStencilFormat .emmylua/Graphics.d.lua:352 #1',
+      Raw.Graphics.GetDepthStencilFormat(),
+      'Graphics.GetDepthStencilFormat .emmylua/Graphics.d.lua:352 #1',
       { kind: 'integer' },
     )
   }
   /** Return Graphics readable depth format. */
-  public GetReadableDepthFormat(): number {
+  public static GetReadableDepthFormat(): number {
     return SdkReturn.check(
-      this.native.GetReadableDepthFormat(),
-      'Graphics:GetReadableDepthFormat .emmylua/Graphics.d.lua:355 #1',
+      Raw.Graphics.GetReadableDepthFormat(),
+      'Graphics.GetReadableDepthFormat .emmylua/Graphics.d.lua:355 #1',
       { kind: 'integer' },
     )
   }
   /** Return Graphics format. */
-  public GetFormat(formatName: string): number {
+  public static GetFormat(formatName: string): number {
     return SdkReturn.check(
-      this.native.GetFormat(formatName),
-      'Graphics:GetFormat .emmylua/Graphics.d.lua:359 #1',
+      Raw.Graphics.GetFormat(formatName),
+      'Graphics.GetFormat .emmylua/Graphics.d.lua:359 #1',
       { kind: 'integer' },
     )
   }
   /** Return Graphics maximum bones. */
-  public GetMaxBones(): number {
+  public static GetMaxBones(): number {
     return SdkReturn.check(
-      this.native.GetMaxBones(),
-      'Graphics:GetMaxBones .emmylua/Graphics.d.lua:362 #1',
+      Raw.Graphics.GetMaxBones(),
+      'Graphics.GetMaxBones .emmylua/Graphics.d.lua:362 #1',
       { kind: 'integer' },
     )
   }
@@ -2140,6 +2309,10 @@ export class Graphics {
  * @need implementation: impl-sdk-return-contract
  */
 export class Engine {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): EngineObject {
+    return EngineObject.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.Engine
   private constructor(value: Raw.Engine) {
@@ -2407,6 +2580,10 @@ export class Engine {
  * @need implementation: impl-sdk-return-contract
  */
 export class Localization {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): EngineObject {
+    return EngineObject.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.Localization
   private constructor(value: Raw.Localization) {
@@ -3164,7 +3341,7 @@ export class Network {
   /** Broadcast Network remote event by scene hash. */
   public BroadcastRemoteEventBySceneHash(
     scene: Scene,
-    eventType: ApiMath.StringHash,
+    eventType: StringHash,
     inOrder: boolean,
     eventData?: VariantMap,
   ): void {
@@ -3219,7 +3396,7 @@ export class Network {
   /** Broadcast Network remote event by node hash. */
   public BroadcastRemoteEventByNodeHash(
     node: Node,
-    eventType: ApiMath.StringHash,
+    eventType: StringHash,
     inOrder: boolean,
     eventData?: VariantMap,
   ): void {
@@ -3281,9 +3458,9 @@ export class Network {
   }
   /** Broadcast Network remote event by hash. */
   public BroadcastRemoteEventByHash(
-    eventType: ApiMath.StringHash,
+    eventType: StringHash,
     inOrder: boolean,
-    eventData?: ApiResources.VariantMap,
+    eventData?: VariantMap,
   ): void {
     const [result] = this.native.BroadcastRemoteEvent(eventType.native, inOrder, eventData?.native)
     SdkReturn.check(result, 'Network:BroadcastRemoteEvent .emmylua/Network.d.lua:83 #1', {
@@ -3291,14 +3468,14 @@ export class Network {
     })
   }
   /** Register Network remote event by hash. */
-  public RegisterRemoteEventByHash(eventType: ApiMath.StringHash): void {
+  public RegisterRemoteEventByHash(eventType: StringHash): void {
     const [result] = this.native.RegisterRemoteEvent(eventType.native)
     SdkReturn.check(result, 'Network:RegisterRemoteEvent .emmylua/Network.d.lua:164 #1', {
       kind: 'nil',
     })
   }
   /** Unregister Network remote event by hash. */
-  public UnregisterRemoteEventByHash(eventType: ApiMath.StringHash): void {
+  public UnregisterRemoteEventByHash(eventType: StringHash): void {
     const [result] = this.native.UnregisterRemoteEvent(eventType.native)
     SdkReturn.check(result, 'Network:UnregisterRemoteEvent .emmylua/Network.d.lua:172 #1', {
       kind: 'nil',
@@ -3325,6 +3502,10 @@ export class Network {
  * @need implementation: impl-sdk-return-contract
  */
 export class Console {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): EngineObject {
+    return EngineObject.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.Console
   private constructor(value: Raw.Console) {
@@ -4579,11 +4760,6 @@ export class ClientCloud {
 
   /** 客户端云变量服务，读写当前玩家的数据和场景存档。 */
   public static readonly instance: ClientCloud = ClientCloud.wrap(Raw.clientCloud)
-  /**
-   * 客户端云变量服务的旧入口。
-   * @deprecated 请改用 clientCloud。
-   */
-  public static readonly clientScore: ClientCloud = ClientCloud.wrap(Raw.clientScore)
 }
 
 /**
@@ -5100,6 +5276,10 @@ export class ServerCloudMessage {
  * @need implementation: impl-sdk-return-contract
  */
 export class Connection {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): EngineObject {
+    return EngineObject.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.Connection
   private constructor(value: Raw.Connection) {
@@ -5586,7 +5766,7 @@ export class Connection {
   /** Send Connection remote event by node hash. */
   public SendRemoteEventByNodeHash(
     node: Node,
-    eventType: ApiMath.StringHash,
+    eventType: StringHash,
     inOrder: boolean,
     eventData?: VariantMap,
   ): void {
@@ -5608,9 +5788,9 @@ export class Connection {
   }
   /** Send Connection remote event by hash. */
   public SendRemoteEventByHash(
-    eventType: ApiMath.StringHash,
+    eventType: StringHash,
     inOrder: boolean,
-    eventData?: ApiResources.VariantMap,
+    eventData?: VariantMap,
   ): void {
     const [result] = this.native.SendRemoteEvent(eventType.native, inOrder, eventData?.native)
     SdkReturn.check(result, 'Connection:SendRemoteEvent .emmylua/Connection.d.lua:57 #1', {
@@ -5705,6 +5885,10 @@ export class Controls {
  * @need implementation: impl-sdk-return-contract
  */
 export class Database {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): EngineObject {
+    return EngineObject.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.Database
   private constructor(value: Raw.Database) {
@@ -5783,6 +5967,10 @@ export class Database {
  * @need implementation: impl-sdk-return-contract
  */
 export class DbConnection {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): EngineObject {
+    return EngineObject.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.DbConnection
   private constructor(value: Raw.DbConnection) {
@@ -5894,6 +6082,10 @@ export class DbResult {
  * @need implementation: impl-sdk-return-contract
  */
 export class DebugHud {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): EngineObject {
+    return EngineObject.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.DebugHud
   private constructor(value: Raw.DebugHud) {
@@ -6091,7 +6283,7 @@ export class DebugHud {
     SdkReturn.check(result, 'DebugHud:SetAppStats .emmylua/DebugHud.d.lua:77 #1', { kind: 'nil' })
   }
   /** Set DebugHud variant stats. */
-  public SetVariantStats(label: string, stats: ApiResources.Variant): void {
+  public SetVariantStats(label: string, stats: Variant): void {
     const [result] = this.native.SetAppStats(label, stats.native)
     SdkReturn.check(result, 'DebugHud:SetAppStats .emmylua/DebugHud.d.lua:72 #1', { kind: 'nil' })
   }
@@ -6129,6 +6321,10 @@ export class DebugHud {
  * @need implementation: impl-sdk-return-contract
  */
 export class DownloadManager {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): EngineObject {
+    return EngineObject.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.DownloadManager
   private constructor(value: Raw.DownloadManager) {
@@ -6406,6 +6602,10 @@ export class DownloadManager {
  * @need implementation: impl-sdk-return-contract
  */
 export class DownloadTask {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): RefCounted {
+    return RefCounted.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.DownloadTask
   private constructor(value: Raw.DownloadTask) {
@@ -6455,6 +6655,10 @@ export class DownloadTask {
  * @need implementation: impl-sdk-return-contract
  */
 export class FileSelector {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): EngineObject {
+    return EngineObject.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.FileSelector
   private constructor(value: Raw.FileSelector) {
@@ -6798,6 +7002,10 @@ export class FileSelector {
  * @need implementation: impl-sdk-return-contract
  */
 export class HttpClient {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): RefCounted {
+    return RefCounted.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.HttpClient
   private constructor(value: Raw.HttpClient) {
@@ -6947,6 +7155,10 @@ export class HttpClient {
  * @need implementation: impl-sdk-return-contract
  */
 export class HttpManager {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): EngineObject {
+    return EngineObject.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.HttpManager
   private constructor(value: Raw.HttpManager) {
@@ -7005,6 +7217,10 @@ export class HttpManager {
  * @need implementation: impl-sdk-return-contract
  */
 export class HttpRequest {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): RefCounted {
+    return RefCounted.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.HttpRequest
   private constructor(value: Raw.HttpRequest) {
@@ -7439,12 +7655,12 @@ export class HttpRequest {
     )
   }
   /** Read variant vector from HttpRequest. */
-  public ReadVariantVector(): ReadonlyArray<ApiResources.Variant> {
+  public ReadVariantVector(): ReadonlyArray<Variant> {
     return SdkReturn.check(
       this.native.ReadVariantVector(),
       'HttpRequest:ReadVariantVector .emmylua/HttpRequest.d.lua:149 #1',
       { kind: 'array', element: { kind: 'Variant', classes: ['Variant'] } },
-    ).map((value) => ApiResources.Variant.wrap(value))
+    ).map((value) => Variant.wrap(value))
   }
 }
 
@@ -7563,6 +7779,10 @@ export class HttpResponse {
  * @need implementation: impl-sdk-return-contract
  */
 export class NamedPipe {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): EngineObject {
+    return EngineObject.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.NamedPipe
   private constructor(value: Raw.NamedPipe) {
@@ -8298,16 +8518,16 @@ export class NamedPipe {
     )
   }
   /** Read variant vector from NamedPipe. */
-  public ReadVariantVector(): ReadonlyArray<ApiResources.Variant> {
+  public ReadVariantVector(): ReadonlyArray<Variant> {
     return SdkReturn.check(
       this.native.ReadVariantVector(),
       'NamedPipe:ReadVariantVector .emmylua/NamedPipe.d.lua:137 #1',
       { kind: 'array', element: { kind: 'Variant', classes: ['Variant'] } },
-    ).map((value) => ApiResources.Variant.wrap(value))
+    ).map((value) => Variant.wrap(value))
   }
 
   /** Write variant vector to NamedPipe. */
-  public WriteVariantVector(value: ReadonlyArray<ApiResources.Variant>): boolean {
+  public WriteVariantVector(value: ReadonlyArray<Variant>): boolean {
     return SdkReturn.check(
       this.native.WriteVariantVector(value.map((value) => value.native)),
       'NamedPipe:WriteVariantVector .emmylua/NamedPipe.d.lua:286 #1',
@@ -8348,6 +8568,10 @@ export class NamedPipe {
  * @need implementation: impl-sdk-return-contract
  */
 export class RuntimeDebugger {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): EngineObject {
+    return EngineObject.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.RuntimeDebugger
   private constructor(value: Raw.RuntimeDebugger) {
@@ -8601,6 +8825,10 @@ export class RuntimeDebugger {
  * @need implementation: impl-sdk-return-contract
  */
 export class FontManager {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): EngineObject {
+    return EngineObject.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.FontManager
   private constructor(value: Raw.FontManager) {
@@ -8612,13 +8840,7 @@ export class FontManager {
   }
   /** 返回引擎注册的类型名称。 */
   public GetTypeName(): string {
-    return FontManager.objectTypeName(this.native)
-  }
-  /** @internal */
-  public static objectTypeName(value: Raw.Object): string {
-    return SdkReturn.check(value.GetTypeName(), 'Object:GetTypeName .emmylua/Object.d.lua:14 #1', {
-      kind: 'string',
-    })
+    return EngineObject.objectTypeName(this.native)
   }
 }
 
@@ -8692,12 +8914,23 @@ export interface LoadListener {
   failed(code: string, reason: string): void
 }
 
-/** 云变量中的值。通过 asText、asNumber、asFlag 或 field 按预期类型读取。 */
+/**
+ * 云变量中的标量、记录、数组或 JSON 空值。
+ * @need implementation: impl-sdk-probe
+ */
 export class CloudValue {
   /** @internal */
   public readonly native: unknown
-  private constructor(value: unknown) {
+  private readonly elements?: readonly CloudValue[]
+  private readonly fields?: Readonly<Record<string, CloudValue>>
+  private constructor(
+    value: unknown,
+    elements?: readonly CloudValue[],
+    fields?: Readonly<Record<string, CloudValue>>,
+  ) {
     this.native = value
+    if (elements !== undefined) this.elements = elements
+    if (fields !== undefined) this.fields = fields
   }
   /** @internal */
   public static wrap(value: unknown): CloudValue {
@@ -8719,7 +8952,37 @@ export class CloudValue {
   public static record(values: Readonly<Record<string, CloudValue>>): CloudValue {
     const data: Record<string, unknown> = {}
     for (const [key, entry] of Object.entries(values)) data[key] = entry.native
-    return new CloudValue(data)
+    return new CloudValue(data, undefined, { ...values })
+  }
+  /** 保留数组顺序及 JSON 空值的位置。 */
+  public static array(values: readonly CloudValue[]): CloudValue {
+    return new CloudValue(
+      values.map((v) => v.native),
+      [...values],
+    )
+  }
+  /** 判断是否为 JSON 空值。 */
+  public isNull(): boolean {
+    return this.native === undefined
+  }
+  /** 数组按 TypeScript 的零基下标读取。 */
+  public at(index: number): Option<CloudValue> {
+    return this.asArray().flatMap((items) => Option.fromUndefined(items[index]))
+  }
+  /** 读取数组，保留空数组和空对象的区别。 */
+  public asArray(): Option<readonly CloudValue[]> {
+    if (this.fields !== undefined) return Option.None()
+    if (this.elements !== undefined) return Option.Some(this.elements)
+    if (!Array.isArray(this.native) || this.native.length === 0) return Option.None()
+    return Option.Some(this.native.map((v: unknown) => CloudValue.wrap(v)))
+  }
+  /** 返回记录的全部字段名。 */
+  public keys(): Option<readonly string[]> {
+    if (this.fields !== undefined) return Option.Some(Object.keys(this.fields))
+    if (typeof this.native !== 'object' || this.native === null || this.elements !== undefined)
+      return Option.None()
+    if (Array.isArray(this.native) && this.native.length > 0) return Option.None()
+    return Option.Some(Object.keys(this.native))
   }
   /** 按字符串读取，类型不符时返回 Option.None()。 */
   public asText(): Option<string> {
@@ -8735,10 +8998,12 @@ export class CloudValue {
   }
   /** 从记录中读取指定字段。值不是记录或字段不存在时返回 Option.None()。 */
   public field(key: string): Option<CloudValue> {
-    if (typeof this.native !== 'object' || this.native === null) return Option.None()
-    for (const [name, value] of Object.entries(this.native))
-      if (name === key) return Option.Some(new CloudValue(value))
-    return Option.None()
+    if (this.fields !== undefined) return Option.fromUndefined(this.fields[key])
+    if (typeof this.native !== 'object' || this.native === null || this.elements !== undefined)
+      return Option.None()
+    return Option.fromUndefined((this.native as Record<string, unknown>)[key]).map((value) =>
+      CloudValue.wrap(value),
+    )
   }
 }
 /** Cloud listener service interface. */
@@ -9762,13 +10027,10 @@ export class Score {
     events?: CloudListener,
     ...args: string[]
   ): void {
-    const [result] = Raw.score.world_data_init(
-      map_name.toUndefined(),
-      world_id,
-      player_id.toUndefined(),
-      events === undefined ? undefined : CloudCallbacks.cloudEvents(events),
-      ...args,
-    )
+    const mapName = map_name.toUndefined()
+    const player = player_id.toUndefined()
+    const callbacks = events === undefined ? undefined : CloudCallbacks.cloudEvents(events)
+    const [result] = Raw.score.world_data_init(mapName, world_id, player, callbacks, ...args)
     SdkReturn.check(result, 'score.world_data_init .emmylua/Score.d.lua:464 #1', { kind: 'nil' })
   }
 
@@ -10111,162 +10373,4 @@ export interface QueryListener<T> {
   error(code: number, reason: string): void
   /** 查询超时时触发。 */
   timeout(): void
-}
-
-class CloudCallbacks {
-  private constructor() {}
-  public static archiveInfo(info: Raw.CloudSceneInfo): ArchiveInfo {
-    return { version: info.version, totalBytes: info.totalBytes, chunkCount: info.chunkCount }
-  }
-  public static saveEvents(listener: SaveListener): Raw.CloudSceneSaveEvents {
-    return {
-      ok: (info) => {
-        listener.saved(CloudCallbacks.archiveInfo(info))
-      },
-      error: (code, reason) => {
-        listener.failed(code, reason)
-      },
-    }
-  }
-  public static loadEvents(listener: LoadListener): Raw.CloudSceneLoadEvents {
-    return {
-      ok: (scene, data, info) => {
-        listener.loaded(Scene.wrap(scene), CloudValue.wrap(data), CloudCallbacks.archiveInfo(info))
-      },
-      error: (code, reason) => {
-        listener.failed(code, reason)
-      },
-    }
-  }
-  public static batchCallbacks(events?: CloudListener): [] | [Raw.ScoreEvents] {
-    return events === undefined ? [] : [CloudCallbacks.cloudEvents(events)]
-  }
-  public static cloudEvents(listener: CloudListener): Raw.ScoreEvents {
-    return CloudCallbacks.scoreEvents(listener, (...values) => {
-      listener.ok(...values.map((value) => CloudValue.wrap(value)))
-    })
-  }
-  public static scoreEvents(
-    listener: Pick<CloudListener, 'error' | 'timeout'>,
-    ok: (this: void, ...args: unknown[]) => void,
-  ): Raw.ScoreEvents {
-    return {
-      ok: ok,
-      error: (code, reason) => {
-        listener.error(code, reason)
-      },
-      timeout: () => {
-        listener.timeout()
-      },
-    }
-  }
-  public static readClientCloudRankItem(
-    this: void,
-    item: Raw.ClientCloudRankItem,
-  ): ClientCloudRankItem {
-    return {
-      userId: item.userId,
-      player: item.player,
-      iscore: item.iscore,
-      score: CloudValue.wrap(item.score),
-      sscore: item.sscore,
-    }
-  }
-  public static readServerCloudRankItem(
-    this: void,
-    item: Raw.ServerCloudRankItem,
-  ): ServerCloudRankItem {
-    return {
-      userId: item.userId,
-      player: item.player,
-      score: CloudValue.wrap(item.score),
-      iscore: item.iscore,
-      sscore: item.sscore,
-    }
-  }
-  public static readServerCloudBatchGetResult(
-    this: void,
-    item: Raw.ServerCloudBatchGetResult,
-  ): ServerCloudBatchGetResult {
-    return {
-      userId: item.userId,
-      score: CloudValue.wrap(item.score),
-      iscore: item.iscore,
-      sscore: item.sscore,
-    }
-  }
-  public static readServerCloudMessageItem(
-    this: void,
-    item: Raw.ServerCloudMessageItem,
-  ): ServerCloudMessageItem {
-    return {
-      message_id: item.message_id,
-      key: item.key,
-      value: CloudValue.wrap(item.value),
-      time: Option.fromUndefined(item.time),
-    }
-  }
-  public static readListItem(this: void, item: Raw.ListItem): ListItem {
-    return {
-      user_id: item.user_id,
-      key: item.key,
-      value: CloudValue.wrap(item.value),
-      list_id: item.list_id,
-      time: item.time,
-    }
-  }
-  public static readRankItem(this: void, item: Raw.RankItem): RankItem {
-    return {
-      player: item.player,
-      score: ScoreFields.wrap(item.score),
-      iscore: ScoreFields.wrap(item.iscore),
-      sscore: ScoreFields.wrap(item.sscore),
-    }
-  }
-  public static readMoneyDetail(item: Raw.MoneyDetail): MoneyDetail {
-    return { key: item.key, value: item.value, user_id: item.user_id }
-  }
-  public static readItem(this: void, item: Raw.Item): Item {
-    return {
-      user_id: item.user_id,
-      key: item.key,
-      item_name: item.item_name,
-      expire_type: item.expire_type,
-      expire_time: CloudValue.wrap(item.expire_time),
-      count: item.count,
-      value: CloudValue.wrap(item.value),
-      item_id: item.item_id,
-    }
-  }
-  public static readMessageItem(this: void, item: Raw.MessageItem): MessageItem {
-    return {
-      message_id: item.message_id,
-      src_user_id: item.src_user_id,
-      target_user_id: item.target_user_id,
-      key: item.key,
-      read: item.read,
-      value: CloudValue.wrap(item.value),
-      time: item.time,
-    }
-  }
-  public static queryEvents<T, U>(
-    listener: QueryListener<U>,
-    decode: (this: void, value: T, index: number, rows: readonly T[]) => U,
-  ): Raw.ScoreEvents {
-    return CloudCallbacks.scoreEvents(listener, (...args) => {
-      const values = args[0] as ReadonlyArray<T>
-      listener.ok(values.map((value, index, rows) => decode(value, index, rows)))
-    })
-  }
-  public static sceneSaveOptions(
-    data?: CloudValue,
-    compress?: boolean,
-    blockSize?: number,
-  ): Raw.CloudSceneSaveOptions {
-    const options: Raw.CloudSceneSaveOptions = {}
-    if (data !== undefined) options.data = data.native
-    if (compress !== undefined) options.compress = compress
-    if (blockSize !== undefined) options.blockSize = blockSize
-    return options
-  }
 }

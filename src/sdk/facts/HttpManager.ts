@@ -7,7 +7,7 @@ import type { MakerApiEntry } from '../MakerApiFacts.ts'
 // --- 取消所有进行中的请求
 // ---@return nil
 // --- 获取当前活动的请求数量
-// ---@return integer
+// ---@return integer # Web Runtime: not allowed
 // -- Global functions
 // ---@return HttpManager
 // -- Global variables
@@ -79,7 +79,7 @@ export class SourceFacts {
       documentation: '获取当前活动的请求数量',
       invocation: 'instance',
       declaration: 'HttpManager:GetActiveRequestCount() end',
-      annotations: ['@return integer'],
+      annotations: ['@return integer # Web Runtime: not allowed'],
     },
     {
       source: '.emmylua/HttpManager.d.lua',

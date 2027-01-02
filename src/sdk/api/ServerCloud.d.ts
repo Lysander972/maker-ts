@@ -514,6 +514,7 @@ declare module 'maker/internal' {
      * @param start - 起始位置（1 开始）
      * @param count - 获取数量
      * @param events - 回调表
+     * @luaParameterTypes string,integer,integer,ScoreEvents
      */
     GetRankList(key: string, start: number, count: number, events: ScoreEvents): void
     /**

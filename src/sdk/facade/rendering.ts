@@ -1,10 +1,6 @@
-import * as ApiResources from './resources.js'
-import * as ApiMath from './math.js'
-
-import { Option } from 'static-oop-for-aot'
-import * as Raw from 'maker/internal'
-import { SdkReturn } from './checkSdkReturn.js'
 import {
+  RefCounted,
+  EngineObject,
   Material,
   RenderPath,
   Technique,
@@ -17,8 +13,11 @@ import {
   Model,
   type Skeleton,
   type SurfaceShader,
+  Image,
+  CPUTexture,
+  type Variant,
 } from './resources.js'
-import { Camera, Scene, Zone, type CustomGeometry } from './scene.js'
+
 import {
   BoundingBox,
   IntRect,
@@ -31,7 +30,15 @@ import {
   type Color,
   type Matrix3x4,
   type Quaternion,
+  type Matrix3,
+  type Matrix4,
 } from './math.js'
+
+import { Option } from 'static-oop-for-aot'
+import * as Raw from 'maker/internal'
+import { SdkReturn } from './checkSdkReturn.js'
+
+import { Camera, Scene, Zone, type CustomGeometry } from './scene.js'
 
 /**
  * 管理渲染视口、阴影和渲染质量。
@@ -1685,10 +1692,10 @@ export class Viewport {
    */
   public CaptureRenderTarget(
     targetName: string,
-    callback: (this: void, success: boolean, image: ApiResources.Image) => void,
+    callback: (this: void, success: boolean, image: Image) => void,
   ): void {
     const [result] = this.native.CaptureRenderTarget(targetName, (ok, image) => {
-      callback(ok, ApiResources.Image.wrap(image))
+      callback(ok, Image.wrap(image))
       return undefined
     })
     SdkReturn.check(result, 'Viewport:CaptureRenderTarget .emmylua/Viewport.d.lua:102 #1', {
@@ -1703,10 +1710,10 @@ export class Viewport {
    */
   public CaptureRenderTargetCPU(
     targetName: string,
-    callback: (this: void, success: boolean, image: ApiResources.CPUTexture) => void,
+    callback: (this: void, success: boolean, image: CPUTexture) => void,
   ): void {
     const [result] = this.native.CaptureRenderTargetCPU(targetName, (ok, image) => {
-      callback(ok, ApiResources.CPUTexture.wrap(image))
+      callback(ok, CPUTexture.wrap(image))
       return undefined
     })
     SdkReturn.check(result, 'Viewport:CaptureRenderTargetCPU .emmylua/Viewport.d.lua:107 #1', {
@@ -2056,6 +2063,10 @@ export class RenderSurface {
  * @need implementation: impl-sdk-return-contract
  */
 export class ProceduralGeometry {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): RefCounted {
+    return RefCounted.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.ProceduralGeometry
   private constructor(value: Raw.ProceduralGeometry) {
@@ -2943,6 +2954,10 @@ export class ProceduralGeometry {
  * @need implementation: impl-sdk-return-contract
  */
 export class ComputeBuffer {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): EngineObject {
+    return EngineObject.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.ComputeBuffer
   private constructor(value: Raw.ComputeBuffer) {
@@ -3048,6 +3063,10 @@ export class ComputeBuffer {
  * @need implementation: impl-sdk-return-contract
  */
 export class ComputeDispatch {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): EngineObject {
+    return EngineObject.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.ComputeDispatch
   private constructor(value: Raw.ComputeDispatch) {
@@ -3218,6 +3237,10 @@ export class ComputeDispatch {
  * @need implementation: impl-sdk-return-contract
  */
 export class ComputeReadback {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): EngineObject {
+    return EngineObject.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.ComputeReadback
   private constructor(value: Raw.ComputeReadback) {
@@ -3352,6 +3375,10 @@ export class EnvironmentBakeCache {
  * @need implementation: impl-sdk-return-contract
  */
 export class SpineInstance {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): EngineObject {
+    return EngineObject.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.SpineInstance
   private constructor(value: Raw.SpineInstance) {
@@ -3696,6 +3723,10 @@ export class SpineInstance {
  * @need implementation: impl-sdk-return-contract
  */
 export class SpineBone {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): RefCounted {
+    return RefCounted.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.SpineBone
   private constructor(value: Raw.SpineBone) {
@@ -3868,6 +3899,10 @@ export class SpineBone {
  * @need implementation: impl-sdk-return-contract
  */
 export class SpineSlot {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): RefCounted {
+    return RefCounted.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.SpineSlot
   private constructor(value: Raw.SpineSlot) {
@@ -3941,6 +3976,10 @@ export class SpineSlot {
  * @need implementation: impl-sdk-return-contract
  */
 export class VideoPlayer {
+  /** 通过父类读取同一引擎对象的继承成员。 */
+  public get base(): EngineObject {
+    return EngineObject.wrap(this.native)
+  }
   /** @internal */
   public readonly native: Raw.VideoPlayer
   private constructor(value: Raw.VideoPlayer) {
@@ -4249,7 +4288,7 @@ export class NoiseColorOptions {
     return this
   }
   /** Set NoiseColorOptions scale vector. */
-  public setScaleVector(value: ApiMath.Vector3): this {
+  public setScaleVector(value: Vector3): this {
     this.native.scale = value.native
     return this
   }
@@ -4280,7 +4319,7 @@ export class GradientColorOptions {
   public readonly native: NonNullable<Parameters<Raw.ProceduralGeometry['ApplyGradientColor']>[0]> =
     {}
   /** Set GradientColorOptions axis. */
-  public setAxis(value: ApiMath.Vector3): this {
+  public setAxis(value: Vector3): this {
     this.native.axis = value.native
     return this
   }
@@ -4295,12 +4334,12 @@ export class GradientColorOptions {
     return this
   }
   /** Set GradientColorOptions color from. */
-  public setColorFrom(value: ApiMath.Color): this {
+  public setColorFrom(value: Color): this {
     this.native.colorFrom = value.native
     return this
   }
   /** Set GradientColorOptions color to. */
-  public setColorTo(value: ApiMath.Color): this {
+  public setColorTo(value: Color): this {
     this.native.colorTo = value.native
     return this
   }
@@ -4360,7 +4399,7 @@ export class GrimeOptions {
     return this
   }
   /** Set GrimeOptions ground tint. */
-  public setGroundTint(value: ApiMath.Color): this {
+  public setGroundTint(value: Color): this {
     this.native.groundTint = value.native
     return this
   }
@@ -4412,43 +4451,43 @@ export class ComputeShaderValue {
     return new ComputeShaderValue(value)
   }
   /** 用 Vector2 值构造着色器参数。 */
-  public static Vector2(value: ApiMath.Vector2): ComputeShaderValue {
+  public static Vector2(value: Vector2): ComputeShaderValue {
     return new ComputeShaderValue(value.native)
   }
   /** 用 Vector3 值构造着色器参数。 */
-  public static Vector3(value: ApiMath.Vector3): ComputeShaderValue {
+  public static Vector3(value: Vector3): ComputeShaderValue {
     return new ComputeShaderValue(value.native)
   }
   /** 用 Vector4 值构造着色器参数。 */
-  public static Vector4(value: ApiMath.Vector4): ComputeShaderValue {
+  public static Vector4(value: Vector4): ComputeShaderValue {
     return new ComputeShaderValue(value.native)
   }
   /** 用 Color 值构造着色器参数。 */
-  public static Color(value: ApiMath.Color): ComputeShaderValue {
+  public static Color(value: Color): ComputeShaderValue {
     return new ComputeShaderValue(value.native)
   }
   /** 用 IntVector2 值构造着色器参数。 */
-  public static IntVector2(value: ApiMath.IntVector2): ComputeShaderValue {
+  public static IntVector2(value: IntVector2): ComputeShaderValue {
     return new ComputeShaderValue(value.native)
   }
   /** 用 IntVector3 值构造着色器参数。 */
-  public static IntVector3(value: ApiMath.IntVector3): ComputeShaderValue {
+  public static IntVector3(value: IntVector3): ComputeShaderValue {
     return new ComputeShaderValue(value.native)
   }
   /** 用 Matrix3 值构造着色器参数。 */
-  public static Matrix3(value: ApiMath.Matrix3): ComputeShaderValue {
+  public static Matrix3(value: Matrix3): ComputeShaderValue {
     return new ComputeShaderValue(value.native)
   }
   /** 用 Matrix4 值构造着色器参数。 */
-  public static Matrix4(value: ApiMath.Matrix4): ComputeShaderValue {
+  public static Matrix4(value: Matrix4): ComputeShaderValue {
     return new ComputeShaderValue(value.native)
   }
   /** 用 VectorBuffer 值构造着色器参数。 */
-  public static VectorBuffer(value: ApiResources.VectorBuffer): ComputeShaderValue {
+  public static VectorBuffer(value: VectorBuffer): ComputeShaderValue {
     return new ComputeShaderValue(value.native)
   }
   /** 用 Variant 值构造着色器参数。 */
-  public static Variant(value: ApiResources.Variant): ComputeShaderValue {
+  public static Variant(value: Variant): ComputeShaderValue {
     return new ComputeShaderValue(value.native)
   }
 }

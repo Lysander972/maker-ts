@@ -7,6 +7,8 @@ import { Option } from 'static-oop-for-aot';
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Node {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): ApiResources.Animatable;
     /** 按字符串键保存节点变量。 */
     SetVar(key: string, value: ApiResources.Variant): void;
     /** 按字符串键读取节点上保存的 Variant。 */
@@ -415,6 +417,8 @@ export declare class Node {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Scene {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Omit<Node, 'GetComponent' | 'Load' | 'LoadXML' | 'SaveXML' | 'LoadJSON' | 'SaveJSON'>;
     private constructor();
     /** 设置当前对象的位置。 */
     SetPosition(position: ApiMath.Vector3): void;
@@ -617,6 +621,8 @@ export declare class Scene {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Camera {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Component;
     private constructor();
     /** 远裁剪面距离。 */
     get farClip(): number;
@@ -829,6 +835,8 @@ export declare class Camera {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Light {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Drawable;
     private constructor();
     /** The Light light type. */
     get lightType(): number;
@@ -1245,6 +1253,8 @@ export declare class Light {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Component {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): ApiResources.Animatable;
     private constructor();
     /** 引擎分配的对象编号。 */
     get ID(): number;
@@ -1289,6 +1299,8 @@ export declare class Component {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class StaticModel {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Drawable;
     private constructor();
     /** The StaticModel model. */
     get model(): ApiResources.Model;
@@ -1357,6 +1369,8 @@ export declare class StaticModel {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class AnimatedModel {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): StaticModel;
     private constructor();
     /** The AnimatedModel model. */
     get model(): ApiResources.Model;
@@ -1441,6 +1455,8 @@ export declare class AnimatedModel {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class RigidBody {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Component;
     private constructor();
     /** The RigidBody physics world. */
     get physicsWorld(): PhysicsWorld;
@@ -1693,6 +1709,8 @@ export declare class RigidBody {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class CollisionShape {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Component;
     private constructor();
     /** The CollisionShape physics world. */
     get physicsWorld(): PhysicsWorld;
@@ -1894,6 +1912,8 @@ export declare class CollisionShape {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class PhysicsWorld {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Omit<Component, 'DrawDebugGeometry'>;
     private constructor();
     /** 重力加速度。 */
     get gravity(): ApiMath.Vector3;
@@ -2004,6 +2024,8 @@ export declare class PhysicsWorld {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class AnimationController {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Component;
     private constructor();
     /**
      * Play on AnimationController using name, layer, looped, fadeInTime.
@@ -2103,9 +2125,11 @@ export declare class AnimationController {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class SoundSource {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Component;
     private constructor();
     /** Resource currently assigned to the source. */
-    get sound(): ApiResources.Sound;
+    get sound(): Option<ApiResources.Sound>;
     /** Sound type used for gain grouping. */
     get soundType(): string;
     /** Set sound type for SoundSource. Sound type used for gain grouping. */
@@ -2194,7 +2218,7 @@ export declare class SoundSource {
     /** Set automatic removal after playback completes. */
     SetAutoRemoveMode(mode: number): void;
     /** Return the resource currently assigned to the source. */
-    GetSound(): ApiResources.Sound;
+    GetSound(): Option<ApiResources.Sound>;
     /** Return the source sound type. */
     GetSoundType(): string;
     /** Return the current playback position in seconds. It advances when the mixer processes the source. */
@@ -2246,6 +2270,8 @@ export declare class SoundSource {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Sprite {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Omit<UIElement, 'position' | 'scale' | 'SetPosition' | 'SetScale' | 'GetPosition' | 'GetScale'>;
     private constructor();
     /** 当前位置。 */
     get position(): ApiMath.Vector2;
@@ -2328,6 +2354,8 @@ export declare class Sprite {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Text {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): UISelectable;
     private constructor();
     /** The Text font size. */
     get fontSize(): number;
@@ -2470,6 +2498,8 @@ export declare class Text {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class UIElement {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): ApiResources.Animatable;
     /** Set UIElement var. */
     SetVar(key: string, value: ApiResources.Variant): void;
     /** 按键读取自定义变量。 */
@@ -3064,6 +3094,8 @@ export declare class UIElement {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Octree {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Omit<Component, 'DrawDebugGeometry'>;
     private constructor();
     /** The Octree number of levels. */
     get numLevels(): number;
@@ -3334,6 +3366,8 @@ interface ComponentTypes {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class AimOffset {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Component;
     private constructor();
     /** The AimOffset number of bones. */
     get numBones(): number;
@@ -3430,6 +3464,8 @@ export declare class AimOffset {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class AnimatedSprite2D {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): StaticSprite2D;
     private constructor();
     /** The AnimatedSprite2D speed. */
     get speed(): number;
@@ -3476,6 +3512,8 @@ export declare class AnimatedSprite2D {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class AnimationStateMachine {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Component;
     private constructor();
     /** 对象名称。 */
     get name(): string;
@@ -3580,6 +3618,8 @@ export declare class AnimationStateMachine {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class BillboardSet {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Drawable;
     private constructor();
     /** The BillboardSet material. */
     get material(): ApiResources.Material;
@@ -3662,6 +3702,8 @@ export declare class BillboardSet {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class CascadeParticleSystemInstance {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Component;
     private constructor();
     /** Activate on CascadeParticleSystemInstance using reset. */
     Activate(...options: [reset?: boolean]): void;
@@ -3778,6 +3820,8 @@ export declare class CascadeParticleSystemInstance {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class CharacterComponent {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Component;
     private constructor();
     /** The CharacterComponent rotation speed. */
     get rotationSpeed(): number;
@@ -3906,6 +3950,8 @@ export declare class CharacterComponent {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class CollisionBox2D {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): CollisionShape2D;
     private constructor();
     /** 尺寸或大小。 */
     get size(): ApiMath.Vector2;
@@ -3942,6 +3988,8 @@ export declare class CollisionBox2D {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class CollisionChain2D {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): CollisionShape2D;
     private constructor();
     /** 是否循环执行。 */
     get loop(): boolean;
@@ -3972,6 +4020,8 @@ export declare class CollisionChain2D {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class CollisionCircle2D {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): CollisionShape2D;
     private constructor();
     /** 半径。 */
     get radius(): number;
@@ -3998,6 +4048,8 @@ export declare class CollisionCircle2D {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class CollisionEdge2D {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): CollisionShape2D;
     private constructor();
     /** The CollisionEdge2D vertex1. */
     get vertex1(): ApiMath.Vector2;
@@ -4024,6 +4076,8 @@ export declare class CollisionEdge2D {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class CollisionPolygon2D {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): CollisionShape2D;
     private constructor();
     /** The CollisionPolygon2D vertex count. */
     get vertexCount(): number;
@@ -4046,6 +4100,8 @@ export declare class CollisionPolygon2D {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class CollisionShape2D {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Component;
     private constructor();
     /** 是否仅作为触发器。 */
     get trigger(): boolean;
@@ -4122,6 +4178,8 @@ export declare class CollisionShape2D {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Constraint {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Component;
     private constructor();
     /** The Constraint physics world. */
     get physicsWorld(): PhysicsWorld;
@@ -4250,6 +4308,8 @@ export declare class Constraint {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Constraint2D {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Component;
     private constructor();
     /** The Constraint2D owner body. */
     get ownerBody(): RigidBody2D;
@@ -4278,6 +4338,8 @@ export declare class Constraint2D {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ConstraintDistance2D {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Constraint2D;
     private constructor();
     /** The ConstraintDistance2D owner body anchor. */
     get ownerBodyAnchor(): ApiMath.Vector2;
@@ -4326,6 +4388,8 @@ export declare class ConstraintDistance2D {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ConstraintFriction2D {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Constraint2D;
     private constructor();
     /** The ConstraintFriction2D anchor. */
     get anchor(): ApiMath.Vector2;
@@ -4358,6 +4422,8 @@ export declare class ConstraintFriction2D {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ConstraintGear2D {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Constraint2D;
     private constructor();
     /** The ConstraintGear2D owner constraint. */
     get ownerConstraint(): Constraint2D;
@@ -4390,6 +4456,8 @@ export declare class ConstraintGear2D {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ConstraintMotor2D {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Constraint2D;
     private constructor();
     /** The ConstraintMotor2D linear offset. */
     get linearOffset(): ApiMath.Vector2;
@@ -4438,6 +4506,8 @@ export declare class ConstraintMotor2D {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ConstraintMouse2D {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Constraint2D;
     private constructor();
     /** The ConstraintMouse2D target. */
     get target(): ApiMath.Vector2;
@@ -4478,6 +4548,8 @@ export declare class ConstraintMouse2D {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ConstraintPrismatic2D {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Constraint2D;
     private constructor();
     /** The ConstraintPrismatic2D anchor. */
     get anchor(): ApiMath.Vector2;
@@ -4550,6 +4622,8 @@ export declare class ConstraintPrismatic2D {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ConstraintPulley2D {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Constraint2D;
     private constructor();
     /** The ConstraintPulley2D owner body ground anchor. */
     get ownerBodyGroundAnchor(): ApiMath.Vector2;
@@ -4598,6 +4672,8 @@ export declare class ConstraintPulley2D {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ConstraintRevolute2D {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Constraint2D;
     private constructor();
     /** The ConstraintRevolute2D anchor. */
     get anchor(): ApiMath.Vector2;
@@ -4662,6 +4738,8 @@ export declare class ConstraintRevolute2D {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ConstraintRope2D {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Constraint2D;
     private constructor();
     /** The ConstraintRope2D owner body anchor. */
     get ownerBodyAnchor(): ApiMath.Vector2;
@@ -4694,6 +4772,8 @@ export declare class ConstraintRope2D {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ConstraintWeld2D {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Constraint2D;
     private constructor();
     /** The ConstraintWeld2D anchor. */
     get anchor(): ApiMath.Vector2;
@@ -4726,6 +4806,8 @@ export declare class ConstraintWeld2D {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ConstraintWheel2D {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Constraint2D;
     private constructor();
     /** The ConstraintWheel2D anchor. */
     get anchor(): ApiMath.Vector2;
@@ -4790,6 +4872,8 @@ export declare class ConstraintWheel2D {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class CrowdAgent {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Omit<Component, 'DrawDebugGeometry'>;
     private constructor();
     /** The CrowdAgent target position. */
     get targetPosition(): ApiMath.Vector3;
@@ -4926,6 +5010,8 @@ export declare class CrowdAgent {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class CrowdManager {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Omit<Component, 'DrawDebugGeometry'>;
     private constructor();
     /** The CrowdManager maximum agents. */
     get maxAgents(): number;
@@ -5038,6 +5124,8 @@ export declare class CrowdManager {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class CustomGeometry {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Drawable;
     private constructor();
     /** The CustomGeometry material. */
     get material(): ApiResources.Material;
@@ -5119,6 +5207,8 @@ export declare class CustomGeometry {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class DebugRenderer {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Component;
     private constructor();
     /** Whether line anti alias is enabled for DebugRenderer. */
     get lineAntiAlias(): boolean;
@@ -5187,6 +5277,8 @@ export declare class DebugRenderer {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class DecalSet {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Drawable;
     private constructor();
     /** The DecalSet material. */
     get material(): ApiResources.Material;
@@ -5245,6 +5337,8 @@ export declare class DecalSet {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class DepthOfField {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Component;
     private constructor();
     /** 启用状态。 */
     get enabled(): boolean;
@@ -5325,6 +5419,8 @@ export declare class DepthOfField {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Drawable {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Component;
     private constructor();
     /** The Drawable world bounding box. */
     get worldBoundingBox(): ApiMath.BoundingBox;
@@ -5490,6 +5586,8 @@ export declare class Drawable {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Drawable2D {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Drawable;
     private constructor();
     /** The Drawable2D layer. */
     get layer(): number;
@@ -5514,6 +5612,8 @@ export declare class Drawable2D {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class DynamicNavigationMesh {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): NavigationMesh;
     private constructor();
     /** Whether draw obstacles is enabled for DynamicNavigationMesh. */
     get drawObstacles(): boolean;
@@ -5546,6 +5646,8 @@ export declare class DynamicNavigationMesh {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class FFTWaterSurface {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): WaterSurface;
     private constructor();
     /** Set FFTWaterSurface height. */
     SetHeight(height: number): void;
@@ -5604,6 +5706,8 @@ export declare class FFTWaterSurface {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class GerstnerWaterSurface {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): WaterSurface;
     private constructor();
     /** Set GerstnerWaterSurface height. */
     SetHeight(height: number): void;
@@ -5678,6 +5782,8 @@ export declare class GerstnerWaterSurface {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class GrassField {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Drawable;
     private constructor();
     /** The GrassField material. */
     get material(): ApiResources.Material;
@@ -6035,6 +6141,8 @@ export declare class GrassField {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class IKConstraint {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Component;
     private constructor();
     /** Return IKConstraint stiffness. */
     GetStiffness(): number;
@@ -6055,6 +6163,8 @@ export declare class IKConstraint {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class IKEffector {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Component;
     private constructor();
     /** The IKEffector target node. */
     get targetNode(): Node;
@@ -6131,6 +6241,8 @@ export declare class IKEffector {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class IKSolver {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Omit<Component, 'DrawDebugGeometry'>;
     private constructor();
     /** The IKSolver algorithm. */
     get algorithm(): number;
@@ -6185,6 +6297,8 @@ export declare class IKSolver {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class KawaiiPhysics {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Component;
     private constructor();
     /** The KawaiiPhysics alpha. */
     get alpha(): number;
@@ -6425,6 +6539,8 @@ export declare class KawaiiPhysics {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class KinematicCharacterController {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Component;
     private constructor();
     /** The KinematicCharacterController collision layer. */
     get collisionLayer(): number;
@@ -6545,6 +6661,8 @@ export declare class KinematicCharacterController {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class LocalFogVolume {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Component;
     private constructor();
     /** The LocalFogVolume albedo. */
     get albedo(): ApiMath.Color;
@@ -6617,6 +6735,8 @@ export declare class LocalFogVolume {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class LogicComponent {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Component;
     private constructor();
 }
 /**
@@ -6625,6 +6745,8 @@ export declare class LogicComponent {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class LuaScriptInstance {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Component;
     private constructor();
     /** The LuaScriptInstance script object type. */
     get scriptObjectType(): string;
@@ -6651,6 +6773,8 @@ export declare class LuaScriptInstance {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class MergedStaticModel {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): StaticModel;
     private constructor();
     /** The MergedStaticModel number of sources. */
     get numSources(): number;
@@ -6665,6 +6789,8 @@ export declare class MergedStaticModel {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class NavArea {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Component;
     private constructor();
     /** The NavArea area ID. */
     get areaID(): number;
@@ -6693,6 +6819,8 @@ export declare class NavArea {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Navigable {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Component;
     private constructor();
     /** 是否递归处理子级。 */
     get recursive(): boolean;
@@ -6709,6 +6837,8 @@ export declare class Navigable {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class NavigationMesh {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Omit<Component, 'DrawDebugGeometry'>;
     private constructor();
     /** The NavigationMesh tile size. */
     get tileSize(): number;
@@ -6930,6 +7060,8 @@ export declare class NavigationMesh {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class NetworkPriority {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Component;
     private constructor();
     /** The NetworkPriority base priority. */
     get basePriority(): number;
@@ -6972,6 +7104,8 @@ export declare class NetworkPriority {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Obstacle {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Omit<Component, 'DrawDebugGeometry'>;
     private constructor();
     /** 半径。 */
     get radius(): number;
@@ -6998,6 +7132,8 @@ export declare class Obstacle {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class OffMeshConnection {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Component;
     private constructor();
     /** The OffMeshConnection end point. */
     get endPoint(): Node;
@@ -7046,6 +7182,8 @@ export declare class OffMeshConnection {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Paintable {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Component;
     private constructor();
     /** The Paintable paint resolution. */
     get paintResolution(): number;
@@ -7078,6 +7216,8 @@ export declare class Paintable {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ParticleEmitter {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): BillboardSet;
     private constructor();
     /** The ParticleEmitter effect. */
     get effect(): ApiResources.ParticleEffect;
@@ -7134,6 +7274,8 @@ export declare class ParticleEmitter {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ParticleEmitter2D {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Drawable2D;
     private constructor();
     /** The ParticleEmitter2D effect. */
     get effect(): ApiResources.ParticleEffect2D;
@@ -7174,6 +7316,8 @@ export declare class ParticleEmitter2D {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class PhysicsWorld2D {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Component;
     private constructor();
     /** 是否参与更新。 */
     get updateEnabled(): boolean;
@@ -7306,6 +7450,8 @@ export declare class PhysicsWorld2D {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class PlaneWaterSurface {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): WaterSurface;
     private constructor();
     /** Set PlaneWaterSurface height. */
     SetHeight(height: number): void;
@@ -7318,6 +7464,8 @@ export declare class PlaneWaterSurface {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class PrefabReference {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Component;
     private constructor();
     /** Loaded prefab resource; change the reference with SetPrefab. */
     get prefab(): ApiResources.PrefabResource;
@@ -7346,6 +7494,8 @@ export declare class PrefabReference {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ProceduralSky {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Component;
     private constructor();
     /** The ProceduralSky sky top color. */
     get skyTopColor(): ApiMath.Color;
@@ -7514,6 +7664,8 @@ export declare class ProceduralSky {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class RaycastVehicle {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): LogicComponent;
     private constructor();
     /** The RaycastVehicle RIGHT UP FORWARD. */
     get RIGHT_UP_FORWARD(): ApiMath.IntVector3;
@@ -7642,6 +7794,8 @@ export declare class RaycastVehicle {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Renderer2D {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Drawable;
     private constructor();
     /** Add Renderer2D drawable. */
     AddDrawable(drawable: Drawable2D): void;
@@ -7656,6 +7810,8 @@ export declare class Renderer2D {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class RibbonTrail {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Drawable;
     private constructor();
     /** The RibbonTrail material. */
     get material(): ApiResources.Material;
@@ -7786,6 +7942,8 @@ export declare class RibbonTrail {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class RigidBody2D {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Component;
     private constructor();
     /** The RigidBody2D body type. */
     get bodyType(): number;
@@ -7918,6 +8076,8 @@ export declare class RigidBody2D {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class SkinTextureBuffer {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Component;
     private constructor();
     /** The SkinTextureBuffer skin texture. */
     get skinTexture(): ApiResources.Texture2D;
@@ -7930,6 +8090,8 @@ export declare class SkinTextureBuffer {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class SkyAtmosphere {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Component;
     private constructor();
     /** Whether render sky is enabled for SkyAtmosphere. */
     get renderSky(): boolean;
@@ -8162,6 +8324,8 @@ export declare class SkyAtmosphere {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class SkyLightCapture {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Component;
     private constructor();
     /** Whether include clouds is enabled for SkyLightCapture. */
     get includeClouds(): boolean;
@@ -8297,6 +8461,8 @@ export declare class SkyLightCapture {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Skybox {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): StaticModel;
     private constructor();
 }
 /**
@@ -8305,6 +8471,8 @@ export declare class Skybox {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class SoundListener {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Component;
     private constructor();
 }
 /**
@@ -8313,6 +8481,8 @@ export declare class SoundListener {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class SoundSource3D {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): SoundSource;
     private constructor();
     /** Near distance in world units. */
     get nearDistance(): number;
@@ -8396,6 +8566,8 @@ export declare class SoundSource3D {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class SplinePath {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Component;
     private constructor();
     /** The SplinePath interpolation mode. */
     get interpolationMode(): number;
@@ -8446,6 +8618,8 @@ export declare class SplinePath {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class StaticModelGroup {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): StaticModel;
     private constructor();
     /** The StaticModelGroup number of instance nodes. */
     get numInstanceNodes(): number;
@@ -8466,6 +8640,8 @@ export declare class StaticModelGroup {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class StaticModelMerger {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Component;
     private constructor();
     /** The StaticModelMerger cell size. */
     get cellSize(): number;
@@ -8520,6 +8696,8 @@ export declare class StaticModelMerger {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class StaticSprite2D {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Drawable2D;
     private constructor();
     /** The StaticSprite2D sprite. */
     get sprite(): ApiResources.Sprite2D;
@@ -8642,6 +8820,8 @@ export declare class StaticSprite2D {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class StretchableSprite2D {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): StaticSprite2D;
     private constructor();
     /** The StretchableSprite2D border. */
     get border(): ApiMath.IntRect;
@@ -8658,6 +8838,8 @@ export declare class StretchableSprite2D {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Terrain {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Component;
     private constructor();
     /** The Terrain patch size. */
     get patchSize(): number;
@@ -8874,6 +9056,8 @@ export declare class Terrain {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class TerrainPatch {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Drawable;
     private constructor();
     /** The TerrainPatch geometry. */
     get geometry(): ApiResources.Geometry;
@@ -8946,6 +9130,8 @@ export declare class TerrainPatch {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Text3D {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Drawable;
     private constructor();
     /** The Text3D font. */
     get font(): ApiResources.Font;
@@ -9144,6 +9330,8 @@ export declare class Text3D {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class TileMap2D {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Component;
     private constructor();
     /** The TileMap2D tmx file. */
     get tmxFile(): ApiResources.TmxFile2D;
@@ -9179,6 +9367,8 @@ export declare class TileMap2D {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class TileMapLayer2D {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Component;
     private constructor();
     /** The TileMapLayer2D draw order. */
     get drawOrder(): number;
@@ -9235,6 +9425,8 @@ export declare class TileMapLayer2D {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class UIComponent {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Component;
     private constructor();
     /** The UIComponent root. */
     get root(): UIElement;
@@ -9259,6 +9451,8 @@ export declare class UIComponent {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class VolumetricCloud {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Component;
     private constructor();
     /** The VolumetricCloud layer bottom altitude. */
     get layerBottomAltitude(): number;
@@ -9606,6 +9800,8 @@ export declare class VolumetricCloud {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class VoxelAssembly {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Component;
     private constructor();
     /** The VoxelAssembly volume count. */
     get volumeCount(): number;
@@ -9739,6 +9935,8 @@ export declare class VoxelAssembly {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class VoxelCharacterController {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Component;
     private constructor();
     /** Character collision category bits; default 1. With mask 0xffffffff, defaults bypass volume layer/mask checks. */
     get collisionLayer(): number;
@@ -9930,6 +10128,8 @@ export declare class VoxelCharacterController {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class VoxelConstraint {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Component;
     private constructor();
     /** The VoxelConstraint constraint type. */
     get constraintType(): number;
@@ -10148,6 +10348,8 @@ export declare class VoxelConstraint {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class VoxelPhysicsWorld {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Component;
     private constructor();
     /** Whether dda rendering is enabled for VoxelPhysicsWorld. */
     get ddaRenderingEnabled(): boolean;
@@ -10848,6 +11050,8 @@ export declare class VoxelPhysicsWorld {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class VoxelRollingContact {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Component;
     private constructor();
     /** The VoxelRollingContact volume. */
     get volume(): VoxelVolume;
@@ -10960,6 +11164,8 @@ export declare class VoxelRollingContact {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class VoxelVehicle {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Component;
     private constructor();
     /** The VoxelVehicle maximum drive force. */
     get maxDriveForce(): number;
@@ -11084,6 +11290,8 @@ export declare class VoxelVehicle {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class VoxelVolume {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Component;
     private constructor();
     /** The VoxelVolume client body mode. */
     get clientBodyMode(): number;
@@ -11594,6 +11802,8 @@ export declare class VoxelVolume {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class WaterBody {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Component;
     private constructor();
     /** Set WaterBody bounds. */
     SetBounds(minimum: ApiMath.Vector3, maximum: ApiMath.Vector3): void;
@@ -11668,6 +11878,8 @@ export declare class WaterBody {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class WaterSurface {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Component;
     private constructor();
     /** Sample WaterSurface surface. */
     SampleSurface(worldPosition: ApiMath.Vector3, time: number): ApiResources.WaterSurfaceSample;
@@ -11678,6 +11890,8 @@ export declare class WaterSurface {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class WaterWorld {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Component;
     private constructor();
     /** Return WaterWorld time. */
     GetTime(): number;
@@ -11692,6 +11906,8 @@ export declare class WaterWorld {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class WorldPartitionCell {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Component;
     private constructor();
     /** The WorldPartitionCell pending count. */
     get pendingCount(): number;
@@ -11714,6 +11930,8 @@ export declare class WorldPartitionCell {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class WorldPartitionComponent {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Component;
     private constructor();
     /** The WorldPartitionComponent number of grid levels. */
     get numGridLevels(): number;
@@ -11770,6 +11988,8 @@ export declare class WorldPartitionComponent {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Zone {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Drawable;
     private constructor();
     /** The Zone bounding box. */
     get boundingBox(): ApiMath.BoundingBox;
@@ -12291,20 +12511,8 @@ export declare class Zone {
     SetAmbientColor(color: ApiMath.Color): void;
     /** Set Zone fog color. */
     SetFogColor(color: ApiMath.Color): void;
-    /** Deprecated. Use SetDepthFogDensity (same value). */
-    SetFogDensity(density: number): void;
-    /** Deprecated. Use SetDepthFogStart (same value). */
-    SetFogStart(start: number): void;
-    /** Deprecated. Use SetDepthFogEnd (same value). */
-    SetFogEnd(end_: number): void;
-    /** Deprecated. Use SetHeightFogHeight (same value). */
-    SetFogHeight(height: number): void;
-    /** Deprecated. Use SetHeightFogFalloff(scale * 100): heightFogFalloff is 100x fogHeightScale. */
-    SetFogHeightScale(scale: number): void;
     /** Set Zone priority. */
     SetPriority(priority: number): void;
-    /** Deprecated. Use SetHeightFogEnable (same value). */
-    SetHeightFog(enable: boolean): void;
     /** Set Zone sky fog intensity. */
     SetSkyFogIntensity(value: number): void;
     /** Set Zone override. */
@@ -12554,20 +12762,8 @@ export declare class Zone {
     GetAmbientEndColor(): ApiMath.Color;
     /** Return Zone fog color. */
     GetFogColor(): ApiMath.Color;
-    /** Deprecated. Use GetDepthFogDensity (same value). */
-    GetFogDensity(): number;
-    /** Deprecated. Use GetDepthFogStart (same value). */
-    GetFogStart(): number;
-    /** Deprecated. Use GetDepthFogEnd (same value). */
-    GetFogEnd(): number;
-    /** Deprecated. Use GetHeightFogHeight (same value). */
-    GetFogHeight(): number;
-    /** Deprecated. Use GetHeightFogFalloff() / 100: heightFogFalloff is 100x fogHeightScale. */
-    GetFogHeightScale(): number;
     /** Return Zone priority. */
     GetPriority(): number;
-    /** Deprecated. Use GetHeightFogEnable (same value). */
-    GetHeightFog(): boolean;
     /** Return Zone sky fog intensity. */
     GetSkyFogIntensity(): number;
     /** Return Zone override. */
@@ -13131,5 +13327,35 @@ export declare class InstanceShaderValue {
     static IntVector2(value: ApiMath.IntVector2): InstanceShaderValue;
     /** 用 IntVector3 值构造着色器参数。 */
     static IntVector3(value: ApiMath.IntVector3): InstanceShaderValue;
+}
+/**
+ * 支持选中状态的界面元素。
+ * @need implementation: impl-sdk-option-boundary
+ * @need implementation: impl-sdk-return-contract
+ */
+export declare class UISelectable {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): UIElement;
+    private constructor();
+    /** The UISelectable selection color. */
+    get selectionColor(): ApiMath.Color;
+    /** Set the UISelectable selection color. */
+    set selectionColor(value: ApiMath.Color);
+    /** The UISelectable hover color. */
+    get hoverColor(): ApiMath.Color;
+    /** Set the UISelectable hover color. */
+    set hoverColor(value: ApiMath.Color);
+    /** Set UISelectable selection color. */
+    SetSelectionColor(color: ApiMath.Color): void;
+    /** Set UISelectable hover color. */
+    SetHoverColor(color: ApiMath.Color): void;
+    /** Return UISelectable selection color. */
+    GetSelectionColor(): ApiMath.Color;
+    /** Return UISelectable hover color. */
+    GetHoverColor(): ApiMath.Color;
+    /** 创建使用默认参数的 UISelectable。 */
+    static construct(): UISelectable;
+    /** 创建使用默认参数的 UISelectable。 */
+    static create(): UISelectable;
 }
 export {};

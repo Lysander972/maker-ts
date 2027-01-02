@@ -44,12 +44,20 @@ declare module 'maker/internal' {
     ): LuaMultiReturn<[undefined]>
   }
   const Viewport: {
+    /** @luaParameterTypes Scene,Camera,RenderPath */
     (scene: Scene, camera: Camera, renderPath?: RenderPath): Viewport
+    /** @luaParameterTypes Scene,Camera,IntRect,RenderPath */
     (scene: Scene, camera: Camera, rect: IntRect, renderPath?: RenderPath): Viewport
     (): Viewport
-    /** @noSelf */
+    /**
+     * @luaParameterTypes Scene,Camera,RenderPath
+     * @noSelf
+     */
     'new'(scene: Scene, camera: Camera, renderPath?: RenderPath): Viewport
-    /** @noSelf */
+    /**
+     * @luaParameterTypes Scene,Camera,IntRect,RenderPath
+     * @noSelf
+     */
     'new'(scene: Scene, camera: Camera, rect: IntRect, renderPath?: RenderPath): Viewport
     /** @noSelf */
     'new'(): Viewport

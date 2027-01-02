@@ -43,9 +43,13 @@ declare module 'maker/internal' {
     UpdatePlanes(): LuaMultiReturn<[undefined]>
   }
   const Frustum: {
+    /** @luaParameterTypes Frustum */
     (frustum: Frustum): Frustum
     (): Frustum
-    /** @noSelf */
+    /**
+     * @luaParameterTypes Frustum
+     * @noSelf
+     */
     'new'(frustum: Frustum): Frustum
     /** @noSelf */
     'new'(): Frustum

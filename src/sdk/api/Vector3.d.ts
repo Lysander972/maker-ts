@@ -45,17 +45,29 @@ declare module 'maker/internal' {
     ToString(): string
   }
   const Vector3: {
+    /** @luaParameterTypes Vector3 */
     (vector: Vector3): Vector3
+    /** @luaParameterTypes Vector2,number */
     (vector: Vector2, z: number): Vector3
+    /** @luaParameterTypes Vector2 */
     (vector: Vector2): Vector3
     (x: number, y: number, z: number): Vector3
     (x: number, y: number): Vector3
     (): Vector3
-    /** @noSelf */
+    /**
+     * @luaParameterTypes Vector3
+     * @noSelf
+     */
     'new'(vector: Vector3): Vector3
-    /** @noSelf */
+    /**
+     * @luaParameterTypes Vector2,number
+     * @noSelf
+     */
     'new'(vector: Vector2, z: number): Vector3
-    /** @noSelf */
+    /**
+     * @luaParameterTypes Vector2
+     * @noSelf
+     */
     'new'(vector: Vector2): Vector3
     /** @noSelf */
     'new'(x: number, y: number, z: number): Vector3
@@ -89,12 +101,20 @@ declare module 'maker/internal' {
     Length(): number
   }
   const IntVector3: {
+    /** @luaParameterTypes integer,integer,integer */
     (x: number, y: number, z: number): IntVector3
+    /** @luaParameterTypes IntVector3 */
     (rhs: IntVector3): IntVector3
     (): IntVector3
-    /** @noSelf */
+    /**
+     * @luaParameterTypes integer,integer,integer
+     * @noSelf
+     */
     'new'(x: number, y: number, z: number): IntVector3
-    /** @noSelf */
+    /**
+     * @luaParameterTypes IntVector3
+     * @noSelf
+     */
     'new'(rhs: IntVector3): IntVector3
     /** @noSelf */
     'new'(): IntVector3

@@ -7,12 +7,13 @@ import ts from 'typescript'
 import { MakerPublicApi } from './maker-public.ts'
 import { UiPatches } from './maker-ui-patches.ts'
 import patches from './maker-ui-patches.json' with { type: 'json' }
-import { UiContract, input, raw } from './maker-ui-contract.ts'
+import { UiContract, input, raw, kit } from './maker-ui-contract.ts'
 
 /**
  * @need verification: verification-author-types
  */
-const root = 'workspaces/maker-empty-sdk/'
+const files = kit.files
+const audit = MakerPublicApi.scan(files)
 class UiDeclarationCheck {
   private constructor() {}
   public static differences(edit: (file: string, text: string) => string) {
@@ -23,8 +24,11 @@ class UiDeclarationCheck {
     ]
     const labels = new Map<number, string>()
     const check = (label: string, condition: string) => {
-      labels.set(lines.length, label)
-      lines.push('type Case' + lines.length + ' = Check<' + condition + '>')
+      const declaration = 'type Case' + lines.length + ' = Check<' + condition + '>'
+      for (const line of declaration.split('\n')) {
+        labels.set(lines.length, label)
+        lines.push(line)
+      }
     }
     lines.push(
       'declare const page: MakerUiInstance',
@@ -98,7 +102,7 @@ class UiDeclarationCheck {
 }
 
 test('Maker UI declarations match all exported component inputs and event signatures', () => {
-  assert.equal(input.version, readFileSync(root + 'version.txt', 'utf8').trim())
+  assert.equal(input.version, MakerFacts.data.sourceVersion)
   assert.deepEqual(
     UiDeclarationCheck.differences((_, text) => text),
     [],
@@ -152,19 +156,7 @@ test('official repairs, changed definitions and duplicate patches are identified
 })
 
 test('all engine parameter annotations agree with the registered exceptions and generated declarations', () => {
-  const files = new Map<string, string>()
-  for (const name of readdirSync(root + '.emmylua', { recursive: true, encoding: 'utf8' })) {
-    if (!name.endsWith('.d.lua')) continue
-    const path = '.emmylua/' + name.replaceAll('\\', '/')
-    files.set(path, readFileSync(root + path, 'utf8').replaceAll('\r\n', '\n'))
-  }
-  const result = MakerPublicApi.scan(files)
-  UiPatches.checkParameters(result.findings)
-  const baseline: ReturnType<typeof MakerPublicApi.scan> = JSON.parse(
-    readFileSync(root + 'public.json', 'utf8'),
-  )
-  for (const [path, hash] of Object.entries(result.hashes))
-    assert.equal(hash, baseline.hashes[path], path)
+  UiPatches.checkParameters(audit.findings)
   const actual = new Map<string, Set<string>>()
   for (const path of readdirSync('src/sdk/api').filter((name) => name.endsWith('.d.ts'))) {
     const file = ts.createSourceFile(
@@ -219,9 +211,6 @@ test('all engine parameter annotations agree with the registered exceptions and 
 test('an upgrade reports retired UI and engine patches together', () => {
   const updated = structuredClone(raw)
   updated.schema.Widget!.backgroundFit = ['fill', 'contain', 'cover', 'none', 'sliced']
-  const audit: ReturnType<typeof MakerPublicApi.scan> = JSON.parse(
-    readFileSync(root + 'public.json', 'utf8'),
-  )
   assert.throws(
     () =>
       UiPatches.verifyInstalled(

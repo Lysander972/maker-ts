@@ -10,12 +10,20 @@ declare module 'maker/internal' {
     Interpolate(next: ColorFrame, time: number): Color
   }
   const ColorFrame: {
+    /** @luaParameterTypes Color */
     (color: Color): ColorFrame
+    /** @luaParameterTypes Color,number */
     (color: Color, time: number): ColorFrame
     (): ColorFrame
-    /** @noSelf */
+    /**
+     * @luaParameterTypes Color
+     * @noSelf
+     */
     'new'(color: Color): ColorFrame
-    /** @noSelf */
+    /**
+     * @luaParameterTypes Color,number
+     * @noSelf
+     */
     'new'(color: Color, time: number): ColorFrame
     /** @noSelf */
     'new'(): ColorFrame

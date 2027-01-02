@@ -1,6 +1,6 @@
 # Maker Lua 接口声明问题
 
-核对版本为 Maker Dev Kit `20261211-031648`。下列路径相对于 `workspaces/maker-empty/urhox-libs/UI/`。行号对应这个版本。升级时由运行时测试重新读取源文件并比对版本、字段和实现。
+核对版本为 Maker Dev Kit `20261211-031648`。下列路径相对于 官方开发包内的 `urhox-libs/UI/`。行号对应这个版本。升级时由运行时测试重新读取源文件并比对版本、字段和实现。
 
 | 接口 | 官方声明和实现差异 | 影响 |
 | --- | --- | --- |
@@ -36,7 +36,7 @@
 
 ## 检查和补丁
 
-`pnpm run sync-ui` 从本机 Maker 读取原始资料，核对补丁和输入后更新对应的 TSX 声明。`pnpm run sync-sdk` 从 SDK 生成引擎声明。`pnpm run test:static` 对照版本锁、原始声明和交付类型。运行时 CI 还对照本机 `workspaces/maker-empty/`。官方版本 `20261211-031648` 与 `20261219-110454` 在此次扫描的 539 份 Lua 和 Markdown 文件中内容相同。
+`pnpm run sync-ui` 从锁定的官方开发包读取原始资料，核对补丁和输入后更新对应的 TSX 声明。`pnpm run sync-sdk` 从 SDK 生成引擎声明。`pnpm run test:static` 对照版本锁、原始声明和交付类型。官方版本 `20261211-031648` 与 `20261219-110454` 在此次扫描的 539 份 Lua 和 Markdown 文件中内容相同。
 
 [临时补丁注册表](test/maker-ui-patches.json) 按来源和成员登记原值、修正和依据。升级先核对原始输入。出现「可淘汰」时删除对应记录，出现「复核」时对照新的官方定义。更换快照不会自动接受差异。
 
@@ -75,7 +75,7 @@
 
 ## 运行时属性和回调
 
-程序对照了 3611 处属性访问。逐条位置见 [运行时使用清单](workspaces/maker-empty-sdk/ui-uses.json)。`missing` 中的 187 项指运行时源码访问、Props 和 Inspector 均未登记的名字，包含主题默认值、组件内部状态及上方已补齐的 Spine 字段。下表按组件列出，便于升级复核。
+程序对照了 3611 处属性访问。[MakerPublicApi.scanUiUses](test/maker-public.ts) 从开发包原文提取逐条位置。`missing` 中的 187 项指运行时源码访问、Props 和 Inspector 均未登记的名字，包含主题默认值、组件内部状态及上方已补齐的 Spine 字段。下表按组件列出，便于升级复核。
 
 - **Accordion**　`collapsedTextColor`、`contentBgColor`、`expandedTextColor`、`fontWeight`
 - **Alert**　`borderOpacity`、`fontWeight`、`titleGap`

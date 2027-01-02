@@ -4,6 +4,7 @@ declare module 'maker/internal' {
   const Shop: {
     /**
      * @param userId - Maker user ID
+     * @luaParameterTypes integer,fun(result: ShopUserOrdersResult)
      * @noSelf
      */
     getUserOrders(

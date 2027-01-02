@@ -1855,6 +1855,7 @@ declare module 'maker/internal' {
     functionOrFunctionName:
       ((this: void, eventType: StringHash | string, eventData: VariantMap) => void) | string,
   ): void
+  /** @luaParameterTypes Object,"AnimationAllStoppingEvent",fun(eventType: StringHash|string, eventData: AnimationAllStoppingEventEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'AnimationAllStoppingEvent',
@@ -1864,6 +1865,7 @@ declare module 'maker/internal' {
       eventData: AnimationAllStoppingEventEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"AnimationControllerPostUpdate",fun(eventType: StringHash|string, eventData: AnimationControllerPostUpdateEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'AnimationControllerPostUpdate',
@@ -1873,6 +1875,7 @@ declare module 'maker/internal' {
       eventData: AnimationControllerPostUpdateEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"AnimationControllerPreUpdate",fun(eventType: StringHash|string, eventData: AnimationControllerPreUpdateEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'AnimationControllerPreUpdate',
@@ -1882,6 +1885,7 @@ declare module 'maker/internal' {
       eventData: AnimationControllerPreUpdateEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"AnimationFinished",fun(eventType: StringHash|string, eventData: AnimationFinishedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'AnimationFinished',
@@ -1891,6 +1895,7 @@ declare module 'maker/internal' {
       eventData: AnimationFinishedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"AnimationFinishedEventEx",fun(eventType: StringHash|string, eventData: AnimationFinishedEventExEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'AnimationFinishedEventEx',
@@ -1900,6 +1905,7 @@ declare module 'maker/internal' {
       eventData: AnimationFinishedEventExEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"AnimationSuppressedEvent",fun(eventType: StringHash|string, eventData: AnimationSuppressedEventEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'AnimationSuppressedEvent',
@@ -1909,6 +1915,7 @@ declare module 'maker/internal' {
       eventData: AnimationSuppressedEventEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"AnimationTrigger",fun(eventType: StringHash|string, eventData: AnimationTriggerEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'AnimationTrigger',
@@ -1918,6 +1925,7 @@ declare module 'maker/internal' {
       eventData: AnimationTriggerEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"AnimationUpdate",fun(eventType: StringHash|string, eventData: AnimationUpdateEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'AnimationUpdate',
@@ -1927,6 +1935,7 @@ declare module 'maker/internal' {
       eventData: AnimationUpdateEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"AppDidEnterBackground",fun(eventType: StringHash|string, eventData: AppDidEnterBackgroundEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'AppDidEnterBackground',
@@ -1936,6 +1945,7 @@ declare module 'maker/internal' {
       eventData: AppDidEnterBackgroundEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"AppDidEnterForebackground",fun(eventType: StringHash|string, eventData: AppDidEnterForebackgroundEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'AppDidEnterForebackground',
@@ -1945,6 +1955,7 @@ declare module 'maker/internal' {
       eventData: AppDidEnterForebackgroundEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"AppLowMemory",fun(eventType: StringHash|string, eventData: AppLowMemoryEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'AppLowMemory',
@@ -1954,6 +1965,7 @@ declare module 'maker/internal' {
       eventData: AppLowMemoryEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"AppTerminating",fun(eventType: StringHash|string, eventData: AppTerminatingEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'AppTerminating',
@@ -1963,6 +1975,7 @@ declare module 'maker/internal' {
       eventData: AppTerminatingEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"AppWillEnterBackground",fun(eventType: StringHash|string, eventData: AppWillEnterBackgroundEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'AppWillEnterBackground',
@@ -1972,6 +1985,7 @@ declare module 'maker/internal' {
       eventData: AppWillEnterBackgroundEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"AppWillEnterForeground",fun(eventType: StringHash|string, eventData: AppWillEnterForegroundEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'AppWillEnterForeground',
@@ -1981,6 +1995,7 @@ declare module 'maker/internal' {
       eventData: AppWillEnterForegroundEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"AsyncExecFinished",fun(eventType: StringHash|string, eventData: AsyncExecFinishedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'AsyncExecFinished',
@@ -1990,6 +2005,7 @@ declare module 'maker/internal' {
       eventData: AsyncExecFinishedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"AsyncLoadFinished",fun(eventType: StringHash|string, eventData: AsyncLoadFinishedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'AsyncLoadFinished',
@@ -1999,6 +2015,7 @@ declare module 'maker/internal' {
       eventData: AsyncLoadFinishedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"AsyncLoadProgress",fun(eventType: StringHash|string, eventData: AsyncLoadProgressEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'AsyncLoadProgress',
@@ -2008,6 +2025,7 @@ declare module 'maker/internal' {
       eventData: AsyncLoadProgressEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"AttributeAnimationAdded",fun(eventType: StringHash|string, eventData: AttributeAnimationAddedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'AttributeAnimationAdded',
@@ -2017,6 +2035,7 @@ declare module 'maker/internal' {
       eventData: AttributeAnimationAddedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"AttributeAnimationRemoved",fun(eventType: StringHash|string, eventData: AttributeAnimationRemovedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'AttributeAnimationRemoved',
@@ -2026,6 +2045,7 @@ declare module 'maker/internal' {
       eventData: AttributeAnimationRemovedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"AttributeAnimationUpdate",fun(eventType: StringHash|string, eventData: AttributeAnimationUpdateEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'AttributeAnimationUpdate',
@@ -2035,6 +2055,7 @@ declare module 'maker/internal' {
       eventData: AttributeAnimationUpdateEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"BeforeBeginFrame",fun(eventType: StringHash|string, eventData: BeforeBeginFrameEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'BeforeBeginFrame',
@@ -2044,6 +2065,7 @@ declare module 'maker/internal' {
       eventData: BeforeBeginFrameEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"BeforeRestartGame",fun(eventType: StringHash|string, eventData: BeforeRestartGameEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'BeforeRestartGame',
@@ -2053,6 +2075,7 @@ declare module 'maker/internal' {
       eventData: BeforeRestartGameEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"BeginAllViewRender",fun(eventType: StringHash|string, eventData: BeginAllViewRenderEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'BeginAllViewRender',
@@ -2062,11 +2085,13 @@ declare module 'maker/internal' {
       eventData: BeginAllViewRenderEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"BeginFrame",fun(eventType: StringHash|string, eventData: BeginFrameEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'BeginFrame',
     callback: (this: void, eventType: StringHash | string, eventData: BeginFrameEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"BeginRendering",fun(eventType: StringHash|string, eventData: BeginRenderingEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'BeginRendering',
@@ -2076,6 +2101,7 @@ declare module 'maker/internal' {
       eventData: BeginRenderingEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"BeginReplayFrame",fun(eventType: StringHash|string, eventData: BeginReplayFrameEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'BeginReplayFrame',
@@ -2085,6 +2111,7 @@ declare module 'maker/internal' {
       eventData: BeginReplayFrameEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"BeginViewRender",fun(eventType: StringHash|string, eventData: BeginViewRenderEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'BeginViewRender',
@@ -2094,6 +2121,7 @@ declare module 'maker/internal' {
       eventData: BeginViewRenderEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"BeginViewUpdate",fun(eventType: StringHash|string, eventData: BeginViewUpdateEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'BeginViewUpdate',
@@ -2103,6 +2131,7 @@ declare module 'maker/internal' {
       eventData: BeginViewUpdateEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"BoneHierarchyCreated",fun(eventType: StringHash|string, eventData: BoneHierarchyCreatedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'BoneHierarchyCreated',
@@ -2112,6 +2141,7 @@ declare module 'maker/internal' {
       eventData: BoneHierarchyCreatedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"ChangeLanguage",fun(eventType: StringHash|string, eventData: ChangeLanguageEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'ChangeLanguage',
@@ -2121,16 +2151,19 @@ declare module 'maker/internal' {
       eventData: ChangeLanguageEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"Click",fun(eventType: StringHash|string, eventData: ClickEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'Click',
     callback: (this: void, eventType: StringHash | string, eventData: ClickEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"ClickEnd",fun(eventType: StringHash|string, eventData: ClickEndEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'ClickEnd',
     callback: (this: void, eventType: StringHash | string, eventData: ClickEndEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"ClientConnected",fun(eventType: StringHash|string, eventData: ClientConnectedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'ClientConnected',
@@ -2140,6 +2173,7 @@ declare module 'maker/internal' {
       eventData: ClientConnectedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"ClientDisconnected",fun(eventType: StringHash|string, eventData: ClientDisconnectedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'ClientDisconnected',
@@ -2149,6 +2183,7 @@ declare module 'maker/internal' {
       eventData: ClientDisconnectedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"ClientIdentity",fun(eventType: StringHash|string, eventData: ClientIdentityEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'ClientIdentity',
@@ -2158,6 +2193,7 @@ declare module 'maker/internal' {
       eventData: ClientIdentityEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"ClientIdentityAccepted",fun(eventType: StringHash|string, eventData: ClientIdentityAcceptedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'ClientIdentityAccepted',
@@ -2167,6 +2203,7 @@ declare module 'maker/internal' {
       eventData: ClientIdentityAcceptedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"ClientSceneLoaded",fun(eventType: StringHash|string, eventData: ClientSceneLoadedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'ClientSceneLoaded',
@@ -2176,6 +2213,7 @@ declare module 'maker/internal' {
       eventData: ClientSceneLoadedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"ComponentAdded",fun(eventType: StringHash|string, eventData: ComponentAddedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'ComponentAdded',
@@ -2185,6 +2223,7 @@ declare module 'maker/internal' {
       eventData: ComponentAddedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"ComponentCloned",fun(eventType: StringHash|string, eventData: ComponentClonedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'ComponentCloned',
@@ -2194,6 +2233,7 @@ declare module 'maker/internal' {
       eventData: ComponentClonedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"ComponentEnabledChanged",fun(eventType: StringHash|string, eventData: ComponentEnabledChangedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'ComponentEnabledChanged',
@@ -2203,6 +2243,7 @@ declare module 'maker/internal' {
       eventData: ComponentEnabledChangedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"ComponentRemoved",fun(eventType: StringHash|string, eventData: ComponentRemovedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'ComponentRemoved',
@@ -2212,6 +2253,7 @@ declare module 'maker/internal' {
       eventData: ComponentRemovedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"ComputeDispatchFailed",fun(eventType: StringHash|string, eventData: ComputeDispatchFailedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'ComputeDispatchFailed',
@@ -2221,6 +2263,7 @@ declare module 'maker/internal' {
       eventData: ComputeDispatchFailedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"ConnectFailed",fun(eventType: StringHash|string, eventData: ConnectFailedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'ConnectFailed',
@@ -2230,6 +2273,7 @@ declare module 'maker/internal' {
       eventData: ConnectFailedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"ConsoleCommand",fun(eventType: StringHash|string, eventData: ConsoleCommandEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'ConsoleCommand',
@@ -2239,6 +2283,7 @@ declare module 'maker/internal' {
       eventData: ConsoleCommandEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"CrowdAgentFailure",fun(eventType: StringHash|string, eventData: CrowdAgentFailureEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'CrowdAgentFailure',
@@ -2248,6 +2293,7 @@ declare module 'maker/internal' {
       eventData: CrowdAgentFailureEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"CrowdAgentFormation",fun(eventType: StringHash|string, eventData: CrowdAgentFormationEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'CrowdAgentFormation',
@@ -2257,6 +2303,7 @@ declare module 'maker/internal' {
       eventData: CrowdAgentFormationEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"CrowdAgentNodeFailure",fun(eventType: StringHash|string, eventData: CrowdAgentNodeFailureEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'CrowdAgentNodeFailure',
@@ -2266,6 +2313,7 @@ declare module 'maker/internal' {
       eventData: CrowdAgentNodeFailureEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"CrowdAgentNodeFormation",fun(eventType: StringHash|string, eventData: CrowdAgentNodeFormationEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'CrowdAgentNodeFormation',
@@ -2275,6 +2323,7 @@ declare module 'maker/internal' {
       eventData: CrowdAgentNodeFormationEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"CrowdAgentNodeReposition",fun(eventType: StringHash|string, eventData: CrowdAgentNodeRepositionEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'CrowdAgentNodeReposition',
@@ -2284,6 +2333,7 @@ declare module 'maker/internal' {
       eventData: CrowdAgentNodeRepositionEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"CrowdAgentNodeStateChanged",fun(eventType: StringHash|string, eventData: CrowdAgentNodeStateChangedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'CrowdAgentNodeStateChanged',
@@ -2293,6 +2343,7 @@ declare module 'maker/internal' {
       eventData: CrowdAgentNodeStateChangedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"CrowdAgentReposition",fun(eventType: StringHash|string, eventData: CrowdAgentRepositionEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'CrowdAgentReposition',
@@ -2302,6 +2353,7 @@ declare module 'maker/internal' {
       eventData: CrowdAgentRepositionEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"CrowdAgentStateChanged",fun(eventType: StringHash|string, eventData: CrowdAgentStateChangedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'CrowdAgentStateChanged',
@@ -2311,31 +2363,37 @@ declare module 'maker/internal' {
       eventData: CrowdAgentStateChangedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"CustomValue",fun(eventType: StringHash|string, eventData: CustomValueEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'CustomValue',
     callback: (this: void, eventType: StringHash | string, eventData: CustomValueEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"DbCursor",fun(eventType: StringHash|string, eventData: DbCursorEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'DbCursor',
     callback: (this: void, eventType: StringHash | string, eventData: DbCursorEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"Defocused",fun(eventType: StringHash|string, eventData: DefocusedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'Defocused',
     callback: (this: void, eventType: StringHash | string, eventData: DefocusedEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"DeviceLost",fun(eventType: StringHash|string, eventData: DeviceLostEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'DeviceLost',
     callback: (this: void, eventType: StringHash | string, eventData: DeviceLostEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"DeviceReset",fun(eventType: StringHash|string, eventData: DeviceResetEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'DeviceReset',
     callback: (this: void, eventType: StringHash | string, eventData: DeviceResetEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"DiskQuotaExceeded",fun(eventType: StringHash|string, eventData: DiskQuotaExceededEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'DiskQuotaExceeded',
@@ -2345,21 +2403,25 @@ declare module 'maker/internal' {
       eventData: DiskQuotaExceededEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"DoubleClick",fun(eventType: StringHash|string, eventData: DoubleClickEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'DoubleClick',
     callback: (this: void, eventType: StringHash | string, eventData: DoubleClickEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"DragBegin",fun(eventType: StringHash|string, eventData: DragBeginEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'DragBegin',
     callback: (this: void, eventType: StringHash | string, eventData: DragBeginEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"DragCancel",fun(eventType: StringHash|string, eventData: DragCancelEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'DragCancel',
     callback: (this: void, eventType: StringHash | string, eventData: DragCancelEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"DragDropFinish",fun(eventType: StringHash|string, eventData: DragDropFinishEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'DragDropFinish',
@@ -2369,6 +2431,7 @@ declare module 'maker/internal' {
       eventData: DragDropFinishEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"DragDropTest",fun(eventType: StringHash|string, eventData: DragDropTestEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'DragDropTest',
@@ -2378,16 +2441,19 @@ declare module 'maker/internal' {
       eventData: DragDropTestEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"DragEnd",fun(eventType: StringHash|string, eventData: DragEndEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'DragEnd',
     callback: (this: void, eventType: StringHash | string, eventData: DragEndEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"DragMove",fun(eventType: StringHash|string, eventData: DragMoveEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'DragMove',
     callback: (this: void, eventType: StringHash | string, eventData: DragMoveEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"DrawableBatchesChanged",fun(eventType: StringHash|string, eventData: DrawableBatchesChangedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'DrawableBatchesChanged',
@@ -2397,16 +2463,19 @@ declare module 'maker/internal' {
       eventData: DrawableBatchesChangedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"DropFile",fun(eventType: StringHash|string, eventData: DropFileEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'DropFile',
     callback: (this: void, eventType: StringHash | string, eventData: DropFileEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"DumpTest",fun(eventType: StringHash|string, eventData: DumpTestEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'DumpTest',
     callback: (this: void, eventType: StringHash | string, eventData: DumpTestEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"ElementAdded",fun(eventType: StringHash|string, eventData: ElementAddedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'ElementAdded',
@@ -2416,6 +2485,7 @@ declare module 'maker/internal' {
       eventData: ElementAddedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"ElementRemoved",fun(eventType: StringHash|string, eventData: ElementRemovedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'ElementRemoved',
@@ -2425,6 +2495,7 @@ declare module 'maker/internal' {
       eventData: ElementRemovedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"EndAllViewsRender",fun(eventType: StringHash|string, eventData: EndAllViewsRenderEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'EndAllViewsRender',
@@ -2434,11 +2505,13 @@ declare module 'maker/internal' {
       eventData: EndAllViewsRenderEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"EndFrame",fun(eventType: StringHash|string, eventData: EndFrameEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'EndFrame',
     callback: (this: void, eventType: StringHash | string, eventData: EndFrameEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"EndRendering",fun(eventType: StringHash|string, eventData: EndRenderingEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'EndRendering',
@@ -2448,6 +2521,7 @@ declare module 'maker/internal' {
       eventData: EndRenderingEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"EndViewRender",fun(eventType: StringHash|string, eventData: EndViewRenderEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'EndViewRender',
@@ -2457,6 +2531,7 @@ declare module 'maker/internal' {
       eventData: EndViewRenderEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"EndViewUpdate",fun(eventType: StringHash|string, eventData: EndViewUpdateEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'EndViewUpdate',
@@ -2466,6 +2541,7 @@ declare module 'maker/internal' {
       eventData: EndViewUpdateEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"ExitRequested",fun(eventType: StringHash|string, eventData: ExitRequestedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'ExitRequested',
@@ -2475,11 +2551,13 @@ declare module 'maker/internal' {
       eventData: ExitRequestedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"FileChanged",fun(eventType: StringHash|string, eventData: FileChangedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'FileChanged',
     callback: (this: void, eventType: StringHash | string, eventData: FileChangedEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"FileSelected",fun(eventType: StringHash|string, eventData: FileSelectedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'FileSelected',
@@ -2489,6 +2567,7 @@ declare module 'maker/internal' {
       eventData: FileSelectedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"FinishResources",fun(eventType: StringHash|string, eventData: FinishResourcesEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'FinishResources',
@@ -2498,6 +2577,7 @@ declare module 'maker/internal' {
       eventData: FinishResourcesEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"FocusChanged",fun(eventType: StringHash|string, eventData: FocusChangedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'FocusChanged',
@@ -2507,16 +2587,19 @@ declare module 'maker/internal' {
       eventData: FocusChangedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"Focused",fun(eventType: StringHash|string, eventData: FocusedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'Focused',
     callback: (this: void, eventType: StringHash | string, eventData: FocusedEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"FrameIdle",fun(eventType: StringHash|string, eventData: FrameIdleEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'FrameIdle',
     callback: (this: void, eventType: StringHash | string, eventData: FrameIdleEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"GPUHandleChanged",fun(eventType: StringHash|string, eventData: GPUHandleChangedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'GPUHandleChanged',
@@ -2526,6 +2609,7 @@ declare module 'maker/internal' {
       eventData: GPUHandleChangedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"GameSessionStarted",fun(eventType: StringHash|string, eventData: GameSessionStartedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'GameSessionStarted',
@@ -2535,6 +2619,7 @@ declare module 'maker/internal' {
       eventData: GameSessionStartedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"GestureInput",fun(eventType: StringHash|string, eventData: GestureInputEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'GestureInput',
@@ -2544,6 +2629,7 @@ declare module 'maker/internal' {
       eventData: GestureInputEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"GestureRecorded",fun(eventType: StringHash|string, eventData: GestureRecordedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'GestureRecorded',
@@ -2553,16 +2639,19 @@ declare module 'maker/internal' {
       eventData: GestureRecordedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"HoverBegin",fun(eventType: StringHash|string, eventData: HoverBeginEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'HoverBegin',
     callback: (this: void, eventType: StringHash | string, eventData: HoverBeginEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"HoverEnd",fun(eventType: StringHash|string, eventData: HoverEndEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'HoverEnd',
     callback: (this: void, eventType: StringHash | string, eventData: HoverEndEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"IKEffectorTargetChanged",fun(eventType: StringHash|string, eventData: IKEffectorTargetChangedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'IKEffectorTargetChanged',
@@ -2572,26 +2661,31 @@ declare module 'maker/internal' {
       eventData: IKEffectorTargetChangedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"InputBegin",fun(eventType: StringHash|string, eventData: InputBeginEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'InputBegin',
     callback: (this: void, eventType: StringHash | string, eventData: InputBeginEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"InputEnd",fun(eventType: StringHash|string, eventData: InputEndEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'InputEnd',
     callback: (this: void, eventType: StringHash | string, eventData: InputEndEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"InputFocus",fun(eventType: StringHash|string, eventData: InputFocusEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'InputFocus',
     callback: (this: void, eventType: StringHash | string, eventData: InputFocusEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"InputReset",fun(eventType: StringHash|string, eventData: InputResetEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'InputReset',
     callback: (this: void, eventType: StringHash | string, eventData: InputResetEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"InterceptNetworkUpdate",fun(eventType: StringHash|string, eventData: InterceptNetworkUpdateEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'InterceptNetworkUpdate',
@@ -2601,11 +2695,13 @@ declare module 'maker/internal' {
       eventData: InterceptNetworkUpdateEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"ItemClicked",fun(eventType: StringHash|string, eventData: ItemClickedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'ItemClicked',
     callback: (this: void, eventType: StringHash | string, eventData: ItemClickedEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"ItemDeselected",fun(eventType: StringHash|string, eventData: ItemDeselectedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'ItemDeselected',
@@ -2615,6 +2711,7 @@ declare module 'maker/internal' {
       eventData: ItemDeselectedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"ItemDoubleClicked",fun(eventType: StringHash|string, eventData: ItemDoubleClickedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'ItemDoubleClicked',
@@ -2624,6 +2721,7 @@ declare module 'maker/internal' {
       eventData: ItemDoubleClickedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"ItemSelected",fun(eventType: StringHash|string, eventData: ItemSelectedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'ItemSelected',
@@ -2633,6 +2731,7 @@ declare module 'maker/internal' {
       eventData: ItemSelectedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"JoystickAxisMove",fun(eventType: StringHash|string, eventData: JoystickAxisMoveEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'JoystickAxisMove',
@@ -2642,6 +2741,7 @@ declare module 'maker/internal' {
       eventData: JoystickAxisMoveEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"JoystickButtonDown",fun(eventType: StringHash|string, eventData: JoystickButtonDownEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'JoystickButtonDown',
@@ -2651,6 +2751,7 @@ declare module 'maker/internal' {
       eventData: JoystickButtonDownEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"JoystickButtonUp",fun(eventType: StringHash|string, eventData: JoystickButtonUpEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'JoystickButtonUp',
@@ -2660,6 +2761,7 @@ declare module 'maker/internal' {
       eventData: JoystickButtonUpEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"JoystickConnected",fun(eventType: StringHash|string, eventData: JoystickConnectedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'JoystickConnected',
@@ -2669,6 +2771,7 @@ declare module 'maker/internal' {
       eventData: JoystickConnectedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"JoystickDisconnected",fun(eventType: StringHash|string, eventData: JoystickDisconnectedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'JoystickDisconnected',
@@ -2678,6 +2781,7 @@ declare module 'maker/internal' {
       eventData: JoystickDisconnectedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"JoystickHatMove",fun(eventType: StringHash|string, eventData: JoystickHatMoveEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'JoystickHatMove',
@@ -2687,16 +2791,19 @@ declare module 'maker/internal' {
       eventData: JoystickHatMoveEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"KeyDown",fun(eventType: StringHash|string, eventData: KeyDownEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'KeyDown',
     callback: (this: void, eventType: StringHash | string, eventData: KeyDownEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"KeyUp",fun(eventType: StringHash|string, eventData: KeyUpEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'KeyUp',
     callback: (this: void, eventType: StringHash | string, eventData: KeyUpEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"LayoutUpdated",fun(eventType: StringHash|string, eventData: LayoutUpdatedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'LayoutUpdated',
@@ -2706,16 +2813,19 @@ declare module 'maker/internal' {
       eventData: LayoutUpdatedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"LoadFailed",fun(eventType: StringHash|string, eventData: LoadFailedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'LoadFailed',
     callback: (this: void, eventType: StringHash | string, eventData: LoadFailedEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"LogMessage",fun(eventType: StringHash|string, eventData: LogMessageEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'LogMessage',
     callback: (this: void, eventType: StringHash | string, eventData: LogMessageEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"MenuSelected",fun(eventType: StringHash|string, eventData: MenuSelectedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'MenuSelected',
@@ -2725,16 +2835,19 @@ declare module 'maker/internal' {
       eventData: MenuSelectedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"MergeLight",fun(eventType: StringHash|string, eventData: MergeLightEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'MergeLight',
     callback: (this: void, eventType: StringHash | string, eventData: MergeLightEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"MessageACK",fun(eventType: StringHash|string, eventData: MessageACKEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'MessageACK',
     callback: (this: void, eventType: StringHash | string, eventData: MessageACKEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"ModalChanged",fun(eventType: StringHash|string, eventData: ModalChangedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'ModalChanged',
@@ -2744,6 +2857,7 @@ declare module 'maker/internal' {
       eventData: ModalChangedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"MouseButtonDown",fun(eventType: StringHash|string, eventData: MouseButtonDownEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'MouseButtonDown',
@@ -2753,6 +2867,7 @@ declare module 'maker/internal' {
       eventData: MouseButtonDownEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"MouseButtonUp",fun(eventType: StringHash|string, eventData: MouseButtonUpEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'MouseButtonUp',
@@ -2762,6 +2877,7 @@ declare module 'maker/internal' {
       eventData: MouseButtonUpEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"MouseModeChanged",fun(eventType: StringHash|string, eventData: MouseModeChangedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'MouseModeChanged',
@@ -2771,11 +2887,13 @@ declare module 'maker/internal' {
       eventData: MouseModeChangedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"MouseMove",fun(eventType: StringHash|string, eventData: MouseMoveEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'MouseMove',
     callback: (this: void, eventType: StringHash | string, eventData: MouseMoveEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"MouseVisibleChanged",fun(eventType: StringHash|string, eventData: MouseVisibleChangedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'MouseVisibleChanged',
@@ -2785,11 +2903,13 @@ declare module 'maker/internal' {
       eventData: MouseVisibleChangedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"MouseWheel",fun(eventType: StringHash|string, eventData: MouseWheelEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'MouseWheel',
     callback: (this: void, eventType: StringHash | string, eventData: MouseWheelEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"MultiGesture",fun(eventType: StringHash|string, eventData: MultiGestureEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'MultiGesture',
@@ -2799,11 +2919,13 @@ declare module 'maker/internal' {
       eventData: MultiGestureEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"NameChanged",fun(eventType: StringHash|string, eventData: NameChangedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'NameChanged',
     callback: (this: void, eventType: StringHash | string, eventData: NameChangedEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"NanoVGRender",fun(eventType: StringHash|string, eventData: NanoVGRenderEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'NanoVGRender',
@@ -2813,6 +2935,7 @@ declare module 'maker/internal' {
       eventData: NanoVGRenderEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"NavigationAllTilesRemoved",fun(eventType: StringHash|string, eventData: NavigationAllTilesRemovedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'NavigationAllTilesRemoved',
@@ -2822,6 +2945,7 @@ declare module 'maker/internal' {
       eventData: NavigationAllTilesRemovedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"NavigationAreaRebuilt",fun(eventType: StringHash|string, eventData: NavigationAreaRebuiltEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'NavigationAreaRebuilt',
@@ -2831,6 +2955,7 @@ declare module 'maker/internal' {
       eventData: NavigationAreaRebuiltEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"NavigationMeshRebuilt",fun(eventType: StringHash|string, eventData: NavigationMeshRebuiltEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'NavigationMeshRebuilt',
@@ -2840,6 +2965,7 @@ declare module 'maker/internal' {
       eventData: NavigationMeshRebuiltEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"NavigationObstacleAdded",fun(eventType: StringHash|string, eventData: NavigationObstacleAddedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'NavigationObstacleAdded',
@@ -2849,6 +2975,7 @@ declare module 'maker/internal' {
       eventData: NavigationObstacleAddedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"NavigationObstacleRemoved",fun(eventType: StringHash|string, eventData: NavigationObstacleRemovedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'NavigationObstacleRemoved',
@@ -2858,6 +2985,7 @@ declare module 'maker/internal' {
       eventData: NavigationObstacleRemovedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"NavigationTileAdded",fun(eventType: StringHash|string, eventData: NavigationTileAddedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'NavigationTileAdded',
@@ -2867,6 +2995,7 @@ declare module 'maker/internal' {
       eventData: NavigationTileAddedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"NavigationTileRemoved",fun(eventType: StringHash|string, eventData: NavigationTileRemovedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'NavigationTileRemoved',
@@ -2876,6 +3005,7 @@ declare module 'maker/internal' {
       eventData: NavigationTileRemovedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"NetworkBanned",fun(eventType: StringHash|string, eventData: NetworkBannedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'NetworkBanned',
@@ -2885,6 +3015,7 @@ declare module 'maker/internal' {
       eventData: NetworkBannedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"NetworkHostDiscovered",fun(eventType: StringHash|string, eventData: NetworkHostDiscoveredEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'NetworkHostDiscovered',
@@ -2894,6 +3025,7 @@ declare module 'maker/internal' {
       eventData: NetworkHostDiscoveredEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"NetworkInvalidPassword",fun(eventType: StringHash|string, eventData: NetworkInvalidPasswordEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'NetworkInvalidPassword',
@@ -2903,6 +3035,7 @@ declare module 'maker/internal' {
       eventData: NetworkInvalidPasswordEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"NetworkMessage",fun(eventType: StringHash|string, eventData: NetworkMessageEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'NetworkMessage',
@@ -2912,6 +3045,7 @@ declare module 'maker/internal' {
       eventData: NetworkMessageEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"NetworkNatMasterConnectionFailed",fun(eventType: StringHash|string, eventData: NetworkNatMasterConnectionFailedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'NetworkNatMasterConnectionFailed',
@@ -2921,6 +3055,7 @@ declare module 'maker/internal' {
       eventData: NetworkNatMasterConnectionFailedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"NetworkNatMasterConnectionSucceeded",fun(eventType: StringHash|string, eventData: NetworkNatMasterConnectionSucceededEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'NetworkNatMasterConnectionSucceeded',
@@ -2930,6 +3065,7 @@ declare module 'maker/internal' {
       eventData: NetworkNatMasterConnectionSucceededEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"NetworkNatPunchtroughFailed",fun(eventType: StringHash|string, eventData: NetworkNatPunchtroughFailedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'NetworkNatPunchtroughFailed',
@@ -2939,6 +3075,7 @@ declare module 'maker/internal' {
       eventData: NetworkNatPunchtroughFailedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"NetworkNatPunchtroughSucceeded",fun(eventType: StringHash|string, eventData: NetworkNatPunchtroughSucceededEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'NetworkNatPunchtroughSucceeded',
@@ -2948,6 +3085,7 @@ declare module 'maker/internal' {
       eventData: NetworkNatPunchtroughSucceededEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"NetworkReconnected",fun(eventType: StringHash|string, eventData: NetworkReconnectedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'NetworkReconnected',
@@ -2957,6 +3095,7 @@ declare module 'maker/internal' {
       eventData: NetworkReconnectedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"NetworkReconnecting",fun(eventType: StringHash|string, eventData: NetworkReconnectingEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'NetworkReconnecting',
@@ -2966,6 +3105,7 @@ declare module 'maker/internal' {
       eventData: NetworkReconnectingEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"NetworkSceneLoadFailed",fun(eventType: StringHash|string, eventData: NetworkSceneLoadFailedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'NetworkSceneLoadFailed',
@@ -2975,6 +3115,7 @@ declare module 'maker/internal' {
       eventData: NetworkSceneLoadFailedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"NetworkUpdate",fun(eventType: StringHash|string, eventData: NetworkUpdateEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'NetworkUpdate',
@@ -2984,6 +3125,7 @@ declare module 'maker/internal' {
       eventData: NetworkUpdateEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"NetworkUpdateSent",fun(eventType: StringHash|string, eventData: NetworkUpdateSentEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'NetworkUpdateSent',
@@ -2993,11 +3135,13 @@ declare module 'maker/internal' {
       eventData: NetworkUpdateSentEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"NodeAdded",fun(eventType: StringHash|string, eventData: NodeAddedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'NodeAdded',
     callback: (this: void, eventType: StringHash | string, eventData: NodeAddedEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"NodeBeginContact2D",fun(eventType: StringHash|string, eventData: NodeBeginContact2DEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'NodeBeginContact2D',
@@ -3007,11 +3151,13 @@ declare module 'maker/internal' {
       eventData: NodeBeginContact2DEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"NodeCloned",fun(eventType: StringHash|string, eventData: NodeClonedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'NodeCloned',
     callback: (this: void, eventType: StringHash | string, eventData: NodeClonedEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"NodeCollision",fun(eventType: StringHash|string, eventData: NodeCollisionEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'NodeCollision',
@@ -3021,6 +3167,7 @@ declare module 'maker/internal' {
       eventData: NodeCollisionEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"NodeCollisionEnd",fun(eventType: StringHash|string, eventData: NodeCollisionEndEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'NodeCollisionEnd',
@@ -3030,6 +3177,7 @@ declare module 'maker/internal' {
       eventData: NodeCollisionEndEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"NodeCollisionStart",fun(eventType: StringHash|string, eventData: NodeCollisionStartEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'NodeCollisionStart',
@@ -3039,6 +3187,7 @@ declare module 'maker/internal' {
       eventData: NodeCollisionStartEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"NodeEnabledChanged",fun(eventType: StringHash|string, eventData: NodeEnabledChangedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'NodeEnabledChanged',
@@ -3048,6 +3197,7 @@ declare module 'maker/internal' {
       eventData: NodeEnabledChangedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"NodeEndContact2D",fun(eventType: StringHash|string, eventData: NodeEndContact2DEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'NodeEndContact2D',
@@ -3057,6 +3207,7 @@ declare module 'maker/internal' {
       eventData: NodeEndContact2DEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"NodeNameChanged",fun(eventType: StringHash|string, eventData: NodeNameChangedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'NodeNameChanged',
@@ -3066,11 +3217,13 @@ declare module 'maker/internal' {
       eventData: NodeNameChangedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"NodeRemoved",fun(eventType: StringHash|string, eventData: NodeRemovedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'NodeRemoved',
     callback: (this: void, eventType: StringHash | string, eventData: NodeRemovedEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"NodeTagAdded",fun(eventType: StringHash|string, eventData: NodeTagAddedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'NodeTagAdded',
@@ -3080,6 +3233,7 @@ declare module 'maker/internal' {
       eventData: NodeTagAddedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"NodeTagRemoved",fun(eventType: StringHash|string, eventData: NodeTagRemovedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'NodeTagRemoved',
@@ -3089,6 +3243,7 @@ declare module 'maker/internal' {
       eventData: NodeTagRemovedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"NodeUpdateContact2D",fun(eventType: StringHash|string, eventData: NodeUpdateContact2DEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'NodeUpdateContact2D',
@@ -3098,6 +3253,7 @@ declare module 'maker/internal' {
       eventData: NodeUpdateContact2DEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"OrientationChanged",fun(eventType: StringHash|string, eventData: OrientationChangedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'OrientationChanged',
@@ -3107,6 +3263,7 @@ declare module 'maker/internal' {
       eventData: OrientationChangedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"ParticleEffectFinished",fun(eventType: StringHash|string, eventData: ParticleEffectFinishedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'ParticleEffectFinished',
@@ -3116,6 +3273,7 @@ declare module 'maker/internal' {
       eventData: ParticleEffectFinishedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"ParticlesDuration",fun(eventType: StringHash|string, eventData: ParticlesDurationEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'ParticlesDuration',
@@ -3125,6 +3283,7 @@ declare module 'maker/internal' {
       eventData: ParticlesDurationEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"ParticlesEnd",fun(eventType: StringHash|string, eventData: ParticlesEndEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'ParticlesEnd',
@@ -3134,6 +3293,7 @@ declare module 'maker/internal' {
       eventData: ParticlesEndEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"PhysicsBeginContact2D",fun(eventType: StringHash|string, eventData: PhysicsBeginContact2DEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'PhysicsBeginContact2D',
@@ -3143,6 +3303,7 @@ declare module 'maker/internal' {
       eventData: PhysicsBeginContact2DEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"PhysicsCollision",fun(eventType: StringHash|string, eventData: PhysicsCollisionEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'PhysicsCollision',
@@ -3152,6 +3313,7 @@ declare module 'maker/internal' {
       eventData: PhysicsCollisionEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"PhysicsCollisionEnd",fun(eventType: StringHash|string, eventData: PhysicsCollisionEndEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'PhysicsCollisionEnd',
@@ -3161,6 +3323,7 @@ declare module 'maker/internal' {
       eventData: PhysicsCollisionEndEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"PhysicsCollisionStart",fun(eventType: StringHash|string, eventData: PhysicsCollisionStartEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'PhysicsCollisionStart',
@@ -3170,6 +3333,7 @@ declare module 'maker/internal' {
       eventData: PhysicsCollisionStartEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"PhysicsEndContact2D",fun(eventType: StringHash|string, eventData: PhysicsEndContact2DEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'PhysicsEndContact2D',
@@ -3179,6 +3343,7 @@ declare module 'maker/internal' {
       eventData: PhysicsEndContact2DEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"PhysicsMotionStates",fun(eventType: StringHash|string, eventData: PhysicsMotionStatesEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'PhysicsMotionStates',
@@ -3188,6 +3353,7 @@ declare module 'maker/internal' {
       eventData: PhysicsMotionStatesEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"PhysicsPostStep",fun(eventType: StringHash|string, eventData: PhysicsPostStepEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'PhysicsPostStep',
@@ -3197,6 +3363,7 @@ declare module 'maker/internal' {
       eventData: PhysicsPostStepEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"PhysicsPreStep",fun(eventType: StringHash|string, eventData: PhysicsPreStepEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'PhysicsPreStep',
@@ -3206,6 +3373,7 @@ declare module 'maker/internal' {
       eventData: PhysicsPreStepEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"PhysicsUpdateContact2D",fun(eventType: StringHash|string, eventData: PhysicsUpdateContact2DEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'PhysicsUpdateContact2D',
@@ -3215,6 +3383,7 @@ declare module 'maker/internal' {
       eventData: PhysicsUpdateContact2DEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"PlayerSessionDisconnected",fun(eventType: StringHash|string, eventData: PlayerSessionDisconnectedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'PlayerSessionDisconnected',
@@ -3224,6 +3393,7 @@ declare module 'maker/internal' {
       eventData: PlayerSessionDisconnectedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"PlayerSessionJoined",fun(eventType: StringHash|string, eventData: PlayerSessionJoinedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'PlayerSessionJoined',
@@ -3233,6 +3403,7 @@ declare module 'maker/internal' {
       eventData: PlayerSessionJoinedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"PlayerSessionLeft",fun(eventType: StringHash|string, eventData: PlayerSessionLeftEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'PlayerSessionLeft',
@@ -3242,6 +3413,7 @@ declare module 'maker/internal' {
       eventData: PlayerSessionLeftEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"PlayerSessionReconnected",fun(eventType: StringHash|string, eventData: PlayerSessionReconnectedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'PlayerSessionReconnected',
@@ -3251,11 +3423,13 @@ declare module 'maker/internal' {
       eventData: PlayerSessionReconnectedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"Positioned",fun(eventType: StringHash|string, eventData: PositionedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'Positioned',
     callback: (this: void, eventType: StringHash | string, eventData: PositionedEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"PostPreRenderUI",fun(eventType: StringHash|string, eventData: PostPreRenderUIEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'PostPreRenderUI',
@@ -3265,6 +3439,7 @@ declare module 'maker/internal' {
       eventData: PostPreRenderUIEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"PostRenderUI",fun(eventType: StringHash|string, eventData: PostRenderUIEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'PostRenderUI',
@@ -3274,6 +3449,7 @@ declare module 'maker/internal' {
       eventData: PostRenderUIEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"PostRenderUpdate",fun(eventType: StringHash|string, eventData: PostRenderUpdateEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'PostRenderUpdate',
@@ -3283,21 +3459,25 @@ declare module 'maker/internal' {
       eventData: PostRenderUpdateEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"PostUpdate",fun(eventType: StringHash|string, eventData: PostUpdateEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'PostUpdate',
     callback: (this: void, eventType: StringHash | string, eventData: PostUpdateEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"PreEndFrame",fun(eventType: StringHash|string, eventData: PreEndFrameEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'PreEndFrame',
     callback: (this: void, eventType: StringHash | string, eventData: PreEndFrameEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"PreRenderUI",fun(eventType: StringHash|string, eventData: PreRenderUIEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'PreRenderUI',
     callback: (this: void, eventType: StringHash | string, eventData: PreRenderUIEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"PreRenderUpdate",fun(eventType: StringHash|string, eventData: PreRenderUpdateEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'PreRenderUpdate',
@@ -3307,11 +3487,13 @@ declare module 'maker/internal' {
       eventData: PreRenderUpdateEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"Pressed",fun(eventType: StringHash|string, eventData: PressedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'Pressed',
     callback: (this: void, eventType: StringHash | string, eventData: PressedEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"ProgressBarChanged",fun(eventType: StringHash|string, eventData: ProgressBarChangedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'ProgressBarChanged',
@@ -3321,11 +3503,13 @@ declare module 'maker/internal' {
       eventData: ProgressBarChangedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"Released",fun(eventType: StringHash|string, eventData: ReleasedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'Released',
     callback: (this: void, eventType: StringHash | string, eventData: ReleasedEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"ReloadFailed",fun(eventType: StringHash|string, eventData: ReloadFailedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'ReloadFailed',
@@ -3335,6 +3519,7 @@ declare module 'maker/internal' {
       eventData: ReloadFailedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"ReloadFinished",fun(eventType: StringHash|string, eventData: ReloadFinishedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'ReloadFinished',
@@ -3344,6 +3529,7 @@ declare module 'maker/internal' {
       eventData: ReloadFinishedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"ReloadStarted",fun(eventType: StringHash|string, eventData: ReloadStartedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'ReloadStarted',
@@ -3353,6 +3539,7 @@ declare module 'maker/internal' {
       eventData: ReloadStartedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"RemoteEventData",fun(eventType: StringHash|string, eventData: RemoteEventDataEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'RemoteEventData',
@@ -3362,6 +3549,7 @@ declare module 'maker/internal' {
       eventData: RemoteEventDataEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"RenderPathEvent",fun(eventType: StringHash|string, eventData: RenderPathEventEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'RenderPathEvent',
@@ -3371,6 +3559,7 @@ declare module 'maker/internal' {
       eventData: RenderPathEventEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"RenderQualityApply",fun(eventType: StringHash|string, eventData: RenderQualityApplyEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'RenderQualityApply',
@@ -3380,6 +3569,7 @@ declare module 'maker/internal' {
       eventData: RenderQualityApplyEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"RenderSurfaceUpdate",fun(eventType: StringHash|string, eventData: RenderSurfaceUpdateEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'RenderSurfaceUpdate',
@@ -3389,6 +3579,7 @@ declare module 'maker/internal' {
       eventData: RenderSurfaceUpdateEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"RenderUpdate",fun(eventType: StringHash|string, eventData: RenderUpdateEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'RenderUpdate',
@@ -3398,11 +3589,13 @@ declare module 'maker/internal' {
       eventData: RenderUpdateEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"Resized",fun(eventType: StringHash|string, eventData: ResizedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'Resized',
     callback: (this: void, eventType: StringHash | string, eventData: ResizedEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"ResourceBackgroundLoaded",fun(eventType: StringHash|string, eventData: ResourceBackgroundLoadedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'ResourceBackgroundLoaded',
@@ -3412,6 +3605,7 @@ declare module 'maker/internal' {
       eventData: ResourceBackgroundLoadedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"ResourceNotFound",fun(eventType: StringHash|string, eventData: ResourceNotFoundEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'ResourceNotFound',
@@ -3421,6 +3615,7 @@ declare module 'maker/internal' {
       eventData: ResourceNotFoundEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"RuntimeDebuggerSelectionChanged",fun(eventType: StringHash|string, eventData: RuntimeDebuggerSelectionChangedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'RuntimeDebuggerSelectionChanged',
@@ -3430,11 +3625,13 @@ declare module 'maker/internal' {
       eventData: RuntimeDebuggerSelectionChangedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"SDLRawInput",fun(eventType: StringHash|string, eventData: SDLRawInputEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'SDLRawInput',
     callback: (this: void, eventType: StringHash | string, eventData: SDLRawInputEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"SceneDrawableUpdateFinished",fun(eventType: StringHash|string, eventData: SceneDrawableUpdateFinishedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'SceneDrawableUpdateFinished',
@@ -3444,6 +3641,7 @@ declare module 'maker/internal' {
       eventData: SceneDrawableUpdateFinishedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"SceneLoadFinished",fun(eventType: StringHash|string, eventData: SceneLoadFinishedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'SceneLoadFinished',
@@ -3453,6 +3651,7 @@ declare module 'maker/internal' {
       eventData: SceneLoadFinishedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"ScenePostUpdate",fun(eventType: StringHash|string, eventData: ScenePostUpdateEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'ScenePostUpdate',
@@ -3462,6 +3661,7 @@ declare module 'maker/internal' {
       eventData: ScenePostUpdateEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"SceneSubsystemUpdate",fun(eventType: StringHash|string, eventData: SceneSubsystemUpdateEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'SceneSubsystemUpdate',
@@ -3471,16 +3671,19 @@ declare module 'maker/internal' {
       eventData: SceneSubsystemUpdateEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"SceneUpdate",fun(eventType: StringHash|string, eventData: SceneUpdateEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'SceneUpdate',
     callback: (this: void, eventType: StringHash | string, eventData: SceneUpdateEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"ScreenMode",fun(eventType: StringHash|string, eventData: ScreenModeEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'ScreenMode',
     callback: (this: void, eventType: StringHash | string, eventData: ScreenModeEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"ScrollBarChanged",fun(eventType: StringHash|string, eventData: ScrollBarChangedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'ScrollBarChanged',
@@ -3490,6 +3693,7 @@ declare module 'maker/internal' {
       eventData: ScrollBarChangedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"SelectionChanged",fun(eventType: StringHash|string, eventData: SelectionChangedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'SelectionChanged',
@@ -3499,6 +3703,7 @@ declare module 'maker/internal' {
       eventData: SelectionChangedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"ServerConnected",fun(eventType: StringHash|string, eventData: ServerConnectedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'ServerConnected',
@@ -3508,6 +3713,7 @@ declare module 'maker/internal' {
       eventData: ServerConnectedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"ServerDisconnected",fun(eventType: StringHash|string, eventData: ServerDisconnectedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'ServerDisconnected',
@@ -3517,6 +3723,7 @@ declare module 'maker/internal' {
       eventData: ServerDisconnectedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"ShaderCompile",fun(eventType: StringHash|string, eventData: ShaderCompileEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'ShaderCompile',
@@ -3526,6 +3733,7 @@ declare module 'maker/internal' {
       eventData: ShaderCompileEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"ShaderUncompress",fun(eventType: StringHash|string, eventData: ShaderUncompressEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'ShaderUncompress',
@@ -3535,6 +3743,7 @@ declare module 'maker/internal' {
       eventData: ShaderUncompressEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"SliderChanged",fun(eventType: StringHash|string, eventData: SliderChangedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'SliderChanged',
@@ -3544,11 +3753,13 @@ declare module 'maker/internal' {
       eventData: SliderChangedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"SliderPaged",fun(eventType: StringHash|string, eventData: SliderPagedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'SliderPaged',
     callback: (this: void, eventType: StringHash | string, eventData: SliderPagedEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"SoundFinished",fun(eventType: StringHash|string, eventData: SoundFinishedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'SoundFinished',
@@ -3558,6 +3769,7 @@ declare module 'maker/internal' {
       eventData: SoundFinishedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"TargetPositionChanged",fun(eventType: StringHash|string, eventData: TargetPositionChangedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'TargetPositionChanged',
@@ -3567,6 +3779,7 @@ declare module 'maker/internal' {
       eventData: TargetPositionChangedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"TargetRotationChanged",fun(eventType: StringHash|string, eventData: TargetRotationChangedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'TargetRotationChanged',
@@ -3576,6 +3789,7 @@ declare module 'maker/internal' {
       eventData: TargetRotationChangedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"TemporaryChanged",fun(eventType: StringHash|string, eventData: TemporaryChangedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'TemporaryChanged',
@@ -3585,6 +3799,7 @@ declare module 'maker/internal' {
       eventData: TemporaryChangedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"TerrainCreated",fun(eventType: StringHash|string, eventData: TerrainCreatedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'TerrainCreated',
@@ -3594,21 +3809,25 @@ declare module 'maker/internal' {
       eventData: TerrainCreatedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"TextChanged",fun(eventType: StringHash|string, eventData: TextChangedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'TextChanged',
     callback: (this: void, eventType: StringHash | string, eventData: TextChangedEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"TextEditing",fun(eventType: StringHash|string, eventData: TextEditingEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'TextEditing',
     callback: (this: void, eventType: StringHash | string, eventData: TextEditingEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"TextEntry",fun(eventType: StringHash|string, eventData: TextEntryEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'TextEntry',
     callback: (this: void, eventType: StringHash | string, eventData: TextEntryEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"TextFinished",fun(eventType: StringHash|string, eventData: TextFinishedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'TextFinished',
@@ -3618,11 +3837,13 @@ declare module 'maker/internal' {
       eventData: TextFinishedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"TextInput",fun(eventType: StringHash|string, eventData: TextInputEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'TextInput',
     callback: (this: void, eventType: StringHash | string, eventData: TextInputEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"TextureFroamtWarn",fun(eventType: StringHash|string, eventData: TextureFroamtWarnEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'TextureFroamtWarn',
@@ -3632,31 +3853,37 @@ declare module 'maker/internal' {
       eventData: TextureFroamtWarnEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"Toggled",fun(eventType: StringHash|string, eventData: ToggledEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'Toggled',
     callback: (this: void, eventType: StringHash | string, eventData: ToggledEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"Touch",fun(eventType: StringHash|string, eventData: TouchEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'Touch',
     callback: (this: void, eventType: StringHash | string, eventData: TouchEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"TouchBegin",fun(eventType: StringHash|string, eventData: TouchBeginEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'TouchBegin',
     callback: (this: void, eventType: StringHash | string, eventData: TouchBeginEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"TouchEnd",fun(eventType: StringHash|string, eventData: TouchEndEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'TouchEnd',
     callback: (this: void, eventType: StringHash | string, eventData: TouchEndEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"TouchMove",fun(eventType: StringHash|string, eventData: TouchMoveEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'TouchMove',
     callback: (this: void, eventType: StringHash | string, eventData: TouchMoveEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"TransportConnectFailed",fun(eventType: StringHash|string, eventData: TransportConnectFailedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'TransportConnectFailed',
@@ -3666,6 +3893,7 @@ declare module 'maker/internal' {
       eventData: TransportConnectFailedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"TransportConnected",fun(eventType: StringHash|string, eventData: TransportConnectedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'TransportConnected',
@@ -3675,6 +3903,7 @@ declare module 'maker/internal' {
       eventData: TransportConnectedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"TransportData",fun(eventType: StringHash|string, eventData: TransportDataEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'TransportData',
@@ -3684,6 +3913,7 @@ declare module 'maker/internal' {
       eventData: TransportDataEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"TransportDisconnected",fun(eventType: StringHash|string, eventData: TransportDisconnectedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'TransportDisconnected',
@@ -3693,11 +3923,13 @@ declare module 'maker/internal' {
       eventData: TransportDisconnectedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"UIDropFile",fun(eventType: StringHash|string, eventData: UIDropFileEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'UIDropFile',
     callback: (this: void, eventType: StringHash | string, eventData: UIDropFileEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"UIMouseClick",fun(eventType: StringHash|string, eventData: UIMouseClickEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'UIMouseClick',
@@ -3707,6 +3939,7 @@ declare module 'maker/internal' {
       eventData: UIMouseClickEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"UIMouseClickEnd",fun(eventType: StringHash|string, eventData: UIMouseClickEndEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'UIMouseClickEnd',
@@ -3716,6 +3949,7 @@ declare module 'maker/internal' {
       eventData: UIMouseClickEndEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"UIMouseClickReplay",fun(eventType: StringHash|string, eventData: UIMouseClickReplayEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'UIMouseClickReplay',
@@ -3725,6 +3959,7 @@ declare module 'maker/internal' {
       eventData: UIMouseClickReplayEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"UIMouseClickReplayPlay",fun(eventType: StringHash|string, eventData: UIMouseClickReplayPlayEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'UIMouseClickReplayPlay',
@@ -3734,6 +3969,7 @@ declare module 'maker/internal' {
       eventData: UIMouseClickReplayPlayEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"UIMouseClicked",fun(eventType: StringHash|string, eventData: UIMouseClickedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'UIMouseClicked',
@@ -3743,6 +3979,7 @@ declare module 'maker/internal' {
       eventData: UIMouseClickedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"UIMouseDoubleClick",fun(eventType: StringHash|string, eventData: UIMouseDoubleClickEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'UIMouseDoubleClick',
@@ -3752,6 +3989,7 @@ declare module 'maker/internal' {
       eventData: UIMouseDoubleClickEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"UIMouseEnter",fun(eventType: StringHash|string, eventData: UIMouseEnterEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'UIMouseEnter',
@@ -3761,6 +3999,7 @@ declare module 'maker/internal' {
       eventData: UIMouseEnterEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"UIMouseLeave",fun(eventType: StringHash|string, eventData: UIMouseLeaveEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'UIMouseLeave',
@@ -3770,6 +4009,7 @@ declare module 'maker/internal' {
       eventData: UIMouseLeaveEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"UIMouseRealClick",fun(eventType: StringHash|string, eventData: UIMouseRealClickEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'UIMouseRealClick',
@@ -3779,6 +4019,7 @@ declare module 'maker/internal' {
       eventData: UIMouseRealClickEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"UnhandledKey",fun(eventType: StringHash|string, eventData: UnhandledKeyEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'UnhandledKey',
@@ -3788,6 +4029,7 @@ declare module 'maker/internal' {
       eventData: UnhandledKeyEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"UnknownResourceType",fun(eventType: StringHash|string, eventData: UnknownResourceTypeEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'UnknownResourceType',
@@ -3797,11 +4039,13 @@ declare module 'maker/internal' {
       eventData: UnknownResourceTypeEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"Update",fun(eventType: StringHash|string, eventData: UpdateEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'Update',
     callback: (this: void, eventType: StringHash | string, eventData: UpdateEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"UpdateSmoothing",fun(eventType: StringHash|string, eventData: UpdateSmoothingEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'UpdateSmoothing',
@@ -3811,11 +4055,13 @@ declare module 'maker/internal' {
       eventData: UpdateSmoothingEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"UserStat",fun(eventType: StringHash|string, eventData: UserStatEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'UserStat',
     callback: (this: void, eventType: StringHash | string, eventData: UserStatEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"ViewBakeShadowMap",fun(eventType: StringHash|string, eventData: ViewBakeShadowMapEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'ViewBakeShadowMap',
@@ -3825,6 +4071,7 @@ declare module 'maker/internal' {
       eventData: ViewBakeShadowMapEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"ViewBuffersReady",fun(eventType: StringHash|string, eventData: ViewBuffersReadyEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'ViewBuffersReady',
@@ -3834,11 +4081,13 @@ declare module 'maker/internal' {
       eventData: ViewBuffersReadyEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"ViewChanged",fun(eventType: StringHash|string, eventData: ViewChangedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'ViewChanged',
     callback: (this: void, eventType: StringHash | string, eventData: ViewChangedEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"ViewGlobalShaderParameters",fun(eventType: StringHash|string, eventData: ViewGlobalShaderParametersEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'ViewGlobalShaderParameters',
@@ -3848,6 +4097,7 @@ declare module 'maker/internal' {
       eventData: ViewGlobalShaderParametersEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"VisibleChanged",fun(eventType: StringHash|string, eventData: VisibleChangedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'VisibleChanged',
@@ -3857,6 +4107,7 @@ declare module 'maker/internal' {
       eventData: VisibleChangedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"VoxelAssemblyMemberDetached",fun(eventType: StringHash|string, eventData: VoxelAssemblyMemberDetachedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'VoxelAssemblyMemberDetached',
@@ -3866,6 +4117,7 @@ declare module 'maker/internal' {
       eventData: VoxelAssemblyMemberDetachedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"VoxelAssemblyRootChanged",fun(eventType: StringHash|string, eventData: VoxelAssemblyRootChangedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'VoxelAssemblyRootChanged',
@@ -3875,6 +4127,7 @@ declare module 'maker/internal' {
       eventData: VoxelAssemblyRootChangedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"VoxelContact",fun(eventType: StringHash|string, eventData: VoxelContactEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'VoxelContact',
@@ -3884,6 +4137,7 @@ declare module 'maker/internal' {
       eventData: VoxelContactEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"VoxelContentReady",fun(eventType: StringHash|string, eventData: VoxelContentReadyEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'VoxelContentReady',
@@ -3893,6 +4147,7 @@ declare module 'maker/internal' {
       eventData: VoxelContentReadyEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"VoxelDamaged",fun(eventType: StringHash|string, eventData: VoxelDamagedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'VoxelDamaged',
@@ -3902,6 +4157,7 @@ declare module 'maker/internal' {
       eventData: VoxelDamagedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"VoxelFragmentFrozen",fun(eventType: StringHash|string, eventData: VoxelFragmentFrozenEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'VoxelFragmentFrozen',
@@ -3911,6 +4167,7 @@ declare module 'maker/internal' {
       eventData: VoxelFragmentFrozenEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"VoxelInitialSyncFinished",fun(eventType: StringHash|string, eventData: VoxelInitialSyncFinishedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'VoxelInitialSyncFinished',
@@ -3920,6 +4177,7 @@ declare module 'maker/internal' {
       eventData: VoxelInitialSyncFinishedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"VoxelSevered",fun(eventType: StringHash|string, eventData: VoxelSeveredEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'VoxelSevered',
@@ -3929,6 +4187,7 @@ declare module 'maker/internal' {
       eventData: VoxelSeveredEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"VoxelSyncFailed",fun(eventType: StringHash|string, eventData: VoxelSyncFailedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'VoxelSyncFailed',
@@ -3938,6 +4197,7 @@ declare module 'maker/internal' {
       eventData: VoxelSyncFailedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"WindowClosed",fun(eventType: StringHash|string, eventData: WindowClosedEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'WindowClosed',
@@ -3947,11 +4207,13 @@ declare module 'maker/internal' {
       eventData: WindowClosedEventData,
     ) => void,
   ): void
+  /** @luaParameterTypes Object,"WindowPos",fun(eventType: StringHash|string, eventData: WindowPosEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'WindowPos',
     callback: (this: void, eventType: StringHash | string, eventData: WindowPosEventData) => void,
   ): void
+  /** @luaParameterTypes Object,"WorldPartitionReady",fun(eventType: StringHash|string, eventData: WorldPartitionReadyEventData) */
   function SubscribeToEvent(
     sender: Object,
     eventName: 'WorldPartitionReady',

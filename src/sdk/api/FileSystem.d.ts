@@ -42,6 +42,7 @@ declare module 'maker/internal' {
     Rename(srcFileName: string, destFileName: string, allowFallback?: boolean): boolean
     Delete(fileName: string): boolean
     SetLastModifiedTime(fileName: string, newTime: number): boolean
+    /** @returns Web Runtime: not allowed */
     GetCurrentDir(): string
     GetExecuteConsoleCommands(): boolean
     HasRegisteredPaths(): boolean
@@ -55,9 +56,12 @@ declare module 'maker/internal' {
       flags: number,
       recursive: boolean,
     ): ReadonlyArray<string>
+    /** @returns Web Runtime: not allowed */
     GetProgramDir(): string
+    /** @returns Web Runtime: not allowed */
     GetUserDocumentsDir(): string
     GetAppPreferencesDir(org: string, app: string): string
+    /** @returns Web Runtime: not allowed */
     GetTemporaryDir(): string
     HasPersistentFS(): boolean
   }

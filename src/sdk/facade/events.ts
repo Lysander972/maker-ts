@@ -1,8 +1,5 @@
-import * as ApiResources from './resources.js'
-import * as Raw from 'maker/internal'
-import { SdkReturn } from './checkSdkReturn.js'
-import { Option } from 'static-oop-for-aot'
 import {
+  Serializable,
   Animation,
   ObjectAnimation,
   ParticleEffect2D,
@@ -15,6 +12,11 @@ import {
   VariantMap,
   VectorBuffer,
 } from './resources.js'
+
+import * as Raw from 'maker/internal'
+import { SdkReturn } from './checkSdkReturn.js'
+import { Option } from 'static-oop-for-aot'
+
 import {
   AnimationState,
   Camera,
@@ -40,6 +42,685 @@ import {
 import { IntVector2, StringHash, Vector3 } from './math.js'
 import { RenderSurface } from './rendering.js'
 import { Connection, DbConnection } from './services.js'
+class EventReaders {
+  private constructor() {}
+  public static readAnimationStatePointer(value: unknown): Raw.AnimationState {
+    return value as Raw.AnimationState
+  }
+  public static readViewPointer(value: unknown): Raw.View {
+    return value as Raw.View
+  }
+  public static readRenderSurfacePointer(value: unknown): Raw.RenderSurface {
+    return value as Raw.RenderSurface
+  }
+  public static readSDL_EventPointer(value: unknown): Raw.SDL_Event {
+    return value as Raw.SDL_Event
+  }
+  public static eventPointer(field: Raw.VariantWithPtr, type: 'Node'): Node
+  public static eventPointer(field: Raw.VariantWithPtr, type: 'Animation'): Animation
+  public static eventPointer(field: Raw.VariantWithPtr, type: 'Scene'): Scene
+  public static eventPointer(field: Raw.VariantWithPtr, type: 'ObjectAnimation'): ObjectAnimation
+  public static eventPointer(field: Raw.VariantWithPtr, type: 'Texture'): Texture
+  public static eventPointer(field: Raw.VariantWithPtr, type: 'Camera'): Camera
+  public static eventPointer(field: Raw.VariantWithPtr, type: 'UIElement'): UIElement
+  public static eventPointer(field: Raw.VariantWithPtr, type: 'Connection'): Connection
+  public static eventPointer(field: Raw.VariantWithPtr, type: 'Component'): Component
+  public static eventPointer(field: Raw.VariantWithPtr, type: 'CrowdAgent'): CrowdAgent
+  public static eventPointer(field: Raw.VariantWithPtr, type: 'DbConnection'): DbConnection
+  public static eventPointer(field: Raw.VariantWithPtr, type: 'Drawable'): Drawable
+  public static eventPointer(field: Raw.VariantWithPtr, type: 'Serializable'): Serializable
+  public static eventPointer(field: Raw.VariantWithPtr, type: 'NavigationMesh'): NavigationMesh
+  public static eventPointer(field: Raw.VariantWithPtr, type: 'Obstacle'): Obstacle
+  public static eventPointer(field: Raw.VariantWithPtr, type: 'RigidBody2D'): RigidBody2D
+  public static eventPointer(field: Raw.VariantWithPtr, type: 'CollisionShape2D'): CollisionShape2D
+  public static eventPointer(field: Raw.VariantWithPtr, type: 'RigidBody'): RigidBody
+  public static eventPointer(field: Raw.VariantWithPtr, type: 'ParticleEffect'): ParticleEffect
+  public static eventPointer(field: Raw.VariantWithPtr, type: 'ParticleEffect2D'): ParticleEffect2D
+  public static eventPointer(field: Raw.VariantWithPtr, type: 'PhysicsWorld2D'): PhysicsWorld2D
+  public static eventPointer(field: Raw.VariantWithPtr, type: 'PhysicsWorld'): PhysicsWorld
+  public static eventPointer(field: Raw.VariantWithPtr, type: 'Texture2D'): Texture2D
+  public static eventPointer(field: Raw.VariantWithPtr, type: 'Resource'): Resource
+  public static eventPointer(field: Raw.VariantWithPtr, type: 'SoundSource'): SoundSource
+  public static eventPointer(field: Raw.VariantWithPtr, type: 'Sound'): Sound
+  public static eventPointer(field: Raw.VariantWithPtr, type: 'VoxelAssembly'): VoxelAssembly
+  public static eventPointer(field: Raw.VariantWithPtr, type: 'VoxelVolume'): VoxelVolume
+  public static eventPointer(
+    field: Raw.VariantWithPtr,
+    type: 'VoxelPhysicsWorld',
+  ): VoxelPhysicsWorld
+  public static eventPointer(
+    field: Raw.VariantWithPtr,
+    type: 'WorldPartitionComponent',
+  ): WorldPartitionComponent
+  public static eventPointer(
+    field: Raw.VariantWithPtr,
+    type:
+      | 'Node'
+      | 'Animation'
+      | 'Scene'
+      | 'ObjectAnimation'
+      | 'Texture'
+      | 'Camera'
+      | 'UIElement'
+      | 'Connection'
+      | 'Component'
+      | 'CrowdAgent'
+      | 'DbConnection'
+      | 'Drawable'
+      | 'Serializable'
+      | 'NavigationMesh'
+      | 'Obstacle'
+      | 'RigidBody2D'
+      | 'CollisionShape2D'
+      | 'RigidBody'
+      | 'ParticleEffect'
+      | 'ParticleEffect2D'
+      | 'PhysicsWorld2D'
+      | 'PhysicsWorld'
+      | 'Texture2D'
+      | 'Resource'
+      | 'SoundSource'
+      | 'Sound'
+      | 'VoxelAssembly'
+      | 'VoxelVolume'
+      | 'VoxelPhysicsWorld'
+      | 'WorldPartitionComponent',
+  ) {
+    switch (type) {
+      case 'Node':
+        return Node.wrap(
+          SdkReturn.check(
+            field.GetPtr('Node'),
+            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
+            { kind: 'Node', classes: ['Node', 'Scene'] },
+          ),
+        )
+      case 'Animation':
+        return Animation.wrap(
+          SdkReturn.check(
+            field.GetPtr('Animation'),
+            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
+            { kind: 'Animation', classes: ['Animation'] },
+          ),
+        )
+      case 'Scene':
+        return Scene.wrap(
+          SdkReturn.check(
+            field.GetPtr('Scene'),
+            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
+            { kind: 'Scene', classes: ['Scene'] },
+          ),
+        )
+      case 'ObjectAnimation':
+        return ObjectAnimation.wrap(
+          SdkReturn.check(
+            field.GetPtr('ObjectAnimation'),
+            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
+            { kind: 'ObjectAnimation', classes: ['ObjectAnimation'] },
+          ),
+        )
+      case 'Texture':
+        return Texture.wrap(
+          SdkReturn.check(
+            field.GetPtr('Texture'),
+            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
+            {
+              kind: 'Texture',
+              classes: [
+                'Texture',
+                'Texture2D',
+                'Texture2DArray',
+                'Texture3D',
+                'TextureCube',
+                'VideoTexture',
+              ],
+            },
+          ),
+        )
+      case 'Camera':
+        return Camera.wrap(
+          SdkReturn.check(
+            field.GetPtr('Camera'),
+            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
+            { kind: 'Camera', classes: ['Camera'] },
+          ),
+        )
+      case 'UIElement':
+        return UIElement.wrap(
+          SdkReturn.check(
+            field.GetPtr('UIElement'),
+            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
+            {
+              kind: 'UIElement',
+              classes: [
+                'UIElement',
+                'BorderImage',
+                'Button',
+                'CheckBox',
+                'Cursor',
+                'DropDownList',
+                'LineEdit',
+                'HierarchyContainer',
+                'ListView',
+                'Menu',
+                'ProgressBar',
+                'ScrollBar',
+                'ScrollView',
+                'Slider',
+                'Sprite',
+                'Text',
+                'ToolTip',
+                'UISelectable',
+                'View3D',
+                'Window',
+              ],
+            },
+          ),
+        )
+      case 'Connection':
+        return Connection.wrap(
+          SdkReturn.check(
+            field.GetPtr('Connection'),
+            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
+            { kind: 'Connection', classes: ['Connection'] },
+          ),
+        )
+      case 'Component':
+        return Component.wrap(
+          SdkReturn.check(
+            field.GetPtr('Component'),
+            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
+            {
+              kind: 'Component',
+              classes: [
+                'Component',
+                'AimOffset',
+                'AnimatedModel',
+                'AnimatedSprite2D',
+                'AnimationController',
+                'AnimationStateMachine',
+                'BillboardSet',
+                'Camera',
+                'CascadeParticleSystemInstance',
+                'CharacterComponent',
+                'CollisionBox2D',
+                'CollisionChain2D',
+                'CollisionCircle2D',
+                'CollisionEdge2D',
+                'CollisionPolygon2D',
+                'CollisionShape',
+                'CollisionShape2D',
+                'Constraint',
+                'Constraint2D',
+                'ConstraintDistance2D',
+                'ConstraintFriction2D',
+                'ConstraintGear2D',
+                'ConstraintMotor2D',
+                'ConstraintMouse2D',
+                'ConstraintPrismatic2D',
+                'ConstraintPulley2D',
+                'ConstraintRevolute2D',
+                'ConstraintRope2D',
+                'ConstraintWeld2D',
+                'ConstraintWheel2D',
+                'CrowdAgent',
+                'CrowdManager',
+                'CustomGeometry',
+                'DebugRenderer',
+                'DecalSet',
+                'DepthOfField',
+                'Drawable',
+                'Drawable2D',
+                'DynamicNavigationMesh',
+                'GrassField',
+                'IKConstraint',
+                'IKEffector',
+                'IKSolver',
+                'KawaiiPhysics',
+                'KinematicCharacterController',
+                'Light',
+                'LocalFogVolume',
+                'LuaScriptInstance',
+                'NavArea',
+                'Navigable',
+                'NavigationMesh',
+                'NetworkPriority',
+                'Obstacle',
+                'Octree',
+                'OffMeshConnection',
+                'Paintable',
+                'ParticleEmitter',
+                'ParticleEmitter2D',
+                'PhysicsWorld',
+                'PhysicsWorld2D',
+                'PrefabReference',
+                'ProceduralSky',
+                'RaycastVehicle',
+                'Renderer2D',
+                'RibbonTrail',
+                'RigidBody',
+                'RigidBody2D',
+                'SkinTextureBuffer',
+                'SkyAtmosphere',
+                'SkyLightCapture',
+                'Skybox',
+                'SoundListener',
+                'SoundSource',
+                'SoundSource3D',
+                'SplinePath',
+                'StaticModel',
+                'StaticModelGroup',
+                'MergedStaticModel',
+                'StaticModelMerger',
+                'StaticSprite2D',
+                'StretchableSprite2D',
+                'Terrain',
+                'TerrainPatch',
+                'Text3D',
+                'TileMap2D',
+                'TileMapLayer2D',
+                'UIComponent',
+                'VolumetricCloud',
+                'VoxelAssembly',
+                'VoxelCharacterController',
+                'VoxelConstraint',
+                'VoxelPhysicsWorld',
+                'VoxelRollingContact',
+                'VoxelVehicle',
+                'VoxelVolume',
+                'WaterSurface',
+                'PlaneWaterSurface',
+                'GerstnerWaterSurface',
+                'FFTWaterSurface',
+                'WaterBody',
+                'WaterWorld',
+                'WorldPartitionComponent',
+                'WorldPartitionCell',
+                'Zone',
+                'LogicComponent',
+              ],
+            },
+          ),
+        )
+      case 'CrowdAgent':
+        return CrowdAgent.wrap(
+          SdkReturn.check(
+            field.GetPtr('CrowdAgent'),
+            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
+            { kind: 'CrowdAgent', classes: ['CrowdAgent'] },
+          ),
+        )
+      case 'DbConnection':
+        return DbConnection.wrap(
+          SdkReturn.check(
+            field.GetPtr('DbConnection'),
+            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
+            { kind: 'DbConnection', classes: ['DbConnection'] },
+          ),
+        )
+      case 'Drawable':
+        return Drawable.wrap(
+          SdkReturn.check(
+            field.GetPtr('Drawable'),
+            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
+            {
+              kind: 'Drawable',
+              classes: [
+                'Drawable',
+                'AnimatedModel',
+                'AnimatedSprite2D',
+                'BillboardSet',
+                'CustomGeometry',
+                'DecalSet',
+                'Drawable2D',
+                'GrassField',
+                'Light',
+                'ParticleEmitter',
+                'ParticleEmitter2D',
+                'Renderer2D',
+                'RibbonTrail',
+                'Skybox',
+                'StaticModel',
+                'StaticModelGroup',
+                'MergedStaticModel',
+                'StaticSprite2D',
+                'StretchableSprite2D',
+                'TerrainPatch',
+                'Text3D',
+                'Zone',
+              ],
+            },
+          ),
+        )
+      case 'Serializable':
+        return Serializable.wrap(
+          SdkReturn.check(
+            field.GetPtr('Serializable'),
+            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
+            {
+              kind: 'Serializable',
+              classes: [
+                'Serializable',
+                'AimOffset',
+                'Animatable',
+                'AnimatedModel',
+                'AnimatedSprite2D',
+                'AnimationController',
+                'AnimationStateMachine',
+                'BillboardSet',
+                'BorderImage',
+                'Button',
+                'Camera',
+                'CascadeParticleSystemInstance',
+                'CharacterComponent',
+                'CheckBox',
+                'CollisionBox2D',
+                'CollisionChain2D',
+                'CollisionCircle2D',
+                'CollisionEdge2D',
+                'CollisionPolygon2D',
+                'CollisionShape',
+                'CollisionShape2D',
+                'Component',
+                'Constraint',
+                'Constraint2D',
+                'ConstraintDistance2D',
+                'ConstraintFriction2D',
+                'ConstraintGear2D',
+                'ConstraintMotor2D',
+                'ConstraintMouse2D',
+                'ConstraintPrismatic2D',
+                'ConstraintPulley2D',
+                'ConstraintRevolute2D',
+                'ConstraintRope2D',
+                'ConstraintWeld2D',
+                'ConstraintWheel2D',
+                'CrowdAgent',
+                'CrowdManager',
+                'Cursor',
+                'CustomGeometry',
+                'DebugRenderer',
+                'DecalSet',
+                'DepthOfField',
+                'Drawable',
+                'Drawable2D',
+                'DropDownList',
+                'DynamicNavigationMesh',
+                'GrassField',
+                'IKConstraint',
+                'IKEffector',
+                'IKSolver',
+                'KawaiiPhysics',
+                'KinematicCharacterController',
+                'Light',
+                'LineEdit',
+                'HierarchyContainer',
+                'ListView',
+                'LocalFogVolume',
+                'LuaScriptInstance',
+                'Menu',
+                'NavArea',
+                'Navigable',
+                'NavigationMesh',
+                'NetworkPriority',
+                'Node',
+                'Obstacle',
+                'Octree',
+                'OffMeshConnection',
+                'Paintable',
+                'ParticleEmitter',
+                'ParticleEmitter2D',
+                'PhysicsWorld',
+                'PhysicsWorld2D',
+                'PrefabReference',
+                'ProceduralSky',
+                'ProgressBar',
+                'RaycastVehicle',
+                'Renderer2D',
+                'RibbonTrail',
+                'RigidBody',
+                'RigidBody2D',
+                'Scene',
+                'ScrollBar',
+                'ScrollView',
+                'SkinTextureBuffer',
+                'SkyAtmosphere',
+                'SkyLightCapture',
+                'Skybox',
+                'Slider',
+                'SoundListener',
+                'SoundSource',
+                'SoundSource3D',
+                'SplinePath',
+                'Sprite',
+                'StaticModel',
+                'StaticModelGroup',
+                'MergedStaticModel',
+                'StaticModelMerger',
+                'StaticSprite2D',
+                'StretchableSprite2D',
+                'Terrain',
+                'TerrainPatch',
+                'Text',
+                'Text3D',
+                'TileMap2D',
+                'TileMapLayer2D',
+                'ToolTip',
+                'UIComponent',
+                'UIElement',
+                'UISelectable',
+                'View3D',
+                'VolumetricCloud',
+                'VoxelAssembly',
+                'VoxelCharacterController',
+                'VoxelConstraint',
+                'VoxelPhysicsWorld',
+                'VoxelRollingContact',
+                'VoxelVehicle',
+                'VoxelVolume',
+                'WaterSurface',
+                'PlaneWaterSurface',
+                'GerstnerWaterSurface',
+                'FFTWaterSurface',
+                'WaterBody',
+                'WaterWorld',
+                'Window',
+                'WorldPartitionComponent',
+                'WorldPartitionCell',
+                'Zone',
+                'LogicComponent',
+              ],
+            },
+          ),
+        )
+      case 'NavigationMesh':
+        return NavigationMesh.wrap(
+          SdkReturn.check(
+            field.GetPtr('NavigationMesh'),
+            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
+            { kind: 'NavigationMesh', classes: ['NavigationMesh', 'DynamicNavigationMesh'] },
+          ),
+        )
+      case 'Obstacle':
+        return Obstacle.wrap(
+          SdkReturn.check(
+            field.GetPtr('Obstacle'),
+            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
+            { kind: 'Obstacle', classes: ['Obstacle'] },
+          ),
+        )
+      case 'RigidBody2D':
+        return RigidBody2D.wrap(
+          SdkReturn.check(
+            field.GetPtr('RigidBody2D'),
+            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
+            { kind: 'RigidBody2D', classes: ['RigidBody2D'] },
+          ),
+        )
+      case 'CollisionShape2D':
+        return CollisionShape2D.wrap(
+          SdkReturn.check(
+            field.GetPtr('CollisionShape2D'),
+            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
+            {
+              kind: 'CollisionShape2D',
+              classes: [
+                'CollisionShape2D',
+                'CollisionBox2D',
+                'CollisionChain2D',
+                'CollisionCircle2D',
+                'CollisionEdge2D',
+                'CollisionPolygon2D',
+              ],
+            },
+          ),
+        )
+      case 'RigidBody':
+        return RigidBody.wrap(
+          SdkReturn.check(
+            field.GetPtr('RigidBody'),
+            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
+            { kind: 'RigidBody', classes: ['RigidBody'] },
+          ),
+        )
+      case 'ParticleEffect':
+        return ParticleEffect.wrap(
+          SdkReturn.check(
+            field.GetPtr('ParticleEffect'),
+            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
+            { kind: 'ParticleEffect', classes: ['ParticleEffect'] },
+          ),
+        )
+      case 'ParticleEffect2D':
+        return ParticleEffect2D.wrap(
+          SdkReturn.check(
+            field.GetPtr('ParticleEffect2D'),
+            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
+            { kind: 'ParticleEffect2D', classes: ['ParticleEffect2D'] },
+          ),
+        )
+      case 'PhysicsWorld2D':
+        return PhysicsWorld2D.wrap(
+          SdkReturn.check(
+            field.GetPtr('PhysicsWorld2D'),
+            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
+            { kind: 'PhysicsWorld2D', classes: ['PhysicsWorld2D'] },
+          ),
+        )
+      case 'PhysicsWorld':
+        return PhysicsWorld.wrap(
+          SdkReturn.check(
+            field.GetPtr('PhysicsWorld'),
+            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
+            { kind: 'PhysicsWorld', classes: ['PhysicsWorld'] },
+          ),
+        )
+      case 'Texture2D':
+        return Texture2D.wrap(
+          SdkReturn.check(
+            field.GetPtr('Texture2D'),
+            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
+            { kind: 'Texture2D', classes: ['Texture2D', 'VideoTexture'] },
+          ),
+        )
+      case 'Resource':
+        return Resource.wrap(
+          SdkReturn.check(
+            field.GetPtr('Resource'),
+            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
+            {
+              kind: 'Resource',
+              classes: [
+                'Resource',
+                'Animation',
+                'AnimationSet2D',
+                'BlendSpaceResource',
+                'CPUTexture',
+                'CascadeParticleSystem',
+                'ColorLUT',
+                'Font',
+                'Image',
+                'JSONFile',
+                'SurfaceShader',
+                'Material',
+                'Model',
+                'ObjectAnimation',
+                'ParticleEffect',
+                'ParticleEffect2D',
+                'PrefabResource',
+                'ResourceWithMetadata',
+                'Sound',
+                'Sprite2D',
+                'SpriteSheet2D',
+                'SvgResource',
+                'Technique',
+                'Texture',
+                'Texture2D',
+                'Texture2DArray',
+                'Texture3D',
+                'TextureCube',
+                'TmxFile2D',
+                'ValueAnimation',
+                'VideoTexture',
+                'VoxelModel',
+                'XMLFile',
+                'LuaFile',
+              ],
+            },
+          ),
+        )
+      case 'SoundSource':
+        return SoundSource.wrap(
+          SdkReturn.check(
+            field.GetPtr('SoundSource'),
+            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
+            { kind: 'SoundSource', classes: ['SoundSource', 'SoundSource3D'] },
+          ),
+        )
+      case 'Sound':
+        return Sound.wrap(
+          SdkReturn.check(
+            field.GetPtr('Sound'),
+            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
+            { kind: 'Sound', classes: ['Sound'] },
+          ),
+        )
+      case 'VoxelAssembly':
+        return VoxelAssembly.wrap(
+          SdkReturn.check(
+            field.GetPtr('VoxelAssembly'),
+            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
+            { kind: 'VoxelAssembly', classes: ['VoxelAssembly'] },
+          ),
+        )
+      case 'VoxelVolume':
+        return VoxelVolume.wrap(
+          SdkReturn.check(
+            field.GetPtr('VoxelVolume'),
+            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
+            { kind: 'VoxelVolume', classes: ['VoxelVolume'] },
+          ),
+        )
+      case 'VoxelPhysicsWorld':
+        return VoxelPhysicsWorld.wrap(
+          SdkReturn.check(
+            field.GetPtr('VoxelPhysicsWorld'),
+            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
+            { kind: 'VoxelPhysicsWorld', classes: ['VoxelPhysicsWorld'] },
+          ),
+        )
+      case 'WorldPartitionComponent':
+        return WorldPartitionComponent.wrap(
+          SdkReturn.check(
+            field.GetPtr('WorldPartitionComponent'),
+            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
+            { kind: 'WorldPartitionComponent', classes: ['WorldPartitionComponent'] },
+          ),
+        )
+    }
+  }
+}
+
 /**
  * Internal rendering view class (not directly usable in Lua)
  * Referenced in graphics events: BeginViewUpdate, EndViewUpdate, etc.
@@ -81,138 +762,6 @@ export class SDL_Event {
   /** 判断两者是否引用同一引擎对象。 */
   public equals(other: SDL_Event): boolean {
     return this.native === other.native
-  }
-}
-
-/**
- * Serializable，继承自 Object。
- * @need implementation: impl-sdk-option-boundary
- * @need implementation: impl-sdk-return-contract
- */
-export class Serializable {
-  /** @internal */
-  public readonly native: Raw.Serializable
-  private constructor(value: Raw.Serializable) {
-    this.native = value
-  }
-  /** @internal */
-  public static wrap(value: Raw.Serializable): Serializable {
-    return new Serializable(value)
-  }
-  /** 是否为临时对象。 */
-  public get temporary(): boolean {
-    return this.native.temporary
-  }
-  /** 设置是否为临时对象。 */
-  public set temporary(value: boolean) {
-    this.native.temporary = value
-  }
-  /** 设置对象的临时标记，临时对象不随场景保存。 */
-  public SetTemporary(enable: boolean): void {
-    const [result] = this.native.SetTemporary(enable)
-    SdkReturn.check(result, 'Serializable:SetTemporary .emmylua/Serializable.d.lua:10 #1', {
-      kind: 'nil',
-    })
-  }
-  /** 检查对象是否被标记为临时对象。 */
-  public IsTemporary(): boolean {
-    return SdkReturn.check(
-      this.native.IsTemporary(),
-      'Serializable:IsTemporary .emmylua/Serializable.d.lua:13 #1',
-      { kind: 'boolean' },
-    )
-  }
-  /** Set Serializable intercept network update. */
-  public SetInterceptNetworkUpdate(attributeName: string, enable: boolean): void {
-    const [result] = this.native.SetInterceptNetworkUpdate(attributeName, enable)
-    SdkReturn.check(
-      result,
-      'Serializable:SetInterceptNetworkUpdate .emmylua/Serializable.d.lua:18 #1',
-      { kind: 'nil' },
-    )
-  }
-  /** Return Serializable intercept network update. */
-  public GetInterceptNetworkUpdate(attributeName: string): boolean {
-    return SdkReturn.check(
-      this.native.GetInterceptNetworkUpdate(attributeName),
-      'Serializable:GetInterceptNetworkUpdate .emmylua/Serializable.d.lua:22 #1',
-      { kind: 'boolean' },
-    )
-  }
-  /** 将已写入的属性应用到对象。 */
-  public ApplyAttributes(): void {
-    const [result] = this.native.ApplyAttributes()
-    SdkReturn.check(result, 'Serializable:ApplyAttributes .emmylua/Serializable.d.lua:25 #1', {
-      kind: 'nil',
-    })
-  }
-  /** 读取指定属性的当前值。 */
-  public GetAttribute(index: number): Variant {
-    return Variant.wrap(
-      SdkReturn.check(
-        this.native.GetAttribute(index),
-        'Serializable:GetAttribute .emmylua/Serializable.d.lua:43 #1',
-        { kind: 'Variant', classes: ['Variant'] },
-      ),
-    )
-  }
-  /** 返回指定属性的默认值。 */
-  public GetAttributeDefault(index: number): Variant {
-    return Variant.wrap(
-      SdkReturn.check(
-        this.native.GetAttributeDefault(index),
-        'Serializable:GetAttributeDefault .emmylua/Serializable.d.lua:51 #1',
-        { kind: 'Variant', classes: ['Variant'] },
-      ),
-    )
-  }
-  /** Return Serializable number of attributes. */
-  public GetNumAttributes(): number {
-    return SdkReturn.check(
-      this.native.GetNumAttributes(),
-      'Serializable:GetNumAttributes .emmylua/Serializable.d.lua:58 #1',
-      { kind: 'integer' },
-    )
-  }
-
-  /** 写入指定属性的值。 */
-  public SetAttribute(index: number, value: ApiResources.Variant): boolean {
-    return SdkReturn.check(
-      this.native.SetAttribute(index, value.native),
-      'Serializable:SetAttribute .emmylua/Serializable.d.lua:34 #1',
-      { kind: 'boolean' },
-    )
-  }
-
-  /** Set Serializable attribute by name. */
-  public SetAttributeByName(name: string, value: ApiResources.Variant): boolean {
-    return SdkReturn.check(
-      this.native.SetAttribute(name, value.native),
-      'Serializable:SetAttribute .emmylua/Serializable.d.lua:39 #1',
-      { kind: 'boolean' },
-    )
-  }
-
-  /** Return Serializable attribute by name. */
-  public GetAttributeByName(name: string): ApiResources.Variant {
-    return ApiResources.Variant.wrap(
-      SdkReturn.check(
-        this.native.GetAttribute(name),
-        'Serializable:GetAttribute .emmylua/Serializable.d.lua:47 #1',
-        { kind: 'Variant', classes: ['Variant'] },
-      ),
-    )
-  }
-
-  /** Return Serializable attribute default by name. */
-  public GetAttributeDefaultByName(name: string): ApiResources.Variant {
-    return ApiResources.Variant.wrap(
-      SdkReturn.check(
-        this.native.GetAttributeDefault(name),
-        'Serializable:GetAttributeDefault .emmylua/Serializable.d.lua:55 #1',
-        { kind: 'Variant', classes: ['Variant'] },
-      ),
-    )
   }
 }
 
@@ -16406,684 +16955,5 @@ export class Events {
       if (sender === undefined) Raw.SubscribeToEvent('WorldPartitionReady', receive)
       else Raw.SubscribeToEvent(sender, 'WorldPartitionReady', receive)
     },
-  }
-}
-
-class EventReaders {
-  private constructor() {}
-  public static readAnimationStatePointer(value: unknown): Raw.AnimationState {
-    return value as Raw.AnimationState
-  }
-  public static readViewPointer(value: unknown): Raw.View {
-    return value as Raw.View
-  }
-  public static readRenderSurfacePointer(value: unknown): Raw.RenderSurface {
-    return value as Raw.RenderSurface
-  }
-  public static readSDL_EventPointer(value: unknown): Raw.SDL_Event {
-    return value as Raw.SDL_Event
-  }
-  public static eventPointer(field: Raw.VariantWithPtr, type: 'Node'): Node
-  public static eventPointer(field: Raw.VariantWithPtr, type: 'Animation'): Animation
-  public static eventPointer(field: Raw.VariantWithPtr, type: 'Scene'): Scene
-  public static eventPointer(field: Raw.VariantWithPtr, type: 'ObjectAnimation'): ObjectAnimation
-  public static eventPointer(field: Raw.VariantWithPtr, type: 'Texture'): Texture
-  public static eventPointer(field: Raw.VariantWithPtr, type: 'Camera'): Camera
-  public static eventPointer(field: Raw.VariantWithPtr, type: 'UIElement'): UIElement
-  public static eventPointer(field: Raw.VariantWithPtr, type: 'Connection'): Connection
-  public static eventPointer(field: Raw.VariantWithPtr, type: 'Component'): Component
-  public static eventPointer(field: Raw.VariantWithPtr, type: 'CrowdAgent'): CrowdAgent
-  public static eventPointer(field: Raw.VariantWithPtr, type: 'DbConnection'): DbConnection
-  public static eventPointer(field: Raw.VariantWithPtr, type: 'Drawable'): Drawable
-  public static eventPointer(field: Raw.VariantWithPtr, type: 'Serializable'): Serializable
-  public static eventPointer(field: Raw.VariantWithPtr, type: 'NavigationMesh'): NavigationMesh
-  public static eventPointer(field: Raw.VariantWithPtr, type: 'Obstacle'): Obstacle
-  public static eventPointer(field: Raw.VariantWithPtr, type: 'RigidBody2D'): RigidBody2D
-  public static eventPointer(field: Raw.VariantWithPtr, type: 'CollisionShape2D'): CollisionShape2D
-  public static eventPointer(field: Raw.VariantWithPtr, type: 'RigidBody'): RigidBody
-  public static eventPointer(field: Raw.VariantWithPtr, type: 'ParticleEffect'): ParticleEffect
-  public static eventPointer(field: Raw.VariantWithPtr, type: 'ParticleEffect2D'): ParticleEffect2D
-  public static eventPointer(field: Raw.VariantWithPtr, type: 'PhysicsWorld2D'): PhysicsWorld2D
-  public static eventPointer(field: Raw.VariantWithPtr, type: 'PhysicsWorld'): PhysicsWorld
-  public static eventPointer(field: Raw.VariantWithPtr, type: 'Texture2D'): Texture2D
-  public static eventPointer(field: Raw.VariantWithPtr, type: 'Resource'): Resource
-  public static eventPointer(field: Raw.VariantWithPtr, type: 'SoundSource'): SoundSource
-  public static eventPointer(field: Raw.VariantWithPtr, type: 'Sound'): Sound
-  public static eventPointer(field: Raw.VariantWithPtr, type: 'VoxelAssembly'): VoxelAssembly
-  public static eventPointer(field: Raw.VariantWithPtr, type: 'VoxelVolume'): VoxelVolume
-  public static eventPointer(
-    field: Raw.VariantWithPtr,
-    type: 'VoxelPhysicsWorld',
-  ): VoxelPhysicsWorld
-  public static eventPointer(
-    field: Raw.VariantWithPtr,
-    type: 'WorldPartitionComponent',
-  ): WorldPartitionComponent
-  public static eventPointer(
-    field: Raw.VariantWithPtr,
-    type:
-      | 'Node'
-      | 'Animation'
-      | 'Scene'
-      | 'ObjectAnimation'
-      | 'Texture'
-      | 'Camera'
-      | 'UIElement'
-      | 'Connection'
-      | 'Component'
-      | 'CrowdAgent'
-      | 'DbConnection'
-      | 'Drawable'
-      | 'Serializable'
-      | 'NavigationMesh'
-      | 'Obstacle'
-      | 'RigidBody2D'
-      | 'CollisionShape2D'
-      | 'RigidBody'
-      | 'ParticleEffect'
-      | 'ParticleEffect2D'
-      | 'PhysicsWorld2D'
-      | 'PhysicsWorld'
-      | 'Texture2D'
-      | 'Resource'
-      | 'SoundSource'
-      | 'Sound'
-      | 'VoxelAssembly'
-      | 'VoxelVolume'
-      | 'VoxelPhysicsWorld'
-      | 'WorldPartitionComponent',
-  ) {
-    switch (type) {
-      case 'Node':
-        return Node.wrap(
-          SdkReturn.check(
-            field.GetPtr('Node'),
-            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
-            { kind: 'Node', classes: ['Node', 'Scene'] },
-          ),
-        )
-      case 'Animation':
-        return Animation.wrap(
-          SdkReturn.check(
-            field.GetPtr('Animation'),
-            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
-            { kind: 'Animation', classes: ['Animation'] },
-          ),
-        )
-      case 'Scene':
-        return Scene.wrap(
-          SdkReturn.check(
-            field.GetPtr('Scene'),
-            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
-            { kind: 'Scene', classes: ['Scene'] },
-          ),
-        )
-      case 'ObjectAnimation':
-        return ObjectAnimation.wrap(
-          SdkReturn.check(
-            field.GetPtr('ObjectAnimation'),
-            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
-            { kind: 'ObjectAnimation', classes: ['ObjectAnimation'] },
-          ),
-        )
-      case 'Texture':
-        return Texture.wrap(
-          SdkReturn.check(
-            field.GetPtr('Texture'),
-            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
-            {
-              kind: 'Texture',
-              classes: [
-                'Texture',
-                'Texture2D',
-                'Texture2DArray',
-                'Texture3D',
-                'TextureCube',
-                'VideoTexture',
-              ],
-            },
-          ),
-        )
-      case 'Camera':
-        return Camera.wrap(
-          SdkReturn.check(
-            field.GetPtr('Camera'),
-            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
-            { kind: 'Camera', classes: ['Camera'] },
-          ),
-        )
-      case 'UIElement':
-        return UIElement.wrap(
-          SdkReturn.check(
-            field.GetPtr('UIElement'),
-            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
-            {
-              kind: 'UIElement',
-              classes: [
-                'UIElement',
-                'BorderImage',
-                'Button',
-                'CheckBox',
-                'Cursor',
-                'DropDownList',
-                'LineEdit',
-                'HierarchyContainer',
-                'ListView',
-                'Menu',
-                'ProgressBar',
-                'ScrollBar',
-                'ScrollView',
-                'Slider',
-                'Sprite',
-                'Text',
-                'ToolTip',
-                'UISelectable',
-                'View3D',
-                'Window',
-              ],
-            },
-          ),
-        )
-      case 'Connection':
-        return Connection.wrap(
-          SdkReturn.check(
-            field.GetPtr('Connection'),
-            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
-            { kind: 'Connection', classes: ['Connection'] },
-          ),
-        )
-      case 'Component':
-        return Component.wrap(
-          SdkReturn.check(
-            field.GetPtr('Component'),
-            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
-            {
-              kind: 'Component',
-              classes: [
-                'Component',
-                'AimOffset',
-                'AnimatedModel',
-                'AnimatedSprite2D',
-                'AnimationController',
-                'AnimationStateMachine',
-                'BillboardSet',
-                'Camera',
-                'CascadeParticleSystemInstance',
-                'CharacterComponent',
-                'CollisionBox2D',
-                'CollisionChain2D',
-                'CollisionCircle2D',
-                'CollisionEdge2D',
-                'CollisionPolygon2D',
-                'CollisionShape',
-                'CollisionShape2D',
-                'Constraint',
-                'Constraint2D',
-                'ConstraintDistance2D',
-                'ConstraintFriction2D',
-                'ConstraintGear2D',
-                'ConstraintMotor2D',
-                'ConstraintMouse2D',
-                'ConstraintPrismatic2D',
-                'ConstraintPulley2D',
-                'ConstraintRevolute2D',
-                'ConstraintRope2D',
-                'ConstraintWeld2D',
-                'ConstraintWheel2D',
-                'CrowdAgent',
-                'CrowdManager',
-                'CustomGeometry',
-                'DebugRenderer',
-                'DecalSet',
-                'DepthOfField',
-                'Drawable',
-                'Drawable2D',
-                'DynamicNavigationMesh',
-                'GrassField',
-                'IKConstraint',
-                'IKEffector',
-                'IKSolver',
-                'KawaiiPhysics',
-                'KinematicCharacterController',
-                'Light',
-                'LocalFogVolume',
-                'LuaScriptInstance',
-                'NavArea',
-                'Navigable',
-                'NavigationMesh',
-                'NetworkPriority',
-                'Obstacle',
-                'Octree',
-                'OffMeshConnection',
-                'Paintable',
-                'ParticleEmitter',
-                'ParticleEmitter2D',
-                'PhysicsWorld',
-                'PhysicsWorld2D',
-                'PrefabReference',
-                'ProceduralSky',
-                'RaycastVehicle',
-                'Renderer2D',
-                'RibbonTrail',
-                'RigidBody',
-                'RigidBody2D',
-                'SkinTextureBuffer',
-                'SkyAtmosphere',
-                'SkyLightCapture',
-                'Skybox',
-                'SoundListener',
-                'SoundSource',
-                'SoundSource3D',
-                'SplinePath',
-                'StaticModel',
-                'StaticModelGroup',
-                'MergedStaticModel',
-                'StaticModelMerger',
-                'StaticSprite2D',
-                'StretchableSprite2D',
-                'Terrain',
-                'TerrainPatch',
-                'Text3D',
-                'TileMap2D',
-                'TileMapLayer2D',
-                'UIComponent',
-                'VolumetricCloud',
-                'VoxelAssembly',
-                'VoxelCharacterController',
-                'VoxelConstraint',
-                'VoxelPhysicsWorld',
-                'VoxelRollingContact',
-                'VoxelVehicle',
-                'VoxelVolume',
-                'WaterSurface',
-                'PlaneWaterSurface',
-                'GerstnerWaterSurface',
-                'FFTWaterSurface',
-                'WaterBody',
-                'WaterWorld',
-                'WorldPartitionComponent',
-                'WorldPartitionCell',
-                'Zone',
-                'LogicComponent',
-              ],
-            },
-          ),
-        )
-      case 'CrowdAgent':
-        return CrowdAgent.wrap(
-          SdkReturn.check(
-            field.GetPtr('CrowdAgent'),
-            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
-            { kind: 'CrowdAgent', classes: ['CrowdAgent'] },
-          ),
-        )
-      case 'DbConnection':
-        return DbConnection.wrap(
-          SdkReturn.check(
-            field.GetPtr('DbConnection'),
-            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
-            { kind: 'DbConnection', classes: ['DbConnection'] },
-          ),
-        )
-      case 'Drawable':
-        return Drawable.wrap(
-          SdkReturn.check(
-            field.GetPtr('Drawable'),
-            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
-            {
-              kind: 'Drawable',
-              classes: [
-                'Drawable',
-                'AnimatedModel',
-                'AnimatedSprite2D',
-                'BillboardSet',
-                'CustomGeometry',
-                'DecalSet',
-                'Drawable2D',
-                'GrassField',
-                'Light',
-                'ParticleEmitter',
-                'ParticleEmitter2D',
-                'Renderer2D',
-                'RibbonTrail',
-                'Skybox',
-                'StaticModel',
-                'StaticModelGroup',
-                'MergedStaticModel',
-                'StaticSprite2D',
-                'StretchableSprite2D',
-                'TerrainPatch',
-                'Text3D',
-                'Zone',
-              ],
-            },
-          ),
-        )
-      case 'Serializable':
-        return Serializable.wrap(
-          SdkReturn.check(
-            field.GetPtr('Serializable'),
-            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
-            {
-              kind: 'Serializable',
-              classes: [
-                'Serializable',
-                'AimOffset',
-                'Animatable',
-                'AnimatedModel',
-                'AnimatedSprite2D',
-                'AnimationController',
-                'AnimationStateMachine',
-                'BillboardSet',
-                'BorderImage',
-                'Button',
-                'Camera',
-                'CascadeParticleSystemInstance',
-                'CharacterComponent',
-                'CheckBox',
-                'CollisionBox2D',
-                'CollisionChain2D',
-                'CollisionCircle2D',
-                'CollisionEdge2D',
-                'CollisionPolygon2D',
-                'CollisionShape',
-                'CollisionShape2D',
-                'Component',
-                'Constraint',
-                'Constraint2D',
-                'ConstraintDistance2D',
-                'ConstraintFriction2D',
-                'ConstraintGear2D',
-                'ConstraintMotor2D',
-                'ConstraintMouse2D',
-                'ConstraintPrismatic2D',
-                'ConstraintPulley2D',
-                'ConstraintRevolute2D',
-                'ConstraintRope2D',
-                'ConstraintWeld2D',
-                'ConstraintWheel2D',
-                'CrowdAgent',
-                'CrowdManager',
-                'Cursor',
-                'CustomGeometry',
-                'DebugRenderer',
-                'DecalSet',
-                'DepthOfField',
-                'Drawable',
-                'Drawable2D',
-                'DropDownList',
-                'DynamicNavigationMesh',
-                'GrassField',
-                'IKConstraint',
-                'IKEffector',
-                'IKSolver',
-                'KawaiiPhysics',
-                'KinematicCharacterController',
-                'Light',
-                'LineEdit',
-                'HierarchyContainer',
-                'ListView',
-                'LocalFogVolume',
-                'LuaScriptInstance',
-                'Menu',
-                'NavArea',
-                'Navigable',
-                'NavigationMesh',
-                'NetworkPriority',
-                'Node',
-                'Obstacle',
-                'Octree',
-                'OffMeshConnection',
-                'Paintable',
-                'ParticleEmitter',
-                'ParticleEmitter2D',
-                'PhysicsWorld',
-                'PhysicsWorld2D',
-                'PrefabReference',
-                'ProceduralSky',
-                'ProgressBar',
-                'RaycastVehicle',
-                'Renderer2D',
-                'RibbonTrail',
-                'RigidBody',
-                'RigidBody2D',
-                'Scene',
-                'ScrollBar',
-                'ScrollView',
-                'SkinTextureBuffer',
-                'SkyAtmosphere',
-                'SkyLightCapture',
-                'Skybox',
-                'Slider',
-                'SoundListener',
-                'SoundSource',
-                'SoundSource3D',
-                'SplinePath',
-                'Sprite',
-                'StaticModel',
-                'StaticModelGroup',
-                'MergedStaticModel',
-                'StaticModelMerger',
-                'StaticSprite2D',
-                'StretchableSprite2D',
-                'Terrain',
-                'TerrainPatch',
-                'Text',
-                'Text3D',
-                'TileMap2D',
-                'TileMapLayer2D',
-                'ToolTip',
-                'UIComponent',
-                'UIElement',
-                'UISelectable',
-                'View3D',
-                'VolumetricCloud',
-                'VoxelAssembly',
-                'VoxelCharacterController',
-                'VoxelConstraint',
-                'VoxelPhysicsWorld',
-                'VoxelRollingContact',
-                'VoxelVehicle',
-                'VoxelVolume',
-                'WaterSurface',
-                'PlaneWaterSurface',
-                'GerstnerWaterSurface',
-                'FFTWaterSurface',
-                'WaterBody',
-                'WaterWorld',
-                'Window',
-                'WorldPartitionComponent',
-                'WorldPartitionCell',
-                'Zone',
-                'LogicComponent',
-              ],
-            },
-          ),
-        )
-      case 'NavigationMesh':
-        return NavigationMesh.wrap(
-          SdkReturn.check(
-            field.GetPtr('NavigationMesh'),
-            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
-            { kind: 'NavigationMesh', classes: ['NavigationMesh', 'DynamicNavigationMesh'] },
-          ),
-        )
-      case 'Obstacle':
-        return Obstacle.wrap(
-          SdkReturn.check(
-            field.GetPtr('Obstacle'),
-            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
-            { kind: 'Obstacle', classes: ['Obstacle'] },
-          ),
-        )
-      case 'RigidBody2D':
-        return RigidBody2D.wrap(
-          SdkReturn.check(
-            field.GetPtr('RigidBody2D'),
-            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
-            { kind: 'RigidBody2D', classes: ['RigidBody2D'] },
-          ),
-        )
-      case 'CollisionShape2D':
-        return CollisionShape2D.wrap(
-          SdkReturn.check(
-            field.GetPtr('CollisionShape2D'),
-            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
-            {
-              kind: 'CollisionShape2D',
-              classes: [
-                'CollisionShape2D',
-                'CollisionBox2D',
-                'CollisionChain2D',
-                'CollisionCircle2D',
-                'CollisionEdge2D',
-                'CollisionPolygon2D',
-              ],
-            },
-          ),
-        )
-      case 'RigidBody':
-        return RigidBody.wrap(
-          SdkReturn.check(
-            field.GetPtr('RigidBody'),
-            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
-            { kind: 'RigidBody', classes: ['RigidBody'] },
-          ),
-        )
-      case 'ParticleEffect':
-        return ParticleEffect.wrap(
-          SdkReturn.check(
-            field.GetPtr('ParticleEffect'),
-            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
-            { kind: 'ParticleEffect', classes: ['ParticleEffect'] },
-          ),
-        )
-      case 'ParticleEffect2D':
-        return ParticleEffect2D.wrap(
-          SdkReturn.check(
-            field.GetPtr('ParticleEffect2D'),
-            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
-            { kind: 'ParticleEffect2D', classes: ['ParticleEffect2D'] },
-          ),
-        )
-      case 'PhysicsWorld2D':
-        return PhysicsWorld2D.wrap(
-          SdkReturn.check(
-            field.GetPtr('PhysicsWorld2D'),
-            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
-            { kind: 'PhysicsWorld2D', classes: ['PhysicsWorld2D'] },
-          ),
-        )
-      case 'PhysicsWorld':
-        return PhysicsWorld.wrap(
-          SdkReturn.check(
-            field.GetPtr('PhysicsWorld'),
-            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
-            { kind: 'PhysicsWorld', classes: ['PhysicsWorld'] },
-          ),
-        )
-      case 'Texture2D':
-        return Texture2D.wrap(
-          SdkReturn.check(
-            field.GetPtr('Texture2D'),
-            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
-            { kind: 'Texture2D', classes: ['Texture2D', 'VideoTexture'] },
-          ),
-        )
-      case 'Resource':
-        return Resource.wrap(
-          SdkReturn.check(
-            field.GetPtr('Resource'),
-            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
-            {
-              kind: 'Resource',
-              classes: [
-                'Resource',
-                'Animation',
-                'AnimationSet2D',
-                'BlendSpaceResource',
-                'CPUTexture',
-                'CascadeParticleSystem',
-                'ColorLUT',
-                'Font',
-                'Image',
-                'JSONFile',
-                'SurfaceShader',
-                'Material',
-                'Model',
-                'ObjectAnimation',
-                'ParticleEffect',
-                'ParticleEffect2D',
-                'PrefabResource',
-                'ResourceWithMetadata',
-                'Sound',
-                'Sprite2D',
-                'SpriteSheet2D',
-                'SvgResource',
-                'Technique',
-                'Texture',
-                'Texture2D',
-                'Texture2DArray',
-                'Texture3D',
-                'TextureCube',
-                'TmxFile2D',
-                'ValueAnimation',
-                'VideoTexture',
-                'VoxelModel',
-                'XMLFile',
-                'LuaFile',
-              ],
-            },
-          ),
-        )
-      case 'SoundSource':
-        return SoundSource.wrap(
-          SdkReturn.check(
-            field.GetPtr('SoundSource'),
-            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
-            { kind: 'SoundSource', classes: ['SoundSource', 'SoundSource3D'] },
-          ),
-        )
-      case 'Sound':
-        return Sound.wrap(
-          SdkReturn.check(
-            field.GetPtr('Sound'),
-            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
-            { kind: 'Sound', classes: ['Sound'] },
-          ),
-        )
-      case 'VoxelAssembly':
-        return VoxelAssembly.wrap(
-          SdkReturn.check(
-            field.GetPtr('VoxelAssembly'),
-            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
-            { kind: 'VoxelAssembly', classes: ['VoxelAssembly'] },
-          ),
-        )
-      case 'VoxelVolume':
-        return VoxelVolume.wrap(
-          SdkReturn.check(
-            field.GetPtr('VoxelVolume'),
-            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
-            { kind: 'VoxelVolume', classes: ['VoxelVolume'] },
-          ),
-        )
-      case 'VoxelPhysicsWorld':
-        return VoxelPhysicsWorld.wrap(
-          SdkReturn.check(
-            field.GetPtr('VoxelPhysicsWorld'),
-            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
-            { kind: 'VoxelPhysicsWorld', classes: ['VoxelPhysicsWorld'] },
-          ),
-        )
-      case 'WorldPartitionComponent':
-        return WorldPartitionComponent.wrap(
-          SdkReturn.check(
-            field.GetPtr('WorldPartitionComponent'),
-            'VariantWithPtr:GetPtr .emmylua/Variant.manual.d.lua:83 #1',
-            { kind: 'WorldPartitionComponent', classes: ['WorldPartitionComponent'] },
-          ),
-        )
-    }
   }
 }

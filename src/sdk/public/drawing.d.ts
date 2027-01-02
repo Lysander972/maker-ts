@@ -1,6 +1,6 @@
+import { EngineObject, type Texture2D, SvgInstance } from './resources.js';
 import * as ApiRendering from './rendering.js';
 import { Option } from 'static-oop-for-aot';
-import { type Texture2D, SvgInstance } from './resources.js';
 /**
  * NanoVG context wrapper (manages BGFX integration)
  * Inherits from Object so it can be used with SubscribeToEvent
@@ -8,6 +8,8 @@ import { type Texture2D, SvgInstance } from './resources.js';
  * @need implementation: impl-sdk-return-contract
  */
 export declare class NVGContextWrapper {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): EngineObject;
     private constructor();
 }
 /**

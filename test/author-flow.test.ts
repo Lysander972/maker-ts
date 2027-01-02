@@ -1,3 +1,5 @@
+import { DevKit } from '../src/sdk/DevKit.ts'
+import { MakerVendor } from '../src/infrastructure/maker/vendor.ts'
 import { MakerEnvironment } from '../src/infrastructure/environment.ts'
 import { createHash } from 'node:crypto'
 import { dirname, basename } from 'node:path'
@@ -33,21 +35,13 @@ import { TypeScriptToLuaCompiler } from '../src/compiler/TypeScriptToLuaCompiler
 /**
  * @need verification: verification-author-types
  */
-test('Maker UI input matches the installed Dev Kit', () => {
-  const expected = JSON.parse(readFileSync('workspaces/maker-empty-sdk/ui.json', 'utf8'))
-  const installed = MakerUiInput.read('workspaces/maker-empty')
-  const files = MakerPublicApi.read('workspaces/maker-empty')
+test('Maker UI input matches the official Dev Kit', async () => {
+  const kit = await DevKit.load(MakerVendor.load())
+  const installed = MakerUiInput.read(kit)
+  const files = kit.files
   const actual = MakerPublicApi.scan(files)
   UiPatches.verifyInstalled(installed, actual.findings)
-  assert.deepEqual(
-    MakerPublicApi.scanUiUses(files, installed),
-    JSON.parse(readFileSync('workspaces/maker-empty-sdk/ui-uses.json', 'utf8')),
-  )
-  assert.deepEqual(
-    actual,
-    JSON.parse(readFileSync('workspaces/maker-empty-sdk/public.json', 'utf8')),
-  )
-  assert.deepEqual(installed, expected)
+  MakerPublicApi.verify(installed, actual, MakerPublicApi.scanUiUses(files, installed))
 })
 
 class AuthorFlow {

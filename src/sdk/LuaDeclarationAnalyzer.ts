@@ -1,7 +1,5 @@
 import { Option } from 'static-oop-for-aot'
 import { createHash, type Hash } from 'node:crypto'
-import { readdirSync, readFileSync } from 'node:fs'
-import { join, relative, resolve } from 'node:path'
 import {
   MakerApiKind,
   MakerInvocation,
@@ -12,10 +10,10 @@ import {
  * @need implementation: impl-sdk-init-maker
  */
 export class LuaDeclarationAnalyzer {
-  /**
-   * @need implementation: impl-bun-aot
-   */
-  private readonly root: string = resolve('workspaces/maker-empty-sdk')
+  private readonly version: string
+  public constructor(version: string) {
+    this.version = version
+  }
   public static parse(source: string, text: string): MakerApiEntry[] {
     const parser: DeclarationFile = new DeclarationFile(source)
     text.split('\n').forEach((line: string, index: number): void => {
@@ -24,22 +22,16 @@ export class LuaDeclarationAnalyzer {
     return parser.entries
   }
 
-  public analyze(): MakerApiFacts {
+  public analyze(sources: ReadonlyMap<string, string>): MakerApiFacts {
     const entries: MakerApiEntry[] = []
-    const directory: string = join(this.root, '.emmylua')
     const digest: Hash = createHash('sha256')
-    const files: string[] = readdirSync(directory, { recursive: true, encoding: 'utf8' })
-      .filter((path: string): boolean => path.endsWith('.d.lua'))
-      .sort()
-    for (const path of files) {
-      const file: string = join(directory, path)
-      const source: string = relative(this.root, file).replaceAll('\\', '/')
-      const text: string = readFileSync(file, 'utf8').replaceAll('\r\n', '\n')
+    for (const [file, text] of sources) {
+      const source: string = '.emmylua/' + file
       digest.update(source).update('\0').update(text).update('\0')
       entries.push(...LuaDeclarationAnalyzer.parse(source, text))
     }
     return {
-      sourceVersion: readFileSync(join(this.root, 'version.txt'), 'utf8').trim(),
+      sourceVersion: this.version,
       declarationHash: digest.digest('hex'),
       entries,
     }
@@ -70,7 +62,7 @@ class DeclarationFile {
       return
     }
     const split: number = text.indexOf(' ')
-    const tag: string = text.slice(0, split)
+    const tag: string = split < 0 ? text : text.slice(0, split)
     const body: string = text.slice(split + 1).trim()
     switch (tag) {
       case '---@class':
@@ -124,7 +116,10 @@ class DeclarationFile {
         ? MakerInvocation.Global
         : path.charAt(separator) === ':'
           ? MakerInvocation.Instance
-          : MakerInvocation.Static
+          : kind === MakerApiKind.Function &&
+              (body.startsWith(path + '(self)') || body.startsWith(path + '(self,'))
+            ? MakerInvocation.Class
+            : MakerInvocation.Static
     this.add(
       line,
       kind,

@@ -2,7 +2,7 @@ import type { MakerApiEntry } from '../MakerApiFacts.ts'
 // ---@meta
 // --- Auto-generated from Audio/SoundSource
 // ---@class SoundSource : Component
-// ---@field sound Sound Resource currently assigned to the source.
+// ---@field sound Sound? Resource currently assigned to the source.
 // ---@field soundType string Sound type used for gain grouping.
 // ---@field timePosition number Playback position in seconds; it advances only while mixing progresses.
 // ---@field frequency number Current absolute playback frequency in Hz, not a pitch multiplier. Set 0 before Play(sound) to use the sound's sample rate.
@@ -74,7 +74,7 @@ import type { MakerApiEntry } from '../MakerApiFacts.ts'
 // ---@param mode AutoRemoveMode
 // ---@return nil
 // --- Return the resource currently assigned to the source.
-// ---@return Sound
+// ---@return Sound?
 // --- Return the source sound type.
 // ---@return string
 // --- Return the current playback position in seconds. It advances when the mixer processes the source.
@@ -117,7 +117,7 @@ export class SourceFacts {
       name: 'sound',
       documentation: '',
       invocation: 'instance',
-      declaration: 'sound Sound Resource currently assigned to the source.',
+      declaration: 'sound Sound? Resource currently assigned to the source.',
       annotations: [],
     },
     {
@@ -471,7 +471,7 @@ export class SourceFacts {
       documentation: 'Return the resource currently assigned to the source.',
       invocation: 'instance',
       declaration: 'SoundSource:GetSound() end',
-      annotations: ['@return Sound'],
+      annotations: ['@return Sound?'],
     },
     {
       source: '.emmylua/SoundSource.d.lua',

@@ -1,4 +1,3 @@
-import {SdkPatches} from '../src/sdk/SdkPatches.ts'
 import assert from 'node:assert/strict'
 import { isDeepStrictEqual } from 'node:util'
 import type { SdkRange } from '../src/sdk/facade/checkSdkReturn.ts'
@@ -85,7 +84,7 @@ class LuaSignatures {
         this.fields.get(item.owner)!.push(item)
       }
     }
-    for(const [name,parent] of parents)if(parent==='table')this.native.delete(name)
+    for (const [name, parent] of parents) if (parent === 'table') this.native.delete(name)
     for (const name of parents.keys()) {
       let parent = parents.get(name)
       while (parent) {
@@ -371,7 +370,7 @@ export class SdkArchitecture {
     return issues
   }
 
-  static inspect(entries: readonly MakerApiEntry[]) {
+  static inspect(entries: readonly MakerApiEntry[], sources: ReadonlyMap<string, string>) {
     const api = readdirSync(root + 'api')
       .filter((name) => name.endsWith('.d.ts'))
       .sort()
@@ -379,7 +378,7 @@ export class SdkArchitecture {
     const audit = SdkArchitecture.check(
       [...api, root + 'raw.d.ts', entry],
       ts.createCompilerHost(options),
-      new LuaSignatures(entries, (path) => SdkSource.read(SdkPatches.output+'/'+path.slice(9))),
+      new LuaSignatures(entries, (path) => sources.get(path.slice(9))!),
     )
     const config = ts.getParsedCommandLineOfConfigFile(
       resolve(root + 'tsconfig.json'),
@@ -392,7 +391,8 @@ export class SdkArchitecture {
       },
     )!
     const declarations = ts.createProgram(config.fileNames, config.options)
-    for(const diagnostic of ts.getPreEmitDiagnostics(declarations))audit.issues.push(ts.formatDiagnostic(diagnostic,ts.createCompilerHost(config.options)))
+    for (const diagnostic of ts.getPreEmitDiagnostics(declarations))
+      audit.issues.push(ts.formatDiagnostic(diagnostic, ts.createCompilerHost(config.options)))
     for (const file of declarations.getSourceFiles())
       if (fileName(file).startsWith(root + 'facade/'))
         audit.issues.push(...SdkArchitecture.topLevelIssues(file))
@@ -595,7 +595,11 @@ export class SdkArchitecture {
           for (const variable of item.declarationList.declarations) {
             const key = variable.name.getText()
             add(variable, key)
-            const type = ts.isUnionTypeNode(variable.type!) ? variable.type!.types.find(t=>ts.isParenthesizedTypeNode(t))?.type ?? variable.type! : variable.type!
+            let type = variable.type!
+            if (ts.isUnionTypeNode(type)) {
+              const signature = type.types.find(ts.isParenthesizedTypeNode)
+              if (signature) type = signature.type
+            }
             for (const part of ts.isIntersectionTypeNode(type) ? type.types : [type])
               if (ts.isTypeLiteralNode(part)) members(key, part.members, '::')
           }

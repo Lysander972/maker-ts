@@ -186,15 +186,17 @@ declare module 'maker/internal' {
     SetAttachment(slotName: string, attachmentName: string): LuaMultiReturn<[undefined]>
     SetMix(fromAnim: string, toAnim: string, duration: number): LuaMultiReturn<[undefined]>
     /** instance:SetCompleteListener(function(trackIndex, animName) end) */
-    SetCompleteListener(fn: (...args: unknown[]) => unknown): LuaMultiReturn<[undefined]>
+    SetCompleteListener(
+      fn: (this: void, ...args: unknown[]) => unknown,
+    ): LuaMultiReturn<[undefined]>
     /** instance:SetStartListener(function(trackIndex, animName) end) */
-    SetStartListener(fn: (...args: unknown[]) => unknown): LuaMultiReturn<[undefined]>
+    SetStartListener(fn: (this: void, ...args: unknown[]) => unknown): LuaMultiReturn<[undefined]>
     /** instance:SetEndListener(function(trackIndex, animName) end) */
-    SetEndListener(fn: (...args: unknown[]) => unknown): LuaMultiReturn<[undefined]>
+    SetEndListener(fn: (this: void, ...args: unknown[]) => unknown): LuaMultiReturn<[undefined]>
     /** instance:SetDisposeListener(function(trackIndex, animName) end) */
-    SetDisposeListener(fn: (...args: unknown[]) => unknown): LuaMultiReturn<[undefined]>
+    SetDisposeListener(fn: (this: void, ...args: unknown[]) => unknown): LuaMultiReturn<[undefined]>
     /** instance:SetEventListener(function(trackIndex, eventName, intVal, floatVal, strVal) end) */
-    SetEventListener(fn: (...args: unknown[]) => unknown): LuaMultiReturn<[undefined]>
+    SetEventListener(fn: (this: void, ...args: unknown[]) => unknown): LuaMultiReturn<[undefined]>
   }
   const SpineInstance: {}
   /**

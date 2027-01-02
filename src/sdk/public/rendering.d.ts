@@ -1,9 +1,7 @@
-import * as ApiResources from './resources.js';
-import * as ApiMath from './math.js';
+import { RefCounted, EngineObject, Material, RenderPath, Technique, Texture2D, Texture, VectorBuffer, VideoTexture, WaterViewState, type XMLFile, Model, type Skeleton, type SurfaceShader, Image, CPUTexture, type Variant } from './resources.js';
+import { BoundingBox, IntRect, IntVector2, IntVector3, Ray, Vector2, Vector3, Vector4, type Color, type Matrix3x4, type Quaternion, type Matrix3, type Matrix4 } from './math.js';
 import { Option } from 'static-oop-for-aot';
-import { Material, RenderPath, Technique, Texture2D, Texture, VectorBuffer, VideoTexture, WaterViewState, type XMLFile, Model, type Skeleton, type SurfaceShader } from './resources.js';
 import { Camera, Scene, Zone, type CustomGeometry } from './scene.js';
-import { BoundingBox, IntRect, IntVector2, IntVector3, Ray, Vector2, Vector3, Vector4, type Color, type Matrix3x4, type Quaternion } from './math.js';
 /**
  * 管理渲染视口、阴影和渲染质量。
  * @need implementation: impl-sdk-option-boundary
@@ -549,13 +547,13 @@ export declare class Viewport {
      * Capture Viewport render target.
      * @param callback - Data-ready callback; image is valid only during callback and raises an error if used afterwards, None on failure
      */
-    CaptureRenderTarget(targetName: string, callback: (this: void, success: boolean, image: ApiResources.Image) => void): void;
+    CaptureRenderTarget(targetName: string, callback: (this: void, success: boolean, image: Image) => void): void;
     /**
      * Capture Viewport render target CPU.
      * @param targetName - Named render target, captured after this view renders
      * @param callback - Original-format pixels, valid only during callback and raises an error if used afterwards; None on failure or format fallback
      */
-    CaptureRenderTargetCPU(targetName: string, callback: (this: void, success: boolean, image: ApiResources.CPUTexture) => void): void;
+    CaptureRenderTargetCPU(targetName: string, callback: (this: void, success: boolean, image: CPUTexture) => void): void;
     /** Initialize from camera. */
     static fromCamera(scene: Scene, camera: Camera, renderPath?: RenderPath): Viewport;
     /** Initialize from rect. */
@@ -649,6 +647,8 @@ export declare class RenderSurface {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ProceduralGeometry {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): RefCounted;
     private constructor();
     /** Set ProceduralGeometry convert handedness. */
     SetConvertHandedness(enable: boolean): void;
@@ -940,6 +940,8 @@ export declare class ProceduralGeometry {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ComputeBuffer {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): EngineObject;
     private constructor();
     /** Allocate zero-initialized storage with 1..2^24 elements; failure preserves previous storage. */
     SetSize(elementType: string, count: number): boolean;
@@ -971,6 +973,8 @@ export declare class ComputeBuffer {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ComputeDispatch {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): EngineObject;
     private constructor();
     /** Load and prepare a compute .shader for the active device; failure preserves previous state. */
     SetShader(resourceName: string): boolean;
@@ -1021,6 +1025,8 @@ export declare class ComputeDispatch {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ComputeReadback {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): EngineObject;
     private constructor();
     /** Return whether data or an error is available without waiting for the GPU. */
     IsReady(): boolean;
@@ -1064,6 +1070,8 @@ export declare class EnvironmentBakeCache {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class SpineInstance {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): EngineObject;
     private constructor();
     /** 从指定数据源加载对象内容。 */
     Load(skeletonPath: string): boolean;
@@ -1165,6 +1173,8 @@ export declare class SpineInstance {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class SpineBone {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): RefCounted;
     private constructor();
     /** Check whether SpineBone is valid. */
     IsValid(): boolean;
@@ -1217,6 +1227,8 @@ export declare class SpineBone {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class SpineSlot {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): RefCounted;
     private constructor();
     /** Check whether SpineSlot is valid. */
     IsValid(): boolean;
@@ -1243,6 +1255,8 @@ export declare class SpineSlot {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class VideoPlayer {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): EngineObject;
     private constructor();
     /** 是否正在异步加载。 */
     get asyncLoading(): boolean;
@@ -1350,7 +1364,7 @@ export declare class NoiseColorOptions {
     /** Set NoiseColorOptions scale. */
     setScale(value: number): this;
     /** Set NoiseColorOptions scale vector. */
-    setScaleVector(value: ApiMath.Vector3): this;
+    setScaleVector(value: Vector3): this;
     /** Set NoiseColorOptions base. */
     setBase(value: number): this;
     /** Set NoiseColorOptions range. */
@@ -1365,15 +1379,15 @@ export declare class NoiseColorOptions {
  */
 export declare class GradientColorOptions {
     /** Set GradientColorOptions axis. */
-    setAxis(value: ApiMath.Vector3): this;
+    setAxis(value: Vector3): this;
     /** Set GradientColorOptions from. */
     setFrom(value: number): this;
     /** Set GradientColorOptions to. */
     setTo(value: number): this;
     /** Set GradientColorOptions color from. */
-    setColorFrom(value: ApiMath.Color): this;
+    setColorFrom(value: Color): this;
     /** Set GradientColorOptions color to. */
-    setColorTo(value: ApiMath.Color): this;
+    setColorTo(value: Color): this;
 }
 /**
  * Grime options rendering interface.
@@ -1400,7 +1414,7 @@ export declare class GrimeOptions {
     /** Set GrimeOptions ground darken. */
     setGroundDarken(value: number): this;
     /** Set GrimeOptions ground tint. */
-    setGroundTint(value: ApiMath.Color): this;
+    setGroundTint(value: Color): this;
 }
 /**
  * Compute shader value rendering interface.
@@ -1414,23 +1428,23 @@ export declare class ComputeShaderValue {
     /** 用 boolean 值构造着色器参数。 */
     static boolean(value: boolean): ComputeShaderValue;
     /** 用 Vector2 值构造着色器参数。 */
-    static Vector2(value: ApiMath.Vector2): ComputeShaderValue;
+    static Vector2(value: Vector2): ComputeShaderValue;
     /** 用 Vector3 值构造着色器参数。 */
-    static Vector3(value: ApiMath.Vector3): ComputeShaderValue;
+    static Vector3(value: Vector3): ComputeShaderValue;
     /** 用 Vector4 值构造着色器参数。 */
-    static Vector4(value: ApiMath.Vector4): ComputeShaderValue;
+    static Vector4(value: Vector4): ComputeShaderValue;
     /** 用 Color 值构造着色器参数。 */
-    static Color(value: ApiMath.Color): ComputeShaderValue;
+    static Color(value: Color): ComputeShaderValue;
     /** 用 IntVector2 值构造着色器参数。 */
-    static IntVector2(value: ApiMath.IntVector2): ComputeShaderValue;
+    static IntVector2(value: IntVector2): ComputeShaderValue;
     /** 用 IntVector3 值构造着色器参数。 */
-    static IntVector3(value: ApiMath.IntVector3): ComputeShaderValue;
+    static IntVector3(value: IntVector3): ComputeShaderValue;
     /** 用 Matrix3 值构造着色器参数。 */
-    static Matrix3(value: ApiMath.Matrix3): ComputeShaderValue;
+    static Matrix3(value: Matrix3): ComputeShaderValue;
     /** 用 Matrix4 值构造着色器参数。 */
-    static Matrix4(value: ApiMath.Matrix4): ComputeShaderValue;
+    static Matrix4(value: Matrix4): ComputeShaderValue;
     /** 用 VectorBuffer 值构造着色器参数。 */
-    static VectorBuffer(value: ApiResources.VectorBuffer): ComputeShaderValue;
+    static VectorBuffer(value: VectorBuffer): ComputeShaderValue;
     /** 用 Variant 值构造着色器参数。 */
-    static Variant(value: ApiResources.Variant): ComputeShaderValue;
+    static Variant(value: Variant): ComputeShaderValue;
 }

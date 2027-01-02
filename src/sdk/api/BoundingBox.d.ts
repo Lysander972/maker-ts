@@ -40,27 +40,51 @@ declare module 'maker/internal' {
     ToString(): string
   }
   const BoundingBox: {
+    /** @luaParameterTypes BoundingBox */
     (box: BoundingBox): BoundingBox
+    /** @luaParameterTypes Rect */
     (rect: Rect): BoundingBox
+    /** @luaParameterTypes Vector3,Vector3 */
     (min: Vector3, max: Vector3): BoundingBox
     (min: number, max: number): BoundingBox
+    /** @luaParameterTypes Frustum */
     (frustum: Frustum): BoundingBox
+    /** @luaParameterTypes Polyhedron */
     (poly: Polyhedron): BoundingBox
+    /** @luaParameterTypes Sphere */
     (sphere: Sphere): BoundingBox
     (): BoundingBox
-    /** @noSelf */
+    /**
+     * @luaParameterTypes BoundingBox
+     * @noSelf
+     */
     'new'(box: BoundingBox): BoundingBox
-    /** @noSelf */
+    /**
+     * @luaParameterTypes Rect
+     * @noSelf
+     */
     'new'(rect: Rect): BoundingBox
-    /** @noSelf */
+    /**
+     * @luaParameterTypes Vector3,Vector3
+     * @noSelf
+     */
     'new'(min: Vector3, max: Vector3): BoundingBox
     /** @noSelf */
     'new'(min: number, max: number): BoundingBox
-    /** @noSelf */
+    /**
+     * @luaParameterTypes Frustum
+     * @noSelf
+     */
     'new'(frustum: Frustum): BoundingBox
-    /** @noSelf */
+    /**
+     * @luaParameterTypes Polyhedron
+     * @noSelf
+     */
     'new'(poly: Polyhedron): BoundingBox
-    /** @noSelf */
+    /**
+     * @luaParameterTypes Sphere
+     * @noSelf
+     */
     'new'(sphere: Sphere): BoundingBox
     /** @noSelf */
     'new'(): BoundingBox

@@ -1,5 +1,4 @@
-import { readFileSync, readdirSync } from 'node:fs'
-import { join } from 'node:path'
+import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 
 /**
@@ -7,21 +6,7 @@ import { createHash } from 'node:crypto'
  */
 export class MakerPublicApi {
   private constructor() {}
-  public static read(root: string) {
-    const files = new Map<string, string>()
-    for (const dir of ['.emmylua', 'urhox-libs', 'engine-docs']) {
-      for (const file of readdirSync(join(root, dir), {
-        recursive: true,
-        encoding: 'utf8',
-      }).sort()) {
-        if (!file.endsWith('.lua') && !file.endsWith('.md')) continue
-        const path = dir + '/' + file.replaceAll('\\', '/')
-        files.set(path, readFileSync(join(root, path), 'utf8').replaceAll('\r\n', '\n'))
-      }
-    }
-    return files
-  }
-  public static scan(files: Map<string, string>) {
+  public static scan(files: ReadonlyMap<string, string>) {
     const findings = new Set<string>()
     const review = new Set<string>()
     const classes = new Map<string, string>()
@@ -149,8 +134,31 @@ export class MakerPublicApi {
     for (const [member, at] of docs) review.add('文档调用未见同名声明 ' + member + ' ' + at)
     return { counts, hashes, findings: [...findings].sort(), review: [...review].sort() }
   }
+  public static verify(
+    ui: ReturnType<typeof import('./maker-ui.ts').MakerUiInput.read>,
+    api: ReturnType<typeof MakerPublicApi.scan>,
+    uses: ReturnType<typeof MakerPublicApi.scanUiUses>,
+  ) {
+    const digest = (value: object) =>
+      createHash('sha256').update(JSON.stringify(value)).digest('hex')
+    assert.equal(
+      digest(ui),
+      '42747c53cd124829e24d08fc54c6cc46c87684d8dc6a8ce00b16478bdc58e14e',
+      'UI 组件与 Inspector',
+    )
+    assert.equal(
+      digest(api),
+      '63761e8eef32cc6c0cc22de56aec4bb42df300138d4af255279258f0fd6d7088',
+      '引擎声明与文档',
+    )
+    assert.equal(
+      digest(uses),
+      'b824fc8e481c42d96abc0c0de88533e09bdd4b4dcb4b7cb1e3635ed50a34bd4c',
+      'UI 使用情况',
+    )
+  }
   public static scanUiUses(
-    files: Map<string, string>,
+    files: ReadonlyMap<string, string>,
     ui: ReturnType<typeof import('./maker-ui.ts').MakerUiInput.read>,
   ) {
     const missing: string[] = []

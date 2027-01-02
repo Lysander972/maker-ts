@@ -14,8 +14,46 @@ declare module 'maker/internal' {
   const JSONNT_INT: JSONNumberType
   const JSONNT_UINT: JSONNumberType
   const JSONNT_FLOAT_DOUBLE: JSONNumberType
+  type ConstJSONValue = Readonly<
+    Pick<
+      JSONValue,
+      | 'EMPTY'
+      | 'emptyArray'
+      | 'emptyObject'
+      | 'null'
+      | 'valueType'
+      | 'numberType'
+      | 'valueTypeName'
+      | 'numberTypeName'
+      | 'GetValueType'
+      | 'GetNumberType'
+      | 'GetValueTypeName'
+      | 'GetNumberTypeName'
+      | 'IsNull'
+      | 'IsBool'
+      | 'IsNumber'
+      | 'IsString'
+      | 'IsArray'
+      | 'IsObject'
+      | 'GetBool'
+      | 'GetInt'
+      | 'GetUInt'
+      | 'GetFloat'
+      | 'GetDouble'
+      | 'GetString'
+      | 'GetArray'
+      | 'GetObject'
+      | 'GetVariant'
+      | 'GetVariantMap'
+      | 'Size'
+      | 'Get'
+      | 'Contains'
+    >
+  >
+  /** # const members EMPTY,emptyArray,emptyObject,null,valueType,numberType,valueTypeName,numberTypeName,GetValueType,GetNumberType,GetValueTypeName,GetNumberTypeName,IsNull,IsBool,IsNumber,IsString,IsArray,IsObject,GetBool,GetInt,GetUInt,GetFloat,GetDouble,GetString,GetArray,GetObject,GetVariant,GetVariantMap,Size,Get,Contains */
   interface JSONValue {
-    EMPTY: JSONValue
+    /** const */
+    EMPTY: ConstJSONValue
     emptyArray: JSONArray
     emptyObject: JSONObject
     null: boolean
@@ -61,7 +99,8 @@ declare module 'maker/internal' {
     Resize(newSize: number): LuaMultiReturn<[undefined]>
     Size(): number
     Set(key: string, value: JSONValue): LuaMultiReturn<[undefined]>
-    Get(key: string): JSONValue
+    /** @returns const */
+    Get(key: string): ConstJSONValue
     Contains(key: string): boolean
     Clear(): LuaMultiReturn<[undefined]>
   }
@@ -69,9 +108,12 @@ declare module 'maker/internal' {
     (value: boolean): JSONValue
     (value: string): JSONValue
     (value: number): JSONValue
+    /** @luaParameterTypes JSONArray */
     (value: JSONArray): JSONValue
+    /** @luaParameterTypes JSONObject */
     (value: JSONObject): JSONValue
-    (value: JSONValue): JSONValue
+    /** @luaParameterTypes JSONValue */
+    (value: ConstJSONValue): JSONValue
     (): JSONValue
     /** @noSelf */
     'new'(value: boolean): JSONValue
@@ -79,12 +121,21 @@ declare module 'maker/internal' {
     'new'(value: string): JSONValue
     /** @noSelf */
     'new'(value: number): JSONValue
-    /** @noSelf */
+    /**
+     * @luaParameterTypes JSONArray
+     * @noSelf
+     */
     'new'(value: JSONArray): JSONValue
-    /** @noSelf */
+    /**
+     * @luaParameterTypes JSONObject
+     * @noSelf
+     */
     'new'(value: JSONObject): JSONValue
-    /** @noSelf */
-    'new'(value: JSONValue): JSONValue
+    /**
+     * @luaParameterTypes JSONValue
+     * @noSelf
+     */
+    'new'(value: ConstJSONValue): JSONValue
     /** @noSelf */
     'new'(): JSONValue
   }

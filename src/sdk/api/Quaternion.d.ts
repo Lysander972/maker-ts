@@ -49,30 +49,50 @@ declare module 'maker/internal' {
     ToString(): string
   }
   const Quaternion: {
+    /** @luaParameterTypes Quaternion */
     (quat: Quaternion): Quaternion
     (w: number, x: number, y: number, z: number): Quaternion
+    /** @luaParameterTypes number,Vector3 */
     (angle: number, axis: Vector3): Quaternion
     (angle: number): Quaternion
     (x: number, y: number, z: number): Quaternion
+    /** @luaParameterTypes Vector3,Vector3 */
     (start: Vector3, end: Vector3): Quaternion
+    /** @luaParameterTypes Vector3,Vector3,Vector3 */
     (xAxis: Vector3, yAxis: Vector3, zAxis: Vector3): Quaternion
+    /** @luaParameterTypes Matrix3 */
     (matrix: Matrix3): Quaternion
     (): Quaternion
-    /** @noSelf */
+    /**
+     * @luaParameterTypes Quaternion
+     * @noSelf
+     */
     'new'(quat: Quaternion): Quaternion
     /** @noSelf */
     'new'(w: number, x: number, y: number, z: number): Quaternion
-    /** @noSelf */
+    /**
+     * @luaParameterTypes number,Vector3
+     * @noSelf
+     */
     'new'(angle: number, axis: Vector3): Quaternion
     /** @noSelf */
     'new'(angle: number): Quaternion
     /** @noSelf */
     'new'(x: number, y: number, z: number): Quaternion
-    /** @noSelf */
+    /**
+     * @luaParameterTypes Vector3,Vector3
+     * @noSelf
+     */
     'new'(start: Vector3, end: Vector3): Quaternion
-    /** @noSelf */
+    /**
+     * @luaParameterTypes Vector3,Vector3,Vector3
+     * @noSelf
+     */
     'new'(xAxis: Vector3, yAxis: Vector3, zAxis: Vector3): Quaternion
-    /** @noSelf */
+    /**
+     * @luaParameterTypes Matrix3
+     * @noSelf
+     */
     'new'(matrix: Matrix3): Quaternion
     /** @noSelf */
     'new'(): Quaternion

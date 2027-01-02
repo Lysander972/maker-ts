@@ -1,22 +1,25 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import type { DevKit } from '../src/sdk/DevKit.ts'
 
 /**
  * @need verification: verification-author-types
  */
 export class MakerUiInput {
   private constructor() {}
-  public static read(root: string) {
-    const read = (path: string) => readFileSync(join(root, path), 'utf8').replaceAll('\r\n', '\n')
+  public static read(kit: DevKit) {
+    const read = (path: string) => {
+      const contents = kit.files.get(path)
+      assert.ok(contents !== undefined, path)
+      return contents
+    }
     const files: Record<string, string> = {}
     const source = (file: string) => {
       const text = read('urhox-libs/UI/' + file)
       files[file] = createHash('sha256').update(text).digest('hex')
       return text
     }
-    const version: string = JSON.parse(read('.maker/ai-dev-kit-version.json')).version
+    const version = kit.version
     const init = source('init.lua')
     const inspector = source('Core/UIInspector/Schema.lua')
     const table = inspector.split('Schema.COMPONENTS = {')[1]!.split('\n}')[0]!

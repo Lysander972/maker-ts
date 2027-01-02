@@ -3,6 +3,68 @@ import * as Raw from 'maker/internal'
 import { SdkReturn } from './checkSdkReturn.js'
 import { Option } from 'static-oop-for-aot'
 
+class PlatformCallbacks {
+  private constructor() {}
+  public static leaderboardData(data: Record<string | number, unknown>): LeaderboardData {
+    return {
+      text(key: string): Option<string> {
+        const value = data[key]
+        return typeof value === 'string' ? Option.Some(value) : Option.None()
+      },
+      number(key: string): Option<number> {
+        const value = data[key]
+        return typeof value === 'number' ? Option.Some(value) : Option.None()
+      },
+      flag(key: string): Option<boolean> {
+        const value = data[key]
+        return typeof value === 'boolean' ? Option.Some(value) : Option.None()
+      },
+    }
+  }
+  public static leaderboardCallbacks(listener: LeaderboardListener): Raw.LeaderboardCallbacks {
+    return {
+      onSuccess: (data) => {
+        listener.onSuccess(
+          Option.fromUndefined(data).map((value) => PlatformCallbacks.leaderboardData(value)),
+        )
+      },
+      onFailure: (code, message) => {
+        listener.onFailure(code, message)
+      },
+    }
+  }
+  public static readOrder(order: Raw.ShopUserOrder): UserOrder {
+    return {
+      orderId: order.orderId,
+      productId: order.productId,
+      product: Option.fromUndefined(order.product).map((value) => CloudValue.wrap(value)),
+      amount: order.amount,
+      deliveryStatus: Option.fromUndefined(order.deliveryStatus),
+      createdAt: order.createdAt,
+      deliveredAt: Option.fromUndefined(order.deliveredAt),
+    }
+  }
+  public static readOrders(result: Raw.ShopUserOrdersResult): UserOrders {
+    return {
+      ok: result.ok,
+      totalAmount: Option.fromUndefined(result.totalAmount),
+      orderCount: Option.fromUndefined(result.orderCount),
+      currency: Option.fromUndefined(result.currency),
+      orders: Option.fromUndefined(result.orders).map((items) =>
+        items.map((item) => PlatformCallbacks.readOrder(item)),
+      ),
+      nextCursor: Option.fromUndefined(result.nextCursor).map((cursor) => ({
+        createdAt: cursor.createdAt,
+        orderId: cursor.orderId,
+      })),
+      error: Option.fromUndefined(result.error),
+      message: Option.fromUndefined(result.message),
+      httpStatus: Option.fromUndefined(result.httpStatus),
+      retryable: Option.fromUndefined(result.retryable),
+    }
+  }
+}
+
 /** 标识成就解锁或进度累加操作。 */
 export type AchievementOperation = 'unlock' | 'increment'
 /** 区分普通成就和白金成就。 */
@@ -110,7 +172,7 @@ export class EventProperties {
    */
   public send(name: string, ...options: [callback?: LogEventCallback]): boolean {
     return SdkReturn.check(
-      Raw.sdk.LogEvent(name, this.entries, ...options),
+      PlatformSdk.host.LogEvent(name, this.entries, ...options),
       'SDK:LogEvent .emmylua/Achievement.d.lua:81 #1',
       { kind: 'boolean' },
     )
@@ -125,29 +187,38 @@ export type LogEventCallback = (this: void, code: number, message: string) => vo
  * @need implementation: impl-sdk-return-contract
  */
 export class PlatformSdk {
+  private static get binding(): typeof Raw.sdk {
+    return Raw.sdk
+  }
+  /** @internal */
+  public static get host(): NonNullable<typeof Raw.sdk> {
+    if (PlatformSdk.binding === undefined) throw new Error('当前运行环境没有平台 SDK')
+    return PlatformSdk.binding
+  }
   private constructor() {}
   /** 检查宿主 SDK 是否可用。登录状态需单独判断。 */
   public static isAvailable(): boolean {
+    if (PlatformSdk.binding === undefined) return false
     return SdkReturn.check(
-      Raw.sdk.IsAvailable(),
+      PlatformSdk.binding.IsAvailable(),
       'sdk:IsAvailable .emmylua/__manual_types.d.lua:202 #1',
       { kind: 'boolean' },
     )
   }
   /** 控制宿主原生成就解锁提示。 */
   public static setAchievementToastEnabled(enabled: boolean): void {
-    Raw.sdk.SetAchievementToastEnabled(enabled)
+    PlatformSdk.host.SetAchievementToastEnabled(enabled)
   }
   /** 打开当前登录用户的原生成就页面。 */
   public static showAchievements(): void {
-    Raw.sdk.ShowAchievements()
+    PlatformSdk.host.ShowAchievements()
   }
   /**
    * 解锁一个单步普通成就。
    * @param achievementId - 长度 1..40，仅允许字母、数字、- 和 _
    */
   public static unlockAchievement(achievementId: string): void {
-    Raw.sdk.UnlockAchievement(achievementId)
+    PlatformSdk.host.UnlockAchievement(achievementId)
   }
   /**
    * 增加普通进度成就的步数。
@@ -155,11 +226,11 @@ export class PlatformSdk {
    * @param steps - 本次增加步数，范围 1..INT_MAX（客户端 Native 接口使用 int）
    */
   public static incrementAchievement(achievementId: string, steps: number): void {
-    Raw.sdk.IncrementAchievement(achievementId, steps)
+    PlatformSdk.host.IncrementAchievement(achievementId, steps)
   }
   /** 注册当前 Lua 状态的成就 listener；再次注册会替换已有 listener。 */
   public static registerAchievementListener(listener: AchievementListener): void {
-    Raw.sdk.RegisterAchievementListener({
+    PlatformSdk.host.RegisterAchievementListener({
       onSuccess: (result) => {
         listener.onSuccess({
           operation: result.operation,
@@ -176,14 +247,14 @@ export class PlatformSdk {
   }
   /** 移除当前成就 listener。 */
   public static unregisterAchievementListener(): void {
-    Raw.sdk.UnregisterAchievementListener()
+    PlatformSdk.host.UnregisterAchievementListener()
   }
   /** 播放激励视频广告。返回 true 只表示请求已受理，是否发奖以回调的 result.success 为准。 */
   public static showRewardVideoAd(
     callback: (this: void, result: RewardVideoAdResult) => void,
   ): boolean {
     return SdkReturn.check(
-      Raw.sdk.ShowRewardVideoAd((result) => {
+      PlatformSdk.host.ShowRewardVideoAd((result) => {
         callback({
           success: result.success,
           code: result.code,
@@ -198,7 +269,7 @@ export class PlatformSdk {
   /** 触发短振动，省略强度时使用 medium。平台不支持时返回 false。 */
   public static vibrateShort(...options: [strength?: VibrationStrength]): boolean {
     return SdkReturn.check(
-      Raw.sdk.VibrateShort(...options),
+      PlatformSdk.host.VibrateShort(...options),
       'SDK:VibrateShort .emmylua/Achievement.d.lua:66 #1',
       { kind: 'boolean' },
     )
@@ -206,15 +277,16 @@ export class PlatformSdk {
   /** 长震动。不支持的平台返回 false。 */
   public static vibrateLong(): boolean {
     return SdkReturn.check(
-      Raw.sdk.VibrateLong(),
+      PlatformSdk.host.VibrateLong(),
       'SDK:VibrateLong .emmylua/Achievement.d.lua:70 #1',
       { kind: 'boolean' },
     )
   }
   /** 返回宿主退出胶囊的归一化矩形，左上角为原点。没有胶囊时返回 Option.None()。 */
   public static nativeExitMenuRect(): Option<NativeExitMenuRect> {
+    if (PlatformSdk.binding === undefined) return Option.None()
     const rect = SdkReturn.check(
-      Raw.sdk.GetNativeExitMenuRect(),
+      PlatformSdk.binding.GetNativeExitMenuRect(),
       'SDK:GetNativeExitMenuRect .emmylua/Achievement.d.lua:74 #1',
       {
         kind: 'union',
@@ -247,13 +319,13 @@ export class PlatformSdk {
    */
   public static logEvent(name: string, callback: LogEventCallback): boolean {
     return SdkReturn.check(
-      Raw.sdk.LogEvent(name, callback),
+      PlatformSdk.host.LogEvent(name, callback),
       'SDK:LogEvent .emmylua/Achievement.d.lua:82 #1',
       { kind: 'boolean' },
     )
   }
   private static get collections() {
-    return Raw.sdk.LeaderboardCollection
+    return PlatformSdk.host.LeaderboardCollection
   }
   /** 返回公开排行榜的范围标识 public。 */
   public static publicLeaderboard(): LeaderboardCollection {
@@ -275,7 +347,11 @@ export class PlatformSdk {
     listener: LeaderboardListener,
   ): boolean {
     return SdkReturn.check(
-      Raw.sdk.OpenLeaderboard(id, collection, PlatformCallbacks.leaderboardCallbacks(listener)),
+      PlatformSdk.host.OpenLeaderboard(
+        id,
+        collection,
+        PlatformCallbacks.leaderboardCallbacks(listener),
+      ),
       'SDK:OpenLeaderboard .emmylua/Leaderboard.d.lua:25 #1',
       { kind: 'boolean' },
     )
@@ -294,7 +370,10 @@ export class PlatformSdk {
       score: item.score,
     }))
     return SdkReturn.check(
-      Raw.sdk.SubmitLeaderboardScores(entries, PlatformCallbacks.leaderboardCallbacks(listener)),
+      PlatformSdk.host.SubmitLeaderboardScores(
+        entries,
+        PlatformCallbacks.leaderboardCallbacks(listener),
+      ),
       'SDK:SubmitLeaderboardScores .emmylua/Leaderboard.d.lua:32 #1',
       { kind: 'boolean' },
     )
@@ -317,7 +396,7 @@ export class PlatformSdk {
     periodToken?: string,
   ): boolean {
     return SdkReturn.check(
-      Raw.sdk.LoadLeaderboardScores(
+      PlatformSdk.host.LoadLeaderboardScores(
         id,
         continuationToken,
         maxSize,
@@ -343,7 +422,7 @@ export class PlatformSdk {
     periodToken?: string,
   ): boolean {
     return SdkReturn.check(
-      Raw.sdk.LoadCurrentPlayerLeaderboardScore(
+      PlatformSdk.host.LoadCurrentPlayerLeaderboardScore(
         id,
         collection,
         periodToken,
@@ -367,7 +446,7 @@ export class PlatformSdk {
     maxCount?: number,
   ): boolean {
     return SdkReturn.check(
-      Raw.sdk.LoadPlayerCenteredLeaderboardScores(
+      PlatformSdk.host.LoadPlayerCenteredLeaderboardScores(
         id,
         collection,
         maxCount,
@@ -717,67 +796,5 @@ export class Common {
       'common.onDeviceOrientationChange .emmylua/__manual_types.d.lua:226 #1',
       { kind: 'nil' },
     )
-  }
-}
-
-class PlatformCallbacks {
-  private constructor() {}
-  public static leaderboardData(data: Record<string | number, unknown>): LeaderboardData {
-    return {
-      text(key: string): Option<string> {
-        const value = data[key]
-        return typeof value === 'string' ? Option.Some(value) : Option.None()
-      },
-      number(key: string): Option<number> {
-        const value = data[key]
-        return typeof value === 'number' ? Option.Some(value) : Option.None()
-      },
-      flag(key: string): Option<boolean> {
-        const value = data[key]
-        return typeof value === 'boolean' ? Option.Some(value) : Option.None()
-      },
-    }
-  }
-  public static leaderboardCallbacks(listener: LeaderboardListener): Raw.LeaderboardCallbacks {
-    return {
-      onSuccess: (data) => {
-        listener.onSuccess(
-          Option.fromUndefined(data).map((value) => PlatformCallbacks.leaderboardData(value)),
-        )
-      },
-      onFailure: (code, message) => {
-        listener.onFailure(code, message)
-      },
-    }
-  }
-  public static readOrder(order: Raw.ShopUserOrder): UserOrder {
-    return {
-      orderId: order.orderId,
-      productId: order.productId,
-      product: Option.fromUndefined(order.product).map((value) => CloudValue.wrap(value)),
-      amount: order.amount,
-      deliveryStatus: Option.fromUndefined(order.deliveryStatus),
-      createdAt: order.createdAt,
-      deliveredAt: Option.fromUndefined(order.deliveredAt),
-    }
-  }
-  public static readOrders(result: Raw.ShopUserOrdersResult): UserOrders {
-    return {
-      ok: result.ok,
-      totalAmount: Option.fromUndefined(result.totalAmount),
-      orderCount: Option.fromUndefined(result.orderCount),
-      currency: Option.fromUndefined(result.currency),
-      orders: Option.fromUndefined(result.orders).map((items) =>
-        items.map((item) => PlatformCallbacks.readOrder(item)),
-      ),
-      nextCursor: Option.fromUndefined(result.nextCursor).map((cursor) => ({
-        createdAt: cursor.createdAt,
-        orderId: cursor.orderId,
-      })),
-      error: Option.fromUndefined(result.error),
-      message: Option.fromUndefined(result.message),
-      httpStatus: Option.fromUndefined(result.httpStatus),
-      retryable: Option.fromUndefined(result.retryable),
-    }
   }
 }

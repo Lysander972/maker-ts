@@ -199,7 +199,25 @@ test('i18n accepts different languages, split data and preserves gameplay in the
     .filter((path) => path.endsWith('.lua') && path !== library)
     .map(text)
   const features = findUsedLualibFeatures(LuaTarget.Lua54, ts.sys, scripts)
-  assert.equal(text(library), buildMinimalLualibBundle(features, LuaTarget.Lua54, ts.sys))
+  // 与 TSTL 的完整最小库逐字比对，只应用 Lua 5.4 已确定的三个差异。
+  const original = buildMinimalLualibBundle(features, LuaTarget.Lua54, ts.sys)
+  const expected = original
+    .replaceAll('local _unpack = unpack or table.unpack', 'local _unpack = table.unpack')
+    .replace(
+      'elseif _VERSION == "Lua 5.1" then\n            return string.sub(\n                debug.traceback("", level),\n                2\n            )',
+      '',
+    )
+  let output = expected
+  for (const name of [
+    'getErrorStack',
+    'wrapErrorToString',
+    'initErrorClass',
+    'createErrorClass',
+    '__TS__Class',
+  ]) {
+    output = output.replace('local function ' + name + '(self', 'local function ' + name + '(_self')
+  }
+  assert.equal(text(library), output.replaceAll('next = function(self)', 'next = function(_self)'))
   await assertRuntimeText(files, [
     '第 3 关|Sam 得分 9，Sam|开始',
     'Level 3|9 points for Sam, Sam|Start',

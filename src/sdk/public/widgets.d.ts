@@ -1,7 +1,6 @@
-import * as ApiScene from './scene.js';
-import { Node, Scene, Sprite, Text, UIElement, type Camera } from './scene.js';
+import { EngineObject, Texture2D, Texture, type Image, type Serializer, type File, type XMLFile } from './resources.js';
+import { Node, Scene, Sprite, Text, UIElement, UISelectable, type Camera } from './scene.js';
 import { Color, IntRect, IntVector2, Vector2 } from './math.js';
-import { Texture2D, Texture, type Image, type Serializer, type File, type XMLFile } from './resources.js';
 import { Viewport } from './rendering.js';
 /**
  * 管理引擎控件树、输入焦点和光标。
@@ -9,6 +8,8 @@ import { Viewport } from './rendering.js';
  * @need implementation: impl-sdk-return-contract
  */
 export declare class UI {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): EngineObject;
     private constructor();
     /** The UI root. */
     get root(): UIElement;
@@ -209,7 +210,7 @@ export declare class UI {
     /** Set UI custom size by width. */
     SetCustomSizeByWidth(width: number, height: number): void;
     /** Return UI element at XY. */
-    GetElementAtXY(x: number, y: number, ...options: [enabledOnly?: boolean]): ApiScene.UIElement;
+    GetElementAtXY(x: number, y: number, ...options: [enabledOnly?: boolean]): UIElement;
     /** Return UI. */
     static getInstance(): UI;
     /**
@@ -227,6 +228,8 @@ export declare class UI {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class BorderImage {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): UIElement;
     private constructor();
     /** The BorderImage texture. */
     get texture(): Texture;
@@ -299,6 +302,8 @@ export declare class BorderImage {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Button {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): BorderImage;
     private constructor();
     /** The Button pressed offset. */
     get pressedOffset(): IntVector2;
@@ -383,6 +388,8 @@ export declare class Button {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class CheckBox {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): BorderImage;
     private constructor();
     /** 是否已勾选。 */
     get checked(): boolean;
@@ -413,6 +420,8 @@ export declare class CheckBox {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Cursor {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): BorderImage;
     private constructor();
     /** The Cursor shape. */
     get shape(): string;
@@ -447,6 +456,8 @@ export declare class Cursor {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class DropDownList {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Menu;
     private constructor();
     /** The DropDownList number of items. */
     get numItems(): number;
@@ -513,6 +524,8 @@ export declare class DropDownList {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class LineEdit {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): BorderImage;
     private constructor();
     /** 显示文本。 */
     get text(): string;
@@ -597,6 +610,8 @@ export declare class LineEdit {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ListView {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Omit<ScrollView, 'IsSelected'>;
     private constructor();
     /** The ListView number of items. */
     get numItems(): number;
@@ -723,6 +738,8 @@ export declare class ListView {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Menu {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Button;
     private constructor();
     /** The Menu popup. */
     get popup(): UIElement;
@@ -769,6 +786,8 @@ export declare class Menu {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class MessageBox {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): EngineObject;
     private constructor();
     /** The MessageBox title. */
     get title(): string;
@@ -801,6 +820,8 @@ export declare class MessageBox {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ProgressBar {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): BorderImage;
     private constructor();
     /** The ProgressBar orientation. */
     get orientation(): number;
@@ -859,6 +880,8 @@ export declare class ProgressBar {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ScrollBar {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): BorderImage;
     private constructor();
     /** The ScrollBar orientation. */
     get orientation(): number;
@@ -933,6 +956,8 @@ export declare class ScrollBar {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ScrollView {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): UIElement;
     private constructor();
     /** The ScrollView view position. */
     get viewPosition(): IntVector2;
@@ -1029,6 +1054,8 @@ export declare class ScrollView {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Slider {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): BorderImage;
     private constructor();
     /** The Slider orientation. */
     get orientation(): number;
@@ -1079,6 +1106,8 @@ export declare class Slider {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ToolTip {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): UIElement;
     private constructor();
     /** The ToolTip delay. */
     get delay(): number;
@@ -1094,39 +1123,13 @@ export declare class ToolTip {
     static create(): ToolTip;
 }
 /**
- * 支持选中状态的界面元素。
- * @need implementation: impl-sdk-option-boundary
- * @need implementation: impl-sdk-return-contract
- */
-export declare class UISelectable {
-    private constructor();
-    /** The UISelectable selection color. */
-    get selectionColor(): Color;
-    /** Set the UISelectable selection color. */
-    set selectionColor(value: Color);
-    /** The UISelectable hover color. */
-    get hoverColor(): Color;
-    /** Set the UISelectable hover color. */
-    set hoverColor(value: Color);
-    /** Set UISelectable selection color. */
-    SetSelectionColor(color: Color): void;
-    /** Set UISelectable hover color. */
-    SetHoverColor(color: Color): void;
-    /** Return UISelectable selection color. */
-    GetSelectionColor(): Color;
-    /** Return UISelectable hover color. */
-    GetHoverColor(): Color;
-    /** 创建使用默认参数的 UISelectable。 */
-    static construct(): UISelectable;
-    /** 创建使用默认参数的 UISelectable。 */
-    static create(): UISelectable;
-}
-/**
  * View3D，继承自 Window。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
 export declare class View3D {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): Window;
     private constructor();
     /** The View3D format. */
     get format(): number;
@@ -1169,6 +1172,8 @@ export declare class View3D {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Window {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): BorderImage;
     private constructor();
     /** 是否允许移动。 */
     get movable(): boolean;
@@ -1261,6 +1266,8 @@ export declare class Window {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class HierarchyContainer {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): UIElement;
     private constructor();
 }
 /** 按控件类型名确定子控件的返回类型。 */

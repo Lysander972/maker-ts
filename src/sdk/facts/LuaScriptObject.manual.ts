@@ -5,7 +5,7 @@ import type { MakerApiEntry } from '../MakerApiFacts.ts'
 // -- =============================================================================
 // --- Base class for Lua script objects created via ScriptObject()
 // --- Script objects can be attached to nodes via Node:CreateScriptObject()
-// ---@class LuaScriptObject
+// ---@class LuaScriptObject : table
 // ---@field node Node # The scene node this script is attached to
 // ---@field instance LuaScriptInstance # The LuaScriptInstance component
 // ---@field [string] any # Custom fields
@@ -81,7 +81,7 @@ import type { MakerApiEntry } from '../MakerApiFacts.ts'
 // ---   MyClass = ScriptObject()
 // ---   function MyClass:Start() ... end
 // ---   function MyClass:Update(timeStep) ... end
-// ---@return LuaScriptObject # A new script object class
+// ---@return {GetNode: function} # A new script object class
 export class SourceFacts {
   private constructor() {}
   public static readonly entries: readonly MakerApiEntry[] = [
@@ -94,7 +94,7 @@ export class SourceFacts {
       documentation:
         'Base class for Lua script objects created via ScriptObject()\nScript objects can be attached to nodes via Node:CreateScriptObject()',
       invocation: 'global',
-      declaration: 'LuaScriptObject',
+      declaration: 'LuaScriptObject : table',
       annotations: [],
     },
     {
@@ -420,7 +420,7 @@ export class SourceFacts {
         'Create a new script object class that inherits from LuaScriptObject\nUsage:\n  MyClass = ScriptObject()\n  function MyClass:Start() ... end\n  function MyClass:Update(timeStep) ... end',
       invocation: 'global',
       declaration: 'ScriptObject() end',
-      annotations: ['@return LuaScriptObject # A new script object class'],
+      annotations: ['@return {GetNode: function} # A new script object class'],
     },
   ]
 }

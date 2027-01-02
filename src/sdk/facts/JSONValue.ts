@@ -17,15 +17,15 @@ import type { MakerApiEntry } from '../MakerApiFacts.ts'
 // ---@type JSONNumberType
 // ---@class JSONObject
 // ---@class JSONArray
-// ---@class JSONValue
+// ---@class JSONValue # const members EMPTY,emptyArray,emptyObject,null,valueType,numberType,valueTypeName,numberTypeName,GetValueType,GetNumberType,GetValueTypeName,GetNumberTypeName,IsNull,IsBool,IsNumber,IsString,IsArray,IsObject,GetBool,GetInt,GetUInt,GetFloat,GetDouble,GetString,GetArray,GetObject,GetVariant,GetVariantMap,Size,Get,Contains
 // ---@overload fun(value: boolean): JSONValue
 // ---@overload fun(value: string): JSONValue
 // ---@overload fun(value: number): JSONValue
 // ---@overload fun(value: JSONArray): JSONValue
 // ---@overload fun(value: JSONObject): JSONValue
-// ---@overload fun(value: JSONValue): JSONValue
+// ---@overload fun(value: JSONValue): JSONValue # const value
 // ---@overload fun(): JSONValue
-// ---@field EMPTY JSONValue
+// ---@field EMPTY JSONValue # const
 // ---@field emptyArray JSONArray
 // ---@field emptyObject JSONObject
 // ---@field null boolean
@@ -43,7 +43,7 @@ import type { MakerApiEntry } from '../MakerApiFacts.ts'
 // ---@overload fun(value: JSONArray): JSONValue
 // ---@overload fun(self: JSONValue, value: JSONObject): JSONValue
 // ---@overload fun(value: JSONObject): JSONValue
-// ---@overload fun(self: JSONValue, value: JSONValue): JSONValue
+// ---@overload fun(self: JSONValue, value: JSONValue): JSONValue # const value
 // ---@overload fun(value: JSONValue): JSONValue
 // ---@return JSONValue
 // ---@param value boolean
@@ -104,7 +104,7 @@ import type { MakerApiEntry } from '../MakerApiFacts.ts'
 // ---@param value JSONValue
 // ---@return nil
 // ---@param key string
-// ---@return JSONValue
+// ---@return JSONValue # const
 // ---@param key string
 // ---@return boolean
 // ---@return nil
@@ -295,7 +295,8 @@ export class SourceFacts {
       name: 'JSONValue',
       documentation: '',
       invocation: 'global',
-      declaration: 'JSONValue',
+      declaration:
+        'JSONValue # const members EMPTY,emptyArray,emptyObject,null,valueType,numberType,valueTypeName,numberTypeName,GetValueType,GetNumberType,GetValueTypeName,GetNumberTypeName,IsNull,IsBool,IsNumber,IsString,IsArray,IsObject,GetBool,GetInt,GetUInt,GetFloat,GetDouble,GetString,GetArray,GetObject,GetVariant,GetVariantMap,Size,Get,Contains',
       annotations: [],
     },
     {
@@ -306,7 +307,7 @@ export class SourceFacts {
       name: 'EMPTY',
       documentation: '',
       invocation: 'instance',
-      declaration: 'EMPTY JSONValue',
+      declaration: 'EMPTY JSONValue # const',
       annotations: [],
     },
     {
@@ -401,7 +402,7 @@ export class SourceFacts {
         '@overload fun(value: number): JSONValue',
         '@overload fun(value: JSONArray): JSONValue',
         '@overload fun(value: JSONObject): JSONValue',
-        '@overload fun(value: JSONValue): JSONValue',
+        '@overload fun(value: JSONValue): JSONValue # const value',
         '@overload fun(): JSONValue',
       ],
     },
@@ -425,7 +426,7 @@ export class SourceFacts {
         '@overload fun(value: JSONArray): JSONValue',
         '@overload fun(self: JSONValue, value: JSONObject): JSONValue',
         '@overload fun(value: JSONObject): JSONValue',
-        '@overload fun(self: JSONValue, value: JSONValue): JSONValue',
+        '@overload fun(self: JSONValue, value: JSONValue): JSONValue # const value',
         '@overload fun(value: JSONValue): JSONValue',
         '@return JSONValue',
       ],
@@ -857,7 +858,7 @@ export class SourceFacts {
       documentation: '',
       invocation: 'instance',
       declaration: 'JSONValue:Get(key) end',
-      annotations: ['@param key string', '@return JSONValue'],
+      annotations: ['@param key string', '@return JSONValue # const'],
     },
     {
       source: '.emmylua/JSONValue.d.lua',

@@ -43,7 +43,7 @@ declare module 'maker/internal' {
     | 'IsFadingOut'
   > {
     /** Resource currently assigned to the source. */
-    sound: Sound
+    sound: Sound | undefined
     /** Sound type used for gain grouping. */
     soundType: string
     /** Playback position in seconds; it advances only while mixing progresses. */
@@ -144,7 +144,7 @@ declare module 'maker/internal' {
     /** Set automatic removal after playback completes. */
     SetAutoRemoveMode(mode: AutoRemoveMode): LuaMultiReturn<[undefined]>
     /** Return the resource currently assigned to the source. */
-    GetSound(): Sound
+    GetSound(): Sound | undefined
     /** Return the source sound type. */
     GetSoundType(): string
     /** Return the current playback position in seconds. It advances when the mixer processes the source. */

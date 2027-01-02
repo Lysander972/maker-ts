@@ -1,8 +1,6 @@
-import * as ApiMath from './math.js';
-import * as ApiResources from './resources.js';
-import { Option } from 'static-oop-for-aot';
+import { RefCounted, EngineObject, ResourceRef, ResourceRefList, Variant, VariantMap, VectorBuffer, XMLFile, type File, type Image, type JSONValue, type PackageFile, type Deserializer } from './resources.js';
 import { BoundingBox, Color, IntRect, IntVector2, IntVector3, Matrix3, Matrix3x4, Matrix4, Quaternion, Rect, Vector2, Vector3, Vector4, StringHash } from './math.js';
-import { ResourceRef, ResourceRefList, Variant, VariantMap, VectorBuffer, XMLFile, type File, type Image, type JSONValue, type PackageFile, type Deserializer } from './resources.js';
+import { Option } from 'static-oop-for-aot';
 import { Component, Node, Scene, Text, UIElement } from './scene.js';
 import { BorderImage, LineEdit, Button, Window, ListView, DropDownList } from './widgets.js';
 /**
@@ -11,6 +9,8 @@ import { BorderImage, LineEdit, Button, Window, ListView, DropDownList } from '.
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Time {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): EngineObject;
     private constructor();
     /** 引擎当前帧的序号。 */
     get frameNumber(): number;
@@ -31,13 +31,13 @@ export declare class Time {
     /** Return Time frames per second. */
     GetFramesPerSecond(): number;
     /** Return Time system time. */
-    GetSystemTime(): number;
+    static GetSystemTime(): number;
     /** Return Time time since epoch. */
-    GetTimeSinceEpoch(): number;
+    static GetTimeSinceEpoch(): number;
     /** Return Time time stamp. */
-    GetTimeStamp(): string;
+    static GetTimeStamp(): string;
     /** 使当前线程暂停指定时长。 */
-    Sleep(mSec: number): void;
+    static Sleep(mSec: number): void;
     /** 返回自 Unix 纪元以来的毫秒数。 */
     static GetTimeSinceEpochMs(): number;
     /** Return time. */
@@ -51,6 +51,8 @@ export declare class Time {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Log {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): EngineObject;
     private constructor();
     /** The Log level. */
     get level(): number;
@@ -97,6 +99,8 @@ export declare class Log {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Input {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): EngineObject;
     private constructor();
     /** The Input qualifiers. */
     get qualifiers(): number;
@@ -363,6 +367,8 @@ export declare class JoystickState {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Graphics {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): EngineObject;
     private constructor();
     /** 是否已完成初始化。 */
     get initialized(): boolean;
@@ -482,8 +488,6 @@ export declare class Graphics {
     SetDither(enable: boolean): void;
     /** Set Graphics flush GPU. */
     SetFlushGPU(enable: boolean): void;
-    /** Disabled. Use common.setDeviceOrientation({ value = "portrait"|"landscape" }). */
-    SetOrientations(orientations: string): void;
     /** Toggle Graphics fullscreen. */
     ToggleFullscreen(): boolean;
     /** Maximize on Graphics. */
@@ -606,41 +610,41 @@ export declare class Graphics {
     /** Return Graphics display DPI. */
     GetDisplayDPI(...options: [monitor?: number]): Vector3;
     /** Return Graphics alpha format. */
-    GetAlphaFormat(): number;
+    static GetAlphaFormat(): number;
     /** Return Graphics luminance format. */
-    GetLuminanceFormat(): number;
+    static GetLuminanceFormat(): number;
     /** Return Graphics luminance alpha format. */
-    GetLuminanceAlphaFormat(): number;
+    static GetLuminanceAlphaFormat(): number;
     /** Return Graphics RGB format. */
-    GetRGBFormat(): number;
+    static GetRGBFormat(): number;
     /** Return Graphics RGBA format. */
-    GetRGBAFormat(): number;
+    static GetRGBAFormat(): number;
     /** Return Graphics RGBA16 format. */
-    GetRGBA16Format(): number;
+    static GetRGBA16Format(): number;
     /** Return Graphics RGBA float16 format. */
-    GetRGBAFloat16Format(): number;
+    static GetRGBAFloat16Format(): number;
     /** Return Graphics RGBA float32 format. */
-    GetRGBAFloat32Format(): number;
+    static GetRGBAFloat32Format(): number;
     /** Return Graphics RG16 format. */
-    GetRG16Format(): number;
+    static GetRG16Format(): number;
     /** Return Graphics RG float16 format. */
-    GetRGFloat16Format(): number;
+    static GetRGFloat16Format(): number;
     /** Return Graphics RG float32 format. */
-    GetRGFloat32Format(): number;
+    static GetRGFloat32Format(): number;
     /** Return Graphics float16 format. */
-    GetFloat16Format(): number;
+    static GetFloat16Format(): number;
     /** Return Graphics float32 format. */
-    GetFloat32Format(): number;
+    static GetFloat32Format(): number;
     /** Return Graphics linear depth format. */
-    GetLinearDepthFormat(): number;
+    static GetLinearDepthFormat(): number;
     /** Return Graphics depth stencil format. */
-    GetDepthStencilFormat(): number;
+    static GetDepthStencilFormat(): number;
     /** Return Graphics readable depth format. */
-    GetReadableDepthFormat(): number;
+    static GetReadableDepthFormat(): number;
     /** Return Graphics format. */
-    GetFormat(formatName: string): number;
+    static GetFormat(formatName: string): number;
     /** Return Graphics maximum bones. */
-    GetMaxBones(): number;
+    static GetMaxBones(): number;
     /** Set Graphics window position XY. */
     SetWindowPositionXY(x: number, y: number): void;
     /** Set Graphics mode by width. */
@@ -660,6 +664,8 @@ export declare class Graphics {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Engine {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): EngineObject;
     private constructor();
     /** The Engine minimum fps. */
     get minFps(): number;
@@ -750,6 +756,8 @@ export declare class Engine {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Localization {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): EngineObject;
     private constructor();
     /** The Localization number of languages. */
     get numLanguages(): number;
@@ -976,13 +984,13 @@ export declare class Network {
     /** Broadcast Network remote event by scene. */
     BroadcastRemoteEventByScene(...args: [scene: Scene, eventType: string, inOrder: boolean, eventData: VariantMap]): void;
     /** Broadcast Network remote event by scene hash. */
-    BroadcastRemoteEventBySceneHash(scene: Scene, eventType: ApiMath.StringHash, inOrder: boolean, eventData?: VariantMap): void;
+    BroadcastRemoteEventBySceneHash(scene: Scene, eventType: StringHash, inOrder: boolean, eventData?: VariantMap): void;
     /** Broadcast Network remote event by node. */
     BroadcastRemoteEventByNode(...args: [node: Node, eventType: string, inOrder: boolean]): void;
     /** Broadcast Network remote event by node. */
     BroadcastRemoteEventByNode(...args: [node: Node, eventType: string, inOrder: boolean, eventData: VariantMap]): void;
     /** Broadcast Network remote event by node hash. */
-    BroadcastRemoteEventByNodeHash(node: Node, eventType: ApiMath.StringHash, inOrder: boolean, eventData?: VariantMap): void;
+    BroadcastRemoteEventByNodeHash(node: Node, eventType: StringHash, inOrder: boolean, eventData?: VariantMap): void;
     /** Check Network remote event. */
     CheckRemoteEvent(eventType: string): boolean;
     /** Attempt NAT punchtrough on Network using guid. */
@@ -992,11 +1000,11 @@ export declare class Network {
     /** Attempt NAT punchtrough on Network using guid, scene, identity. */
     AttemptNATPunchtrough(...args: [guid: string, scene: Scene, identity: VariantMap]): void;
     /** Broadcast Network remote event by hash. */
-    BroadcastRemoteEventByHash(eventType: ApiMath.StringHash, inOrder: boolean, eventData?: ApiResources.VariantMap): void;
+    BroadcastRemoteEventByHash(eventType: StringHash, inOrder: boolean, eventData?: VariantMap): void;
     /** Register Network remote event by hash. */
-    RegisterRemoteEventByHash(eventType: ApiMath.StringHash): void;
+    RegisterRemoteEventByHash(eventType: StringHash): void;
     /** Unregister Network remote event by hash. */
-    UnregisterRemoteEventByHash(eventType: ApiMath.StringHash): void;
+    UnregisterRemoteEventByHash(eventType: StringHash): void;
     /** Return network. */
     static getInstance(): Network;
     /** 管理网络连接、消息发送和远程事件。 */
@@ -1008,6 +1016,8 @@ export declare class Network {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Console {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): EngineObject;
     private constructor();
     /** The Console default style. */
     get defaultStyle(): XMLFile;
@@ -1520,11 +1530,6 @@ export declare class ClientCloud {
     GetRankTotal(key: string, events: CloudListener): void;
     /** 客户端云变量服务，读写当前玩家的数据和场景存档。 */
     static readonly instance: ClientCloud;
-    /**
-     * 客户端云变量服务的旧入口。
-     * @deprecated 请改用 clientCloud。
-     */
-    static readonly clientScore: ClientCloud;
 }
 /**
  * 批量读取构建器
@@ -1768,6 +1773,8 @@ export declare class ServerCloudMessage {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Connection {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): EngineObject;
     private constructor();
     /** The Connection identity. */
     get identity(): VariantMap;
@@ -1912,11 +1919,11 @@ export declare class Connection {
     /** Send Connection remote event by node. */
     SendRemoteEventByNode(...args: [node: Node, eventType: string, inOrder: boolean, eventData: VariantMap]): void;
     /** Send Connection remote event by node hash. */
-    SendRemoteEventByNodeHash(node: Node, eventType: ApiMath.StringHash, inOrder: boolean, eventData?: VariantMap): void;
+    SendRemoteEventByNodeHash(node: Node, eventType: StringHash, inOrder: boolean, eventData?: VariantMap): void;
     /** Set Connection scene by mode. */
     SetSceneByMode(newScene: Scene, mode: number): void;
     /** Send Connection remote event by hash. */
-    SendRemoteEventByHash(eventType: ApiMath.StringHash, inOrder: boolean, eventData?: ApiResources.VariantMap): void;
+    SendRemoteEventByHash(eventType: StringHash, inOrder: boolean, eventData?: VariantMap): void;
 }
 /**
  * Controls service interface.
@@ -1952,6 +1959,8 @@ export declare class Controls {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Database {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): EngineObject;
     private constructor();
     /** Whether pooling is enabled for Database. */
     get pooling(): boolean;
@@ -1980,6 +1989,8 @@ export declare class Database {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class DbConnection {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): EngineObject;
     private constructor();
     /** The DbConnection connection string. */
     get connectionString(): string;
@@ -2020,6 +2031,8 @@ export declare class DbResult {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class DebugHud {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): EngineObject;
     private constructor();
     /** The DebugHud default style. */
     get defaultStyle(): XMLFile;
@@ -2082,7 +2095,7 @@ export declare class DebugHud {
     /** Set DebugHud app stats. */
     SetAppStats(label: string, stats: string): void;
     /** Set DebugHud variant stats. */
-    SetVariantStats(label: string, stats: ApiResources.Variant): void;
+    SetVariantStats(label: string, stats: Variant): void;
     /** Reset DebugHud app stats. */
     ResetAppStats(label: string): boolean;
     /** Clear DebugHud app stats. */
@@ -2098,6 +2111,8 @@ export declare class DebugHud {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class DownloadManager {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): EngineObject;
     private constructor();
     /** The DownloadManager concurrency. */
     get concurrency(): number;
@@ -2203,6 +2218,8 @@ export declare class DownloadManager {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class DownloadTask {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): RefCounted;
     private constructor();
     /** Current download state */
     get state(): number;
@@ -2223,6 +2240,8 @@ export declare class DownloadTask {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class FileSelector {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): EngineObject;
     private constructor();
     /** The FileSelector default style. */
     get defaultStyle(): XMLFile;
@@ -2325,6 +2344,8 @@ export declare class FileSelector {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class HttpClient {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): RefCounted;
     private constructor();
     /** Set HttpClient url. */
     SetUrl(url: string): HttpClient;
@@ -2357,6 +2378,8 @@ export declare class HttpClient {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class HttpManager {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): EngineObject;
     private constructor();
     /** The HttpManager active request count. */
     get activeRequestCount(): number;
@@ -2377,6 +2400,8 @@ export declare class HttpManager {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class HttpRequest {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): RefCounted;
     private constructor();
     /** The HttpRequest URL. */
     get URL(): string;
@@ -2479,7 +2504,7 @@ export declare class HttpRequest {
     /** Read variant by type from HttpRequest. */
     ReadVariantByType(typeValue: number): Variant;
     /** Read variant vector from HttpRequest. */
-    ReadVariantVector(): ReadonlyArray<ApiResources.Variant>;
+    ReadVariantVector(): ReadonlyArray<Variant>;
 }
 /**
  * HTTP 请求的状态、响应头和正文。
@@ -2525,6 +2550,8 @@ export declare class HttpResponse {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class NamedPipe {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): EngineObject;
     private constructor();
     /** 对象名称。 */
     get name(): string;
@@ -2701,9 +2728,9 @@ export declare class NamedPipe {
     /** Write variant data to NamedPipe. */
     WriteVariantData(value: Variant): boolean;
     /** Read variant vector from NamedPipe. */
-    ReadVariantVector(): ReadonlyArray<ApiResources.Variant>;
+    ReadVariantVector(): ReadonlyArray<Variant>;
     /** Write variant vector to NamedPipe. */
-    WriteVariantVector(value: ReadonlyArray<ApiResources.Variant>): boolean;
+    WriteVariantVector(value: ReadonlyArray<Variant>): boolean;
     /** 用 pipeName、isServer 创建 NamedPipe。 */
     static create(pipeName: string, isServer: boolean): NamedPipe;
     /** 创建使用默认参数的 NamedPipe。 */
@@ -2715,6 +2742,8 @@ export declare class NamedPipe {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class RuntimeDebugger {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): EngineObject;
     private constructor();
     /** 可见状态。 */
     get visible(): boolean;
@@ -2757,6 +2786,8 @@ export declare class RuntimeDebugger {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class FontManager {
+    /** 通过父类读取同一引擎对象的继承成员。 */
+    get base(): EngineObject;
     private constructor();
     /** 返回引擎注册的类型名称。 */
     GetTypeName(): string;
@@ -2809,8 +2840,13 @@ export interface LoadListener {
     /** 加载失败时接收错误码和原因。 */
     failed(code: string, reason: string): void;
 }
-/** 云变量中的值。通过 asText、asNumber、asFlag 或 field 按预期类型读取。 */
+/**
+ * 云变量中的标量、记录、数组或 JSON 空值。
+ * @need implementation: impl-sdk-probe
+ */
 export declare class CloudValue {
+    private readonly elements?;
+    private readonly fields?;
     private constructor();
     /** 构造文本类型的值。 */
     static text(value: string): CloudValue;
@@ -2820,6 +2856,16 @@ export declare class CloudValue {
     static flag(value: boolean): CloudValue;
     /** 将一组命名的 CloudValue 字段组成记录值。 */
     static record(values: Readonly<Record<string, CloudValue>>): CloudValue;
+    /** 保留数组顺序及 JSON 空值的位置。 */
+    static array(values: readonly CloudValue[]): CloudValue;
+    /** 判断是否为 JSON 空值。 */
+    isNull(): boolean;
+    /** 数组按 TypeScript 的零基下标读取。 */
+    at(index: number): Option<CloudValue>;
+    /** 读取数组，保留空数组和空对象的区别。 */
+    asArray(): Option<readonly CloudValue[]>;
+    /** 返回记录的全部字段名。 */
+    keys(): Option<readonly string[]>;
     /** 按字符串读取，类型不符时返回 Option.None()。 */
     asText(): Option<string>;
     /** 按数值读取，类型不符时返回 Option.None()。 */

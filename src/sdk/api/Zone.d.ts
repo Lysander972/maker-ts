@@ -191,13 +191,7 @@ declare module 'maker/internal' {
     | 'SetBoundingBox'
     | 'SetAmbientColor'
     | 'SetFogColor'
-    | 'SetFogDensity'
-    | 'SetFogStart'
-    | 'SetFogEnd'
-    | 'SetFogHeight'
-    | 'SetFogHeightScale'
     | 'SetPriority'
-    | 'SetHeightFog'
     | 'SetSkyFogIntensity'
     | 'SetOverride'
     | 'SetAmbientGradient'
@@ -321,13 +315,7 @@ declare module 'maker/internal' {
     | 'GetAmbientStartColor'
     | 'GetAmbientEndColor'
     | 'GetFogColor'
-    | 'GetFogDensity'
-    | 'GetFogStart'
-    | 'GetFogEnd'
-    | 'GetFogHeight'
-    | 'GetFogHeightScale'
     | 'GetPriority'
-    | 'GetHeightFog'
     | 'GetSkyFogIntensity'
     | 'GetOverride'
     | 'GetAmbientGradient'
@@ -618,19 +606,7 @@ declare module 'maker/internal' {
      */
     SetAmbientColor(color: Color): LuaMultiReturn<[undefined]>
     SetFogColor(color: Color): LuaMultiReturn<[undefined]>
-    /** Deprecated. Use SetDepthFogDensity (same value). */
-    SetFogDensity(density: number): LuaMultiReturn<[undefined]>
-    /** Deprecated. Use SetDepthFogStart (same value). */
-    SetFogStart(start: number): LuaMultiReturn<[undefined]>
-    /** Deprecated. Use SetDepthFogEnd (same value). */
-    SetFogEnd(end_: number): LuaMultiReturn<[undefined]>
-    /** Deprecated. Use SetHeightFogHeight (same value). */
-    SetFogHeight(height: number): LuaMultiReturn<[undefined]>
-    /** Deprecated. Use SetHeightFogFalloff(scale * 100): heightFogFalloff is 100x fogHeightScale. */
-    SetFogHeightScale(scale: number): LuaMultiReturn<[undefined]>
     SetPriority(priority: number): LuaMultiReturn<[undefined]>
-    /** Deprecated. Use SetHeightFogEnable (same value). */
-    SetHeightFog(enable: boolean): LuaMultiReturn<[undefined]>
     SetSkyFogIntensity(value: number): LuaMultiReturn<[undefined]>
     SetOverride(enable: boolean): LuaMultiReturn<[undefined]>
     SetAmbientGradient(enable: boolean): LuaMultiReturn<[undefined]>
@@ -797,19 +773,7 @@ declare module 'maker/internal' {
     GetAmbientStartColor(): Color
     GetAmbientEndColor(): Color
     GetFogColor(): Color
-    /** Deprecated. Use GetDepthFogDensity (same value). */
-    GetFogDensity(): number
-    /** Deprecated. Use GetDepthFogStart (same value). */
-    GetFogStart(): number
-    /** Deprecated. Use GetDepthFogEnd (same value). */
-    GetFogEnd(): number
-    /** Deprecated. Use GetHeightFogHeight (same value). */
-    GetFogHeight(): number
-    /** Deprecated. Use GetHeightFogFalloff() / 100: heightFogFalloff is 100x fogHeightScale. */
-    GetFogHeightScale(): number
     GetPriority(): number
-    /** Deprecated. Use GetHeightFogEnable (same value). */
-    GetHeightFog(): boolean
     GetSkyFogIntensity(): number
     GetOverride(): boolean
     GetAmbientGradient(): boolean
