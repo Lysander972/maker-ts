@@ -26,6 +26,7 @@ import { Option } from 'static-oop-for-aot'
  * @need implementation: impl-sdk-return-contract
  */
 export class RefCounted {
+  declare private readonly __RefCounted: never
   /** @internal */
   public readonly native: Raw.RefCounted
   private constructor(value: Raw.RefCounted) {
@@ -50,6 +51,7 @@ export class RefCounted {
  * @need implementation: impl-sdk-return-contract
  */
 export class EngineObject {
+  declare private readonly __EngineObject: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): RefCounted {
     return RefCounted.wrap(this.native)
@@ -154,6 +156,7 @@ export class EngineObject {
  * @need implementation: impl-sdk-return-contract
  */
 export class Serializable {
+  declare private readonly __Serializable: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): EngineObject {
     return EngineObject.wrap(this.native)
@@ -290,6 +293,7 @@ export class Serializable {
  * @need implementation: impl-sdk-return-contract
  */
 export class Animatable {
+  declare private readonly __Animatable: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): Serializable {
     return Serializable.wrap(this.native)
@@ -455,6 +459,7 @@ export class Animatable {
  */
 
 export class KawaiiPhysicsCollisionLimitBaseValue {
+  declare private readonly __KawaiiPhysicsCollisionLimitBaseValue: never
   /** @internal */
   public readonly native: Raw.KawaiiPhysicsCollisionLimitBase
   private constructor(value: Raw.KawaiiPhysicsCollisionLimitBase) {
@@ -499,6 +504,7 @@ export class KawaiiPhysicsCollisionLimitBaseValue {
  * @need implementation: impl-sdk-return-contract
  */
 export class File {
+  declare private readonly __File: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): EngineObject {
     return EngineObject.wrap(this.native)
@@ -1428,6 +1434,7 @@ export interface ResInfo {
  */
 
 export class ResourceCache {
+  declare private readonly __ResourceCache: never
   /** @internal */
   public readonly native: Raw.ResourceCache
   private constructor(value: Raw.ResourceCache) {
@@ -2384,6 +2391,7 @@ export class ResourceCache {
  * @need implementation: impl-sdk-return-contract
  */
 export class Resource {
+  declare private readonly __Resource: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): EngineObject {
     return EngineObject.wrap(this.native)
@@ -2481,6 +2489,7 @@ export class Resource {
  * @need implementation: impl-sdk-return-contract
  */
 export class Texture {
+  declare private readonly __Texture: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): ResourceWithMetadata {
     return ResourceWithMetadata.wrap(this.native)
@@ -2884,6 +2893,7 @@ export class Texture {
  * @need implementation: impl-sdk-return-contract
  */
 export class Texture2D {
+  declare private readonly __Texture2D: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): Texture {
     return Texture.wrap(this.native)
@@ -2974,6 +2984,7 @@ export class Texture2D {
  * @need implementation: impl-sdk-return-contract
  */
 export class Image {
+  declare private readonly __Image: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): Resource {
     return Resource.wrap(this.native)
@@ -3350,6 +3361,7 @@ export class Image {
  * @need implementation: impl-sdk-return-contract
  */
 export class Audio {
+  declare private readonly __Audio: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): EngineObject {
     return EngineObject.wrap(this.native)
@@ -3639,6 +3651,7 @@ export class Audio {
  * @need implementation: impl-sdk-return-contract
  */
 export class AudioEffect {
+  declare private readonly __AudioEffect: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): RefCounted {
     return RefCounted.wrap(this.native)
@@ -3698,6 +3711,7 @@ export class AudioEffect {
  * @need implementation: impl-sdk-return-contract
  */
 export class Sound {
+  declare private readonly __Sound: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): ResourceWithMetadata {
     return ResourceWithMetadata.wrap(this.native)
@@ -3959,6 +3973,7 @@ export class Sound {
  * @need implementation: impl-sdk-return-contract
  */
 export class FileSystem {
+  declare private readonly __FileSystem: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): EngineObject {
     return EngineObject.wrap(this.native)
@@ -4205,6 +4220,7 @@ export class FileSystem {
  * @need implementation: impl-sdk-return-contract
  */
 export class Material {
+  declare private readonly __Material: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): Resource {
     return Resource.wrap(this.native)
@@ -4827,6 +4843,7 @@ export class Material {
  * @need implementation: impl-sdk-return-contract
  */
 export class Model {
+  declare private readonly __Model: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): ResourceWithMetadata {
     return ResourceWithMetadata.wrap(this.native)
@@ -5043,6 +5060,7 @@ export class Model {
  * @need implementation: impl-sdk-return-contract
  */
 export class Animation {
+  declare private readonly __Animation: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): ResourceWithMetadata {
     return ResourceWithMetadata.wrap(this.native)
@@ -5257,6 +5275,7 @@ export class Animation {
  * @need implementation: impl-sdk-return-contract
  */
 export class TextureCube {
+  declare private readonly __TextureCube: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): Texture {
     return Texture.wrap(this.native)
@@ -5327,6 +5346,7 @@ export class TextureCube {
  * @need implementation: impl-sdk-return-contract
  */
 export class XMLFile {
+  declare private readonly __XMLFile: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): Omit<Resource, 'Save' | 'SaveBySerializer'> {
     // 子类遮蔽同名成员，仅通过父类封装访问余下的成员。
@@ -5433,6 +5453,7 @@ export class XMLFile {
  * @need implementation: impl-sdk-return-contract
  */
 export class JSONFile {
+  declare private readonly __JSONFile: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): Omit<Resource, 'Save' | 'SaveBySerializer'> {
     // 子类遮蔽同名成员，仅通过父类封装访问余下的成员。
@@ -5508,6 +5529,7 @@ export class JSONFile {
  * @need implementation: impl-sdk-return-contract
  */
 export abstract class ReadonlyJSONValue {
+  declare private readonly __ReadonlyJSONValue: never
   /** @internal */
   public abstract readonly native: Raw.ConstJSONValue
   /** @internal */
@@ -5719,6 +5741,7 @@ class JSONReference extends ReadonlyJSONValue {
 }
 /** 可修改的 JSON 值。以只读引用为参数创建独立的可写副本。 */
 export class JSONValue extends ReadonlyJSONValue {
+  declare private readonly __JSONValue: never
   /** @internal */
   public override readonly native: Raw.JSONValue
   private constructor(value: Raw.JSONValue) {
@@ -5945,6 +5968,7 @@ export class JSONValue extends ReadonlyJSONValue {
  * @need implementation: impl-sdk-return-contract
  */
 export class VectorBuffer {
+  declare private readonly __VectorBuffer: never
   /** @internal */
   public readonly native: Raw.VectorBuffer
   private constructor(value: Raw.VectorBuffer) {
@@ -6910,6 +6934,7 @@ interface ResourceTypes {
  * @need implementation: impl-sdk-return-contract
  */
 export class AnimationSet2D {
+  declare private readonly __AnimationSet2D: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): Resource {
     return Resource.wrap(this.native)
@@ -6951,6 +6976,7 @@ export class AnimationSet2D {
  * @need implementation: impl-sdk-return-contract
  */
 export class BlendSpaceResource {
+  declare private readonly __BlendSpaceResource: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): Resource {
     return Resource.wrap(this.native)
@@ -6982,6 +7008,7 @@ export class BlendSpaceResource {
  * @need implementation: impl-sdk-return-contract
  */
 export class CPUTexture {
+  declare private readonly __CPUTexture: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): Resource {
     return Resource.wrap(this.native)
@@ -7065,6 +7092,7 @@ export class CPUTexture {
  * @need implementation: impl-sdk-return-contract
  */
 export class CascadeParticleSystem {
+  declare private readonly __CascadeParticleSystem: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): Resource {
     return Resource.wrap(this.native)
@@ -7094,6 +7122,7 @@ export class CascadeParticleSystem {
  * @need implementation: impl-sdk-return-contract
  */
 export class ColorLUT {
+  declare private readonly __ColorLUT: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): Resource {
     return Resource.wrap(this.native)
@@ -7191,6 +7220,7 @@ export class ColorLUT {
  * @need implementation: impl-sdk-return-contract
  */
 export class Font {
+  declare private readonly __Font: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): Resource {
     return Resource.wrap(this.native)
@@ -7290,6 +7320,7 @@ export class Font {
  * @need implementation: impl-sdk-return-contract
  */
 export class ObjectAnimation {
+  declare private readonly __ObjectAnimation: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): Resource {
     return Resource.wrap(this.native)
@@ -7392,6 +7423,7 @@ export class ObjectAnimation {
  * @need implementation: impl-sdk-return-contract
  */
 export class ParticleEffect {
+  declare private readonly __ParticleEffect: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): Resource {
     return Resource.wrap(this.native)
@@ -8325,6 +8357,7 @@ export class ParticleEffect {
  * @need implementation: impl-sdk-return-contract
  */
 export class ParticleEffect2D {
+  declare private readonly __ParticleEffect2D: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): Resource {
     return Resource.wrap(this.native)
@@ -8356,6 +8389,7 @@ export class ParticleEffect2D {
  * @need implementation: impl-sdk-return-contract
  */
 export class PrefabResource {
+  declare private readonly __PrefabResource: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): Resource {
     return Resource.wrap(this.native)
@@ -8397,6 +8431,7 @@ export class PrefabResource {
  * @need implementation: impl-sdk-return-contract
  */
 export class ResourceWithMetadata {
+  declare private readonly __ResourceWithMetadata: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): Resource {
     return Resource.wrap(this.native)
@@ -8461,6 +8496,7 @@ export class ResourceWithMetadata {
  * @need implementation: impl-sdk-return-contract
  */
 export class Sprite2D {
+  declare private readonly __Sprite2D: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): Resource {
     return Resource.wrap(this.native)
@@ -8621,6 +8657,7 @@ export class Sprite2D {
  * @need implementation: impl-sdk-return-contract
  */
 export class SpriteSheet2D {
+  declare private readonly __SpriteSheet2D: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): Resource {
     return Resource.wrap(this.native)
@@ -8700,6 +8737,7 @@ export class SpriteSheet2D {
  * @need implementation: impl-sdk-return-contract
  */
 export class SurfaceShader {
+  declare private readonly __SurfaceShader: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): Resource {
     return Resource.wrap(this.native)
@@ -8721,6 +8759,7 @@ export class SurfaceShader {
  * @need implementation: impl-sdk-return-contract
  */
 export class SvgResource {
+  declare private readonly __SvgResource: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): Resource {
     return Resource.wrap(this.native)
@@ -8742,6 +8781,7 @@ export class SvgResource {
  * @need implementation: impl-sdk-return-contract
  */
 export class Technique {
+  declare private readonly __Technique: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): Resource {
     return Resource.wrap(this.native)
@@ -8882,6 +8922,7 @@ export class Technique {
  * @need implementation: impl-sdk-return-contract
  */
 export class Texture2DArray {
+  declare private readonly __Texture2DArray: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): Texture {
     return Texture.wrap(this.native)
@@ -8972,6 +9013,7 @@ export class Texture2DArray {
  * @need implementation: impl-sdk-return-contract
  */
 export class Texture3D {
+  declare private readonly __Texture3D: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): Texture {
     return Texture.wrap(this.native)
@@ -9034,6 +9076,7 @@ export class Texture3D {
  * @need implementation: impl-sdk-return-contract
  */
 export class TmxFile2D {
+  declare private readonly __TmxFile2D: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): Resource {
     return Resource.wrap(this.native)
@@ -9074,6 +9117,7 @@ export class TmxFile2D {
  * @need implementation: impl-sdk-return-contract
  */
 export class ValueAnimation {
+  declare private readonly __ValueAnimation: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): Resource {
     return Resource.wrap(this.native)
@@ -9230,6 +9274,7 @@ export class ValueAnimation {
  * @need implementation: impl-sdk-return-contract
  */
 export class VideoTexture {
+  declare private readonly __VideoTexture: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): Texture2D {
     return Texture2D.wrap(this.native)
@@ -9309,6 +9354,7 @@ export class VideoTexture {
  * @need implementation: impl-sdk-return-contract
  */
 export class VoxelModel {
+  declare private readonly __VoxelModel: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): Resource {
     return Resource.wrap(this.native)
@@ -9382,6 +9428,7 @@ export class VoxelModel {
  * @need implementation: impl-sdk-return-contract
  */
 export class AnimationTrack {
+  declare private readonly __AnimationTrack: never
   /** @internal */
   public readonly native: Raw.AnimationTrack
   private constructor(value: Raw.AnimationTrack) {
@@ -9438,6 +9485,7 @@ export class AnimationTrack {
  * @need implementation: impl-sdk-return-contract
  */
 export class AnimationTriggerPoint {
+  declare private readonly __AnimationTriggerPoint: never
   /** @internal */
   public readonly native: Raw.AnimationTriggerPoint
   private constructor(value: Raw.AnimationTriggerPoint) {
@@ -9484,6 +9532,7 @@ export class AnimationTriggerPoint {
  * @need implementation: impl-sdk-return-contract
  */
 export class AnimationControl {
+  declare private readonly __AnimationControl: never
   /** @internal */
   public readonly native: Raw.AnimationControl
   private constructor(value: Raw.AnimationControl) {
@@ -9551,6 +9600,7 @@ export class AnimationControl {
  * @need implementation: impl-sdk-return-contract
  */
 export class RootMotionDelta {
+  declare private readonly __RootMotionDelta: never
   /** @internal */
   public readonly native: Raw.RootMotionDelta
   private constructor(value: Raw.RootMotionDelta) {
@@ -9604,6 +9654,7 @@ export class RootMotionDelta {
  * @need implementation: impl-sdk-return-contract
  */
 export class AnimationBlendWeight {
+  declare private readonly __AnimationBlendWeight: never
   /** @internal */
   public readonly native: Raw.AnimationBlendWeight
   private constructor(value: Raw.AnimationBlendWeight) {
@@ -9680,6 +9731,7 @@ export class AnimationBlendWeight {
  * @need implementation: impl-sdk-return-contract
  */
 export class BlendSpaceBase {
+  declare private readonly __BlendSpaceBase: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): EngineObject {
     return EngineObject.wrap(this.native)
@@ -9721,6 +9773,7 @@ export class BlendSpaceBase {
  * @need implementation: impl-sdk-return-contract
  */
 export class BlendSpace1D {
+  declare private readonly __BlendSpace1D: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): BlendSpaceBase {
     return BlendSpaceBase.wrap(this.native)
@@ -9768,6 +9821,7 @@ export class BlendSpace1D {
  * @need implementation: impl-sdk-return-contract
  */
 export class BlendSpace2D {
+  declare private readonly __BlendSpace2D: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): BlendSpaceBase {
     return BlendSpaceBase.wrap(this.native)
@@ -9834,6 +9888,7 @@ export class BlendSpace2D {
  * @need implementation: impl-sdk-return-contract
  */
 export class AudioBuffer {
+  declare private readonly __AudioBuffer: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): RefCounted {
     return RefCounted.wrap(this.native)
@@ -10399,6 +10454,7 @@ export class AudioBuffer {
  * @need implementation: impl-sdk-return-contract
  */
 export class AudioGainEffect {
+  declare private readonly __AudioGainEffect: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): AudioEffect {
     return AudioEffect.wrap(this.native)
@@ -10479,6 +10535,7 @@ export class AudioGainEffect {
  * @need implementation: impl-sdk-return-contract
  */
 export class AudioBiquadEffect {
+  declare private readonly __AudioBiquadEffect: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): AudioEffect {
     return AudioEffect.wrap(this.native)
@@ -10593,6 +10650,7 @@ export class AudioBiquadEffect {
  * @need implementation: impl-sdk-return-contract
  */
 export class AudioCompressorEffect {
+  declare private readonly __AudioCompressorEffect: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): AudioEffect {
     return AudioEffect.wrap(this.native)
@@ -10750,6 +10808,7 @@ export class AudioCompressorEffect {
  * @need implementation: impl-sdk-return-contract
  */
 export class AudioSoftClipEffect {
+  declare private readonly __AudioSoftClipEffect: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): AudioEffect {
     return AudioEffect.wrap(this.native)
@@ -10831,6 +10890,7 @@ export class AudioSoftClipEffect {
  * @need implementation: impl-sdk-return-contract
  */
 export class AudioReverbEffect {
+  declare private readonly __AudioReverbEffect: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): AudioEffect {
     return AudioEffect.wrap(this.native)
@@ -11044,6 +11104,7 @@ export class AudioReverbEffect {
  * @need implementation: impl-sdk-return-contract
  */
 export class BiasParameters {
+  declare private readonly __BiasParameters: never
   /** @internal */
   public readonly native: Raw.BiasParameters
   private constructor(value: Raw.BiasParameters) {
@@ -11128,6 +11189,7 @@ export class BiasParameters {
  * @need implementation: impl-sdk-return-contract
  */
 export class CascadeParameters {
+  declare private readonly __CascadeParameters: never
   /** @internal */
   public readonly native: Raw.CascadeParameters
   private constructor(value: Raw.CascadeParameters) {
@@ -11233,6 +11295,7 @@ export class CascadeParameters {
  * @need implementation: impl-sdk-return-contract
  */
 export class FocusParameters {
+  declare private readonly __FocusParameters: never
   /** @internal */
   public readonly native: Raw.FocusParameters
   private constructor(value: Raw.FocusParameters) {
@@ -11344,6 +11407,7 @@ export class FocusParameters {
  * @need implementation: impl-sdk-return-contract
  */
 export class FloatCurveKey {
+  declare private readonly __FloatCurveKey: never
   /** @internal */
   public readonly native: Raw.FloatCurveKey
   private constructor(value: Raw.FloatCurveKey) {
@@ -11453,6 +11517,7 @@ export class FloatCurveKey {
  * @need implementation: impl-sdk-return-contract
  */
 export class FloatCurve {
+  declare private readonly __FloatCurve: never
   /** @internal */
   public readonly native: Raw.FloatCurve
   private constructor(value: Raw.FloatCurve) {
@@ -11656,6 +11721,7 @@ export class FloatCurve {
  * @need implementation: impl-sdk-return-contract
  */
 export class Geometry {
+  declare private readonly __Geometry: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): EngineObject {
     return EngineObject.wrap(this.native)
@@ -11895,6 +11961,7 @@ export class Geometry {
  * @need implementation: impl-sdk-return-contract
  */
 export class VertexElement {
+  declare private readonly __VertexElement: never
   /** @internal */
   public readonly native: Raw.VertexElement
   private constructor(value: Raw.VertexElement) {
@@ -11988,6 +12055,7 @@ export class VertexElement {
  * @need implementation: impl-sdk-return-contract
  */
 export class IndexBuffer {
+  declare private readonly __IndexBuffer: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): EngineObject {
     return EngineObject.wrap(this.native)
@@ -12130,6 +12198,7 @@ export class IndexBuffer {
  * @need implementation: impl-sdk-return-contract
  */
 export class VertexBuffer {
+  declare private readonly __VertexBuffer: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): EngineObject {
     return EngineObject.wrap(this.native)
@@ -12366,6 +12435,7 @@ export class VertexBuffer {
  * @need implementation: impl-sdk-return-contract
  */
 export class KawaiiPhysicsSettings {
+  declare private readonly __KawaiiPhysicsSettings: never
   /** @internal */
   public readonly native: Raw.KawaiiPhysicsSettings
   private constructor(value: Raw.KawaiiPhysicsSettings) {
@@ -12428,6 +12498,7 @@ export class KawaiiPhysicsSettings {
  * @need implementation: impl-sdk-return-contract
  */
 export class KawaiiPhysicsRootBoneSetting {
+  declare private readonly __KawaiiPhysicsRootBoneSetting: never
   /** @internal */
   public readonly native: Raw.KawaiiPhysicsRootBoneSetting
   private constructor(value: Raw.KawaiiPhysicsRootBoneSetting) {
@@ -12478,6 +12549,7 @@ export class KawaiiPhysicsRootBoneSetting {
  * @need implementation: impl-sdk-return-contract
  */
 export class KawaiiPhysicsSphericalLimit {
+  declare private readonly __KawaiiPhysicsSphericalLimit: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): KawaiiPhysicsCollisionLimitBaseValue {
     return KawaiiPhysicsCollisionLimitBaseValue.wrap(this.native)
@@ -12528,6 +12600,7 @@ export class KawaiiPhysicsSphericalLimit {
  * @need implementation: impl-sdk-return-contract
  */
 export class KawaiiPhysicsCapsuleLimit {
+  declare private readonly __KawaiiPhysicsCapsuleLimit: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): KawaiiPhysicsCollisionLimitBaseValue {
     return KawaiiPhysicsCollisionLimitBaseValue.wrap(this.native)
@@ -12578,6 +12651,7 @@ export class KawaiiPhysicsCapsuleLimit {
  * @need implementation: impl-sdk-return-contract
  */
 export class KawaiiPhysicsBoxLimit {
+  declare private readonly __KawaiiPhysicsBoxLimit: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): KawaiiPhysicsCollisionLimitBaseValue {
     return KawaiiPhysicsCollisionLimitBaseValue.wrap(this.native)
@@ -12624,6 +12698,7 @@ export class KawaiiPhysicsBoxLimit {
  * @need implementation: impl-sdk-return-contract
  */
 export class KawaiiPhysicsPlanarLimit {
+  declare private readonly __KawaiiPhysicsPlanarLimit: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): KawaiiPhysicsCollisionLimitBaseValue {
     return KawaiiPhysicsCollisionLimitBaseValue.wrap(this.native)
@@ -12666,6 +12741,7 @@ export class KawaiiPhysicsPlanarLimit {
  * @need implementation: impl-sdk-return-contract
  */
 export class KawaiiPhysicsModifyBoneConstraint {
+  declare private readonly __KawaiiPhysicsModifyBoneConstraint: never
   /** @internal */
   public readonly native: Raw.KawaiiPhysicsModifyBoneConstraint
   private constructor(value: Raw.KawaiiPhysicsModifyBoneConstraint) {
@@ -12732,6 +12808,7 @@ export class KawaiiPhysicsModifyBoneConstraint {
  * @need implementation: impl-sdk-return-contract
  */
 export class KawaiiPhysicsSyncTargetRoot {
+  declare private readonly __KawaiiPhysicsSyncTargetRoot: never
   /** @internal */
   public readonly native: Raw.KawaiiPhysicsSyncTargetRoot
   private constructor(value: Raw.KawaiiPhysicsSyncTargetRoot) {
@@ -12782,6 +12859,7 @@ export class KawaiiPhysicsSyncTargetRoot {
  * @need implementation: impl-sdk-return-contract
  */
 export class KawaiiPhysicsSyncBone {
+  declare private readonly __KawaiiPhysicsSyncBone: never
   /** @internal */
   public readonly native: Raw.KawaiiPhysicsSyncBone
   private constructor(value: Raw.KawaiiPhysicsSyncBone) {
@@ -12904,6 +12982,7 @@ export class KawaiiPhysicsSyncBone {
  * @need implementation: impl-sdk-return-contract
  */
 export class ColorFrame {
+  declare private readonly __ColorFrame: never
   /** @internal */
   public readonly native: Raw.ColorFrame
   private constructor(value: Raw.ColorFrame) {
@@ -13017,6 +13096,7 @@ export class ColorFrame {
  * @need implementation: impl-sdk-return-contract
  */
 export class TextureFrame {
+  declare private readonly __TextureFrame: never
   /** @internal */
   public readonly native: Raw.TextureFrame
   private constructor(value: Raw.TextureFrame) {
@@ -13062,6 +13142,7 @@ export class TextureFrame {
  * @need implementation: impl-sdk-return-contract
  */
 export class Pass {
+  declare private readonly __Pass: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): RefCounted {
     return RefCounted.wrap(this.native)
@@ -13387,6 +13468,7 @@ export class Pass {
  * @need implementation: impl-sdk-return-contract
  */
 export class TileMapInfo2D {
+  declare private readonly __TileMapInfo2D: never
   /** @internal */
   public readonly native: Raw.TileMapInfo2D
   private constructor(value: Raw.TileMapInfo2D) {
@@ -13448,6 +13530,7 @@ export class TileMapInfo2D {
  * @need implementation: impl-sdk-return-contract
  */
 export class PropertySet2D {
+  declare private readonly __PropertySet2D: never
   /** @internal */
   public readonly native: Raw.PropertySet2D
   private constructor(value: Raw.PropertySet2D) {
@@ -13481,6 +13564,7 @@ export class PropertySet2D {
  * @need implementation: impl-sdk-return-contract
  */
 export class Tile2D {
+  declare private readonly __Tile2D: never
   /** @internal */
   public readonly native: Raw.Tile2D
   private constructor(value: Raw.Tile2D) {
@@ -13564,6 +13648,7 @@ export class Tile2D {
  * @need implementation: impl-sdk-return-contract
  */
 export class TileMapObject2D {
+  declare private readonly __TileMapObject2D: never
   /** @internal */
   public readonly native: Raw.TileMapObject2D
   private constructor(value: Raw.TileMapObject2D) {
@@ -13733,6 +13818,7 @@ export class TileMapObject2D {
  * @need implementation: impl-sdk-return-contract
  */
 export class ResourceRef {
+  declare private readonly __ResourceRef: never
   /** @internal */
   public readonly native: Raw.ResourceRef
   private constructor(value: Raw.ResourceRef) {
@@ -13880,6 +13966,7 @@ export class ResourceRef {
  * @need implementation: impl-sdk-return-contract
  */
 export class ResourceRefList {
+  declare private readonly __ResourceRefList: never
   /** @internal */
   public readonly native: Raw.ResourceRefList
   private constructor(value: Raw.ResourceRefList) {
@@ -13945,6 +14032,7 @@ export class ResourceRefList {
  * @need implementation: impl-sdk-return-contract
  */
 export class Variant {
+  declare private readonly __Variant: never
   /** @internal */
   public readonly native: Raw.Variant
   private constructor(value: Raw.Variant) {
@@ -14621,6 +14709,7 @@ export class Variant {
  * @need implementation: impl-sdk-return-contract
  */
 export class VariantMap {
+  declare private readonly __VariantMap: never
   /** @internal */
   public readonly native: Raw.VariantMap
   private constructor(value: Raw.VariantMap) {
@@ -14843,6 +14932,7 @@ export class VariantMap {
  * @need implementation: impl-sdk-return-contract
  */
 export class VoxelGrid {
+  declare private readonly __VoxelGrid: never
   /** @internal */
   public readonly native: Raw.VoxelGrid
   private constructor(value: Raw.VoxelGrid) {
@@ -14961,6 +15051,7 @@ export class VoxelGrid {
  * @need implementation: impl-sdk-return-contract
  */
 export class VoxelPaletteSlotStats {
+  declare private readonly __VoxelPaletteSlotStats: never
   /** @internal */
   public readonly native: Raw.VoxelPaletteSlotStats
   private constructor(value: Raw.VoxelPaletteSlotStats) {
@@ -15023,6 +15114,7 @@ export class VoxelPaletteSlotStats {
  * @need implementation: impl-sdk-return-contract
  */
 export class WaterSurfaceSample {
+  declare private readonly __WaterSurfaceSample: never
   /** @internal */
   public readonly native: Raw.WaterSurfaceSample
   private constructor(value: Raw.WaterSurfaceSample) {
@@ -15112,6 +15204,7 @@ export class WaterSurfaceSample {
  * @need implementation: impl-sdk-return-contract
  */
 export class WaterViewState {
+  declare private readonly __WaterViewState: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): EngineObject {
     return EngineObject.wrap(this.native)
@@ -15228,6 +15321,7 @@ export class WaterViewState {
  * @need implementation: impl-sdk-return-contract
  */
 export class XMLElement {
+  declare private readonly __XMLElement: never
   /** @internal */
   public readonly native: Raw.XMLElement
   private constructor(value: Raw.XMLElement) {
@@ -15956,6 +16050,7 @@ export class XMLElement {
  * @need implementation: impl-sdk-return-contract
  */
 export class ToonShadingParams {
+  declare private readonly __ToonShadingParams: never
   /** @internal */
   public readonly native: Raw.ToonShadingParams
   private constructor(value: Raw.ToonShadingParams) {
@@ -16045,6 +16140,7 @@ export class ToonShadingParams {
  * @need implementation: impl-sdk-return-contract
  */
 export class PackageFile {
+  declare private readonly __PackageFile: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): EngineObject {
     return EngineObject.wrap(this.native)
@@ -16223,6 +16319,7 @@ export class PackageFile {
  * @need implementation: impl-sdk-return-contract
  */
 export class RenderTargetInfo {
+  declare private readonly __RenderTargetInfo: never
   /** @internal */
   public readonly native: Raw.RenderTargetInfo
   private constructor(value: Raw.RenderTargetInfo) {
@@ -16319,6 +16416,7 @@ export class RenderTargetInfo {
  * @need implementation: impl-sdk-return-contract
  */
 export class RenderPathCommand {
+  declare private readonly __RenderPathCommand: never
   /** @internal */
   public readonly native: Raw.RenderPathCommand
   private constructor(value: Raw.RenderPathCommand) {
@@ -16621,6 +16719,7 @@ export class RenderPathCommand {
  * @need implementation: impl-sdk-return-contract
  */
 export class RenderPath {
+  declare private readonly __RenderPath: never
   /** @internal */
   public readonly native: Raw.RenderPath
   private constructor(value: Raw.RenderPath) {
@@ -16807,6 +16906,7 @@ export class RenderPath {
  * @need implementation: impl-sdk-return-contract
  */
 export class Serializer {
+  declare private readonly __Serializer: never
   /** @internal */
   public readonly native: Raw.Serializer
   private constructor(value: Raw.Serializer) {
@@ -17152,6 +17252,7 @@ export class Serializer {
  * @need implementation: impl-sdk-return-contract
  */
 export class Deserializer {
+  declare private readonly __Deserializer: never
   /** @internal */
   public readonly native: Raw.Deserializer
   private constructor(value: Raw.Deserializer) {
@@ -17622,6 +17723,7 @@ export class Deserializer {
  * @need implementation: impl-sdk-return-contract
  */
 export class SvgElement {
+  declare private readonly __SvgElement: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): RefCounted {
     return RefCounted.wrap(this.native)
@@ -18740,6 +18842,7 @@ export class SvgElement {
  * @need implementation: impl-sdk-return-contract
  */
 export class SvgInstance {
+  declare private readonly __SvgInstance: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): EngineObject {
     return EngineObject.wrap(this.native)
@@ -18949,6 +19052,7 @@ export class SvgInstance {
  * @need implementation: impl-sdk-return-contract
  */
 export class Bone {
+  declare private readonly __Bone: never
   /** @internal */
   public readonly native: Raw.Bone
   private constructor(value: Raw.Bone) {
@@ -19040,6 +19144,7 @@ export class Bone {
  * @need implementation: impl-sdk-return-contract
  */
 export class Skeleton {
+  declare private readonly __Skeleton: never
   /** @internal */
   public readonly native: Raw.Skeleton
   private constructor(value: Raw.Skeleton) {
@@ -19166,6 +19271,7 @@ export class Skeleton {
  * @need implementation: impl-sdk-return-contract
  */
 export class Spline {
+  declare private readonly __Spline: never
   /** @internal */
   public readonly native: Raw.Spline
   private constructor(value: Raw.Spline) {
@@ -19314,6 +19420,7 @@ export class Spline {
  * @need implementation: impl-sdk-return-contract
  */
 export class AudioLevel {
+  declare private readonly __AudioLevel: never
   /** @internal */
   public readonly native: number | Raw.AudioBuffer
   private constructor(value: number | Raw.AudioBuffer) {
@@ -19335,6 +19442,7 @@ export class AudioLevel {
  * @need implementation: impl-sdk-return-contract
  */
 export class GrainOptions {
+  declare private readonly __GrainOptions: never
   /** @internal */
   public readonly native: NonNullable<Parameters<Raw.AudioBuffer['AddGrains']>[2]> = {}
   /** Set GrainOptions from. */
@@ -19400,6 +19508,7 @@ export class GrainOptions {
  * @need implementation: impl-sdk-return-contract
  */
 export class FilterOptions {
+  declare private readonly __FilterOptions: never
   /** @internal */
   public readonly native: NonNullable<Parameters<Raw.AudioBuffer['Biquad']>[3]> = {}
   /** Set FilterOptions interval. */
@@ -19420,6 +19529,7 @@ export class FilterOptions {
  * @need implementation: impl-sdk-return-contract
  */
 export class PoleOptions {
+  declare private readonly __PoleOptions: never
   /** @internal */
   public readonly native: NonNullable<Parameters<Raw.AudioBuffer['OnePole']>[1]> = {}
   /** Set PoleOptions interval. */
@@ -19440,6 +19550,7 @@ export class PoleOptions {
  * @need implementation: impl-sdk-return-contract
  */
 export class BoneDefinition {
+  declare private readonly __BoneDefinition: never
   /** @internal */
   public readonly native: Parameters<Raw.Skeleton['FromBones']>[0][number]
   /** 以骨骼名创建定义，供 Skeleton.FromBones 构建骨架。 */

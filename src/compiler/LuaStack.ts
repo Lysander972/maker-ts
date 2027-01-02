@@ -8,6 +8,8 @@ import { LuaProject } from './LuaProject.ts'
  * @need implementation: impl-lua-stack
  */
 export class LuaStack implements lua.Plugin {
+  /** 包装回调的表仍然保留输入对象的全部字段。 */
+  public readonly handlerTables: WeakMap<lua.Expression, ts.Type> = new WeakMap()
   public static readonly module: string = '__maker_stack'
   private readonly root: string
   public readonly path: string
@@ -175,10 +177,12 @@ export class LuaStack implements lua.Plugin {
       lua.createIdentifier('____makerStack'),
       lua.createStringLiteral('handlers'),
     )
-    return lua.createCallExpression(handlers, [
+    const wrapped: lua.CallExpression = lua.createCallExpression(handlers, [
       value,
       ...names.map((name: string): lua.StringLiteral => lua.createStringLiteral(name)),
     ])
+    this.handlerTables.set(wrapped, type)
+    return wrapped
   }
 
   private static callbackField(field: ts.Symbol): boolean {

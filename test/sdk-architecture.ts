@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { Option } from 'static-oop-for-aot'
 import { isDeepStrictEqual } from 'node:util'
 import type { SdkRange } from '../src/sdk/facade/checkSdkReturn.ts'
 import { TypeScriptDeclarationSerializer } from '../src/sdk/TypeScriptDeclarationSerializer.ts'
@@ -28,6 +29,7 @@ interface DocumentationCoverage {
 interface Coverage {
   total: number
   covered: number
+  extensions: string[]
   missing: Gap[]
   redundant: string[]
   issues: string[]
@@ -35,6 +37,98 @@ interface Coverage {
 const root = 'src/sdk/'
 const entry = root + 'facade/index.ts'
 const rawModule = 'maker/internal'
+/**
+ * SDK 扩展白名单。类型名后用 . 表示静态成员，# 表示实例成员。
+ * @need implementation: impl-sdk-option-boundary
+ */
+const sdkExtensions: readonly string[] = [
+  // 控件树逐帧回调
+  'UI.SetUpdateCallback',
+  'UI.SetRenderCallback',
+  'UI.SetCustomRenderChildrenCallback',
+  // 引擎对象、节点和场景共用的操作
+  'EngineObject#GetTypeName',
+  'FontManager#GetTypeName',
+  'LuaFileValue#GetName',
+  'Node#CreateChild',
+  'Node#GetChild',
+  'Node#GetChildren',
+  'Node#GetPosition',
+  'Node#GetRotation',
+  'Node#GetScale',
+  'Node#SetPosition',
+  'Node#SetRotation',
+  'Node#SetScale',
+  'Scene#CreateChild',
+  'Scene#GetChild',
+  'Scene#GetChildren',
+  'Scene#GetPosition',
+  'Scene#GetRotation',
+  'Scene#GetScale',
+  'Scene#SetPosition',
+  'Scene#SetRotation',
+  'Scene#SetScale',
+  // 句柄身份
+  'EventHandler#equals',
+  'JSONArrayValue#equals',
+  'JSONObjectValue#equals',
+  'LuaFileValue#equals',
+  'SceneResolverValue#equals',
+  'SDL_Event#equals',
+  'View#equals',
+  // 具名构造、读取和转换
+  'AudioLevel.constant',
+  'AudioLevel.samples',
+  'BoneDefinition#constructor',
+  'CloudTarget.player',
+  'CloudTarget.world',
+  'CloudValue.array',
+  'CloudValue.flag',
+  'CloudValue.number',
+  'CloudValue.record',
+  'CloudValue.text',
+  'CloudValue#asArray',
+  'CloudValue#asFlag',
+  'CloudValue#asNumber',
+  'CloudValue#asText',
+  'CloudValue#at',
+  'CloudValue#field',
+  'CloudValue#isNull',
+  'CloudValue#keys',
+  'JsonCodec.decode',
+  'JsonCodec.encode',
+  'ScoreValue#read',
+  'ScoreValue.number',
+  'ScoreValue.record',
+  'ScoreValue.text',
+  'ComputeShaderValue.Color',
+  'ComputeShaderValue.IntVector2',
+  'ComputeShaderValue.IntVector3',
+  'ComputeShaderValue.Matrix3',
+  'ComputeShaderValue.Matrix4',
+  'ComputeShaderValue.Variant',
+  'ComputeShaderValue.Vector2',
+  'ComputeShaderValue.Vector3',
+  'ComputeShaderValue.Vector4',
+  'ComputeShaderValue.VectorBuffer',
+  'ComputeShaderValue.boolean',
+  'ComputeShaderValue.number',
+  'InstanceShaderValue.Color',
+  'InstanceShaderValue.IntVector2',
+  'InstanceShaderValue.IntVector3',
+  'InstanceShaderValue.Vector2',
+  'InstanceShaderValue.Vector3',
+  'InstanceShaderValue.Vector4',
+  'InstanceShaderValue.boolean',
+  'InstanceShaderValue.number',
+  // 事件分发和字段转换
+  'EventProperties#flag',
+  'EventProperties#number',
+  'EventProperties#text',
+  'Events.SubscribeToEvent',
+  'Events.SubscribeToEventFields',
+  'VariantFields.GetVoidPtr',
+]
 const fileName = (file: ts.SourceFile) => relative('.', file.fileName).replaceAll('\\', '/')
 const ownerFile = (node: ts.Node) => fileName(node.getSourceFile())
 const signature = (node: ts.Node): string => {
@@ -238,17 +332,24 @@ export class SdkArchitecture {
     this.checker = program.getTypeChecker()
   }
 
-  static sample(api: string, implementation: string, lua: string): Coverage {
+  static sample(
+    api: string,
+    implementation: string,
+    lua: string,
+    extensions: readonly string[] = [],
+  ): Coverage {
     return SdkArchitecture.sampleSources(
       api,
       implementation,
       new Map([['.emmylua/Texture.d.lua', lua]]),
+      extensions,
     )
   }
   static sampleSources(
     api: string,
     implementation: string,
     sources: ReadonlyMap<string, string>,
+    extensions: readonly string[] = [],
   ): Coverage {
     const file = root + 'api/Texture.d.ts'
     const host = ts.createCompilerHost(options)
@@ -266,11 +367,17 @@ export class SdkArchitecture {
         [...sources].flatMap(([file, text]) => LuaDeclarationAnalyzer.parse(file, text)),
         (path) => sources.get(path)!,
       ),
+      extensions,
     )
   }
 
-  static check(files: string[], host: ts.CompilerHost, origins: LuaSignatures): Coverage {
-    return new SdkArchitecture(ts.createProgram(files, options, host), origins).report()
+  static check(
+    files: string[],
+    host: ts.CompilerHost,
+    origins: LuaSignatures,
+    extensions: readonly string[],
+  ): Coverage {
+    return new SdkArchitecture(ts.createProgram(files, options, host), origins).report(extensions)
   }
 
   /**
@@ -376,9 +483,10 @@ export class SdkArchitecture {
       .sort()
       .map((name) => root + 'api/' + name)
     const audit = SdkArchitecture.check(
-      [...api, root + 'raw.d.ts', entry],
+      [...api, root + 'raw.d.ts', root + 'maker-ui.d.ts', entry],
       ts.createCompilerHost(options),
       new LuaSignatures(entries, (path) => sources.get(path.slice(9))!),
+      sdkExtensions,
     )
     const config = ts.getParsedCommandLineOfConfigFile(
       resolve(root + 'tsconfig.json'),
@@ -498,7 +606,33 @@ export class SdkArchitecture {
     return { ...audit, documentation }
   }
 
-  private report(): Coverage {
+  private extensionKey(member: ts.ClassElement, binding: ts.Symbol): Option<string> {
+    const flags = ts.getCombinedModifierFlags(member)
+    if (
+      flags & (ts.ModifierFlags.Private | ts.ModifierFlags.Protected) ||
+      ts.getJSDocTags(member).some((tag) => tag.tagName.text === 'internal') ||
+      this.mapped.has(member) ||
+      ((ts.isMethodDeclaration(member) || ts.isConstructorDeclaration(member)) && !member.body)
+    )
+      return Option.None()
+    // 父类视图由继承图按原始类型、成员遮蔽和公开返回类型逐一核验。
+    if (
+      ts.isGetAccessor(member) &&
+      member.name.getText() === 'base' &&
+      !(flags & ts.ModifierFlags.Static)
+    ) {
+      const type = this.checker.getDeclaredTypeOfSymbol(this.unalias(binding))
+      const native = type.getProperty('native')
+      if (native && this.checker.getTypeOfSymbolAtLocation(native, member).getBaseTypes()?.length)
+        return Option.None()
+    }
+    if (!member.name && !ts.isConstructorDeclaration(member)) return Option.None()
+    const name = ts.isConstructorDeclaration(member) ? 'constructor' : member.name!.getText()
+    const kind = ts.isGetAccessor(member) ? 'get ' : ts.isSetAccessor(member) ? 'set ' : ''
+    return Option.Some(binding.name + (flags & ts.ModifierFlags.Static ? '.' : '#') + kind + name)
+  }
+
+  private report(allowlist: readonly string[]): Coverage {
     for (const source of this.program.getSourceFiles()) {
       if (fileName(source).startsWith(root + 'api/')) this.collect(source)
     }
@@ -511,6 +645,12 @@ export class SdkArchitecture {
     const bindings = symbol ? this.checker.getExportsOfModule(symbol) : []
     if (!bindings.length) this.issues.add(entry + ' 没有公开导出')
     const exported = new Map<ts.Symbol, string>()
+    const extensions = new Set<string>()
+    const registered = new Set<string>()
+    for (const key of allowlist) {
+      if (registered.has(key)) this.issues.add('重复登记的 SDK 扩展 ' + key)
+      registered.add(key)
+    }
     for (const binding of bindings) {
       const target = this.unalias(binding)
       if (exported.has(target))
@@ -529,15 +669,28 @@ export class SdkArchitecture {
         if (target.flags & ts.SymbolFlags.Value) {
           this.checkType(this.checker.getTypeOfSymbolAtLocation(target, declaration), binding.name)
           this.trace(declaration)
+          if (ts.isClassDeclaration(declaration)) {
+            for (const member of declaration.members) {
+              const extension = this.extensionKey(member, binding)
+              if (extension.isNone()) continue
+              const key = extension.value
+              extensions.add(key)
+              if (!registered.has(key))
+                this.issues.add('未登记的 SDK 扩展 ' + key + ' ' + ownerFile(member))
+            }
+          }
         }
       }
     }
+    for (const key of registered)
+      if (!extensions.has(key)) this.issues.add('失效的 SDK 扩展 ' + key)
     const missing: Gap[] = []
     for (const [node, gap] of this.declarations)
       if (this.failures.has(node) || !this.used.has(node)) missing.push(gap)
     return {
       total: this.declarations.size,
       covered: this.declarations.size - missing.length,
+      extensions: [...extensions].sort(),
       missing,
       redundant: [...this.issues].filter((issue) => issue.startsWith('冗余')),
       issues: [...this.issues],
@@ -637,7 +790,16 @@ export class SdkArchitecture {
       : 'read'
   }
   private readonly implementations = new Map<ts.Node, Map<string, ts.Node>>()
+  private readonly mapped = new Set<ts.Node>()
+  private mapMember(use: ts.Node): void {
+    const member = ts.findAncestor(
+      use,
+      (n) => ts.isClassElement(n) && ts.isClassDeclaration(n.parent),
+    )
+    if (member) this.mapped.add(member)
+  }
   private register(declaration: ts.Node, use: ts.Node, operation = 'call'): void {
+    this.mapMember(use)
     const gap = this.declarations.get(declaration)!
     const owner = ts.findAncestor(
       use,
@@ -935,6 +1097,12 @@ export class SdkArchitecture {
               this.markType(this.checker.getTypeAtLocation(node))
             }
           } else if (
+            ts.isPropertySignature(declaration) &&
+            ownerFile(declaration).startsWith(root + 'api/')
+          ) {
+            // 内联参数对象的字段归属原始签名，不另计一条顶层声明。
+            this.mapMember(node)
+          } else if (
             ownerFile(declaration).startsWith(root + 'facade/') &&
             (ts.isVariableDeclaration(declaration) ||
               ts.isFunctionDeclaration(declaration) ||
@@ -1072,7 +1240,13 @@ export class SdkArchitecture {
     }
     // 元组各槽已按类型实参逐一检查，数字索引会把不同槽位合并成联合类型。
     if (this.checker.isTupleType(type)) return
-    if (symbol?.declarations?.every((d) => !ownerFile(d).startsWith(root))) return
+    // UI 组件输入的联合类型和可省略属性由 UiContract 逐组件、逐字段核对。
+    if (
+      symbol?.declarations?.every(
+        (d) => !ownerFile(d).startsWith(root) || ownerFile(d).startsWith(root + 'ui/'),
+      )
+    )
+      return
     for (const item of this.checker.getIndexInfosOfType(type))
       this.checkType(item.type, path + '[]')
     for (const signature of [...type.getCallSignatures(), ...type.getConstructSignatures()]) {

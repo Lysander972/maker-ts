@@ -46,6 +46,7 @@ import { Camera, Scene, Zone, type CustomGeometry } from './scene.js'
  * @need implementation: impl-sdk-return-contract
  */
 export class Renderer {
+  declare private readonly __Renderer: never
   /** @internal */
   public readonly native: Raw.Renderer
   private constructor(value: Raw.Renderer) {
@@ -1468,6 +1469,7 @@ export class Renderer {
  * @need implementation: impl-sdk-return-contract
  */
 export class Viewport {
+  declare private readonly __Viewport: never
   /** @internal */
   public readonly native: Raw.Viewport
   private constructor(value: Raw.Viewport) {
@@ -1789,6 +1791,7 @@ export class Viewport {
  * @need implementation: impl-sdk-return-contract
  */
 export class RenderSurface {
+  declare private readonly __RenderSurface: never
   /** @internal */
   public readonly native: Raw.RenderSurface
   private constructor(value: Raw.RenderSurface) {
@@ -2063,6 +2066,7 @@ export class RenderSurface {
  * @need implementation: impl-sdk-return-contract
  */
 export class ProceduralGeometry {
+  declare private readonly __ProceduralGeometry: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): RefCounted {
     return RefCounted.wrap(this.native)
@@ -2954,6 +2958,7 @@ export class ProceduralGeometry {
  * @need implementation: impl-sdk-return-contract
  */
 export class ComputeBuffer {
+  declare private readonly __ComputeBuffer: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): EngineObject {
     return EngineObject.wrap(this.native)
@@ -3063,6 +3068,7 @@ export class ComputeBuffer {
  * @need implementation: impl-sdk-return-contract
  */
 export class ComputeDispatch {
+  declare private readonly __ComputeDispatch: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): EngineObject {
     return EngineObject.wrap(this.native)
@@ -3237,6 +3243,7 @@ export class ComputeDispatch {
  * @need implementation: impl-sdk-return-contract
  */
 export class ComputeReadback {
+  declare private readonly __ComputeReadback: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): EngineObject {
     return EngineObject.wrap(this.native)
@@ -3292,6 +3299,7 @@ export class ComputeReadback {
  * @need implementation: impl-sdk-return-contract
  */
 export class EnvironmentBakeCache {
+  declare private readonly __EnvironmentBakeCache: never
   /** @internal */
   public readonly native: Raw.EnvironmentBakeCache
   private constructor(value: Raw.EnvironmentBakeCache) {
@@ -3375,6 +3383,7 @@ export class EnvironmentBakeCache {
  * @need implementation: impl-sdk-return-contract
  */
 export class SpineInstance {
+  declare private readonly __SpineInstance: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): EngineObject {
     return EngineObject.wrap(this.native)
@@ -3723,6 +3732,7 @@ export class SpineInstance {
  * @need implementation: impl-sdk-return-contract
  */
 export class SpineBone {
+  declare private readonly __SpineBone: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): RefCounted {
     return RefCounted.wrap(this.native)
@@ -3899,6 +3909,7 @@ export class SpineBone {
  * @need implementation: impl-sdk-return-contract
  */
 export class SpineSlot {
+  declare private readonly __SpineSlot: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): RefCounted {
     return RefCounted.wrap(this.native)
@@ -3976,6 +3987,7 @@ export class SpineSlot {
  * @need implementation: impl-sdk-return-contract
  */
 export class VideoPlayer {
+  declare private readonly __VideoPlayer: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): EngineObject {
     return EngineObject.wrap(this.native)
@@ -4280,6 +4292,7 @@ export class VideoPlayer {
  * @need implementation: impl-sdk-return-contract
  */
 export class NoiseColorOptions {
+  declare private readonly __NoiseColorOptions: never
   /** @internal */
   public readonly native: NonNullable<Parameters<Raw.ProceduralGeometry['ApplyNoiseColor']>[0]> = {}
   /** Set NoiseColorOptions scale. */
@@ -4315,6 +4328,7 @@ export class NoiseColorOptions {
  * @need implementation: impl-sdk-return-contract
  */
 export class GradientColorOptions {
+  declare private readonly __GradientColorOptions: never
   /** @internal */
   public readonly native: NonNullable<Parameters<Raw.ProceduralGeometry['ApplyGradientColor']>[0]> =
     {}
@@ -4351,6 +4365,7 @@ export class GradientColorOptions {
  * @need implementation: impl-sdk-return-contract
  */
 export class GrimeOptions {
+  declare private readonly __GrimeOptions: never
   /** @internal */
   public readonly native: NonNullable<Parameters<Raw.ProceduralGeometry['ApplyGrime']>[0]> = {}
   /** Set GrimeOptions strength. */
@@ -4411,6 +4426,7 @@ export class GrimeOptions {
  * @need implementation: impl-sdk-return-contract
  */
 export class ComputeShaderValue {
+  declare private readonly __ComputeShaderValue: never
   /** @internal */
   public readonly native:
     | number

@@ -201,6 +201,8 @@ interface MakerRuntimeWidget {
   IsVisible(): boolean
   /** 将指定控件添加到当前控件的子级。 */
   AddChild(child: MakerRuntimeWidget): void
+  /** 按引擎绘制顺序取得子控件，包含 zIndex 排序。 */
+  GetRenderChildren(): readonly MakerRuntimeWidget[]
   /** 移除当前控件的全部子级。 */
   ClearChildren(): void
   /** 销毁控件并释放相关资源。 */

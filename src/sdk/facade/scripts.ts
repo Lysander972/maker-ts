@@ -36,6 +36,7 @@ export class EventHandler {
 }
 /** 查询当前引擎上下文和事件发送者。 */
 export class Context {
+  declare private readonly __Context: never
   /** @internal */
   public readonly native: Raw.Context
   private constructor(value: Raw.Context) {

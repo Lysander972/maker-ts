@@ -14,6 +14,17 @@ import { SdkReturn } from './checkSdkReturn.js'
 import { Color, IntRect, IntVector2, Vector2 } from './math.js'
 
 import { Viewport } from './rendering.js'
+import { NVGContextWrapper } from './drawing.js'
+
+/** UI.lua 遍历控件树时以控件为接收者调用的方法。 */
+interface WidgetCallbacks extends MakerRuntimeWidget {
+  Update?(dt: number): void
+  Render?(context: Raw.NVGContextWrapper): void
+  CustomRenderChildren?(
+    context: Raw.NVGContextWrapper,
+    render: (this: void, child: MakerRuntimeWidget, context: Raw.NVGContextWrapper) => void,
+  ): void
+}
 
 /**
  * 管理引擎控件树、输入焦点和光标。
@@ -21,6 +32,39 @@ import { Viewport } from './rendering.js'
  * @need implementation: impl-sdk-return-contract
  */
 export class UI {
+  declare private readonly __UI: never
+  /** 替换单个控件的逐帧更新，时间间隔以秒为单位。 */
+  public static SetUpdateCallback(widget: MakerRuntimeWidget, update: (dt: number) => void): void {
+    const target: WidgetCallbacks = widget
+    target.Update = (dt): void => {
+      update(dt)
+    }
+  }
+  /**
+   * 替换单个控件的默认绘制。每次绘制时传入当前 NanoVG 上下文，子控件仍由引擎绘制。
+   * @need implementation: impl-sdk-option-boundary
+   */
+  public static SetRenderCallback(
+    widget: MakerRuntimeWidget,
+    draw: (context: NVGContextWrapper) => void,
+  ): void {
+    const target: WidgetCallbacks = widget
+    target.Render = (context): void => {
+      draw(NVGContextWrapper.wrap(context))
+    }
+  }
+  /** 替换子控件绘制。可在回调内设置裁剪或变换，再调用 renderChildren 按引擎顺序绘制子树。 */
+  public static SetCustomRenderChildrenCallback(
+    widget: MakerRuntimeWidget,
+    draw: (context: NVGContextWrapper, renderChildren: () => void) => void,
+  ): void {
+    const target: WidgetCallbacks = widget
+    target.CustomRenderChildren = (context, render): void => {
+      draw(NVGContextWrapper.wrap(context), (): void => {
+        for (const child of widget.GetRenderChildren()) render(child, context)
+      })
+    }
+  }
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): EngineObject {
     return EngineObject.wrap(this.native)
@@ -1212,6 +1256,7 @@ export class UI {
  * @need implementation: impl-sdk-return-contract
  */
 export class BorderImage {
+  declare private readonly __BorderImage: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): UIElement {
     return UIElement.wrap(this.native)
@@ -1473,6 +1518,7 @@ export class BorderImage {
  * @need implementation: impl-sdk-return-contract
  */
 export class Button {
+  declare private readonly __Button: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): BorderImage {
     return BorderImage.wrap(this.native)
@@ -1720,6 +1766,7 @@ export class Button {
  * @need implementation: impl-sdk-return-contract
  */
 export class CheckBox {
+  declare private readonly __CheckBox: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): BorderImage {
     return BorderImage.wrap(this.native)
@@ -1813,6 +1860,7 @@ export class CheckBox {
  * @need implementation: impl-sdk-return-contract
  */
 export class Cursor {
+  declare private readonly __Cursor: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): BorderImage {
     return BorderImage.wrap(this.native)
@@ -1920,6 +1968,7 @@ export class Cursor {
  * @need implementation: impl-sdk-return-contract
  */
 export class DropDownList {
+  declare private readonly __DropDownList: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): Menu {
     return Menu.wrap(this.native)
@@ -2239,6 +2288,7 @@ export class DropDownList {
  * @need implementation: impl-sdk-return-contract
  */
 export class LineEdit {
+  declare private readonly __LineEdit: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): BorderImage {
     return BorderImage.wrap(this.native)
@@ -2503,6 +2553,7 @@ export class LineEdit {
  * @need implementation: impl-sdk-return-contract
  */
 export class ListView {
+  declare private readonly __ListView: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): Omit<ScrollView, 'IsSelected'> {
     // 子类遮蔽同名成员，仅通过父类封装访问余下的成员。
@@ -3020,6 +3071,7 @@ export class ListView {
  * @need implementation: impl-sdk-return-contract
  */
 export class Menu {
+  declare private readonly __Menu: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): Button {
     return Button.wrap(this.native)
@@ -3179,6 +3231,7 @@ export class Menu {
  * @need implementation: impl-sdk-return-contract
  */
 export class MessageBox {
+  declare private readonly __MessageBox: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): EngineObject {
     return EngineObject.wrap(this.native)
@@ -3316,6 +3369,7 @@ export class MessageBox {
  * @need implementation: impl-sdk-return-contract
  */
 export class ProgressBar {
+  declare private readonly __ProgressBar: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): BorderImage {
     return BorderImage.wrap(this.native)
@@ -3508,6 +3562,7 @@ export class ProgressBar {
  * @need implementation: impl-sdk-return-contract
  */
 export class ScrollBar {
+  declare private readonly __ScrollBar: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): BorderImage {
     return BorderImage.wrap(this.native)
@@ -3730,6 +3785,7 @@ export class ScrollBar {
  * @need implementation: impl-sdk-return-contract
  */
 export class ScrollView {
+  declare private readonly __ScrollView: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): UIElement {
     return UIElement.wrap(this.native)
@@ -4069,6 +4125,7 @@ export class ScrollView {
  * @need implementation: impl-sdk-return-contract
  */
 export class Slider {
+  declare private readonly __Slider: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): BorderImage {
     return BorderImage.wrap(this.native)
@@ -4224,6 +4281,7 @@ export class Slider {
  * @need implementation: impl-sdk-return-contract
  */
 export class ToolTip {
+  declare private readonly __ToolTip: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): UIElement {
     return UIElement.wrap(this.native)
@@ -4289,6 +4347,7 @@ export class ToolTip {
  * @need implementation: impl-sdk-return-contract
  */
 export class View3D {
+  declare private readonly __View3D: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): Window {
     return Window.wrap(this.native)
@@ -4435,6 +4494,7 @@ export class View3D {
  * @need implementation: impl-sdk-return-contract
  */
 export class Window {
+  declare private readonly __Window: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): BorderImage {
     return BorderImage.wrap(this.native)
@@ -4705,6 +4765,7 @@ export class Window {
  * @need implementation: impl-sdk-return-contract
  */
 export class HierarchyContainer {
+  declare private readonly __HierarchyContainer: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): UIElement {
     return UIElement.wrap(this.native)

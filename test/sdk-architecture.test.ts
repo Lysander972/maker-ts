@@ -22,6 +22,7 @@ import assert from 'node:assert/strict'
 import { mkdirSync, readdirSync, writeFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { SdkArchitecture, SdkSource } from './sdk-architecture.ts'
+import { parse, type CallExpression, type FunctionDeclaration } from 'luaparse'
 
 const vendor = MakerVendor.load()
 const request = DevKit.load(vendor)
@@ -1262,6 +1263,136 @@ test('SDK 类型化检查拒绝独立函数、常量和模块内的顶层值', (
   ])
 })
 
+/**
+ * @need verification: ver-sdk-option-boundary
+ */
+test('SDK 扩展按公开成员登记，不能替代底层覆盖或掩盖编译错误', () => {
+  const api =
+    complete +
+    `
+    class Operations {
+      private static scale(n: number) { return n * 2 }
+      static size() { return Operations.scale(width()) }
+      size() { return Operations.size() }
+      get value() { return this.size() }
+      static readonly unit = 1
+    }
+    export { Operations as Layout }
+  `
+  const keys = ['Layout.size', 'Layout#size', 'Layout#get value', 'Layout.unit']
+  const check = (source: string, keys: string[]) =>
+    SdkArchitecture.sample(raw, source, luaTexture, keys)
+  const valid = check(api, keys)
+  assert.deepEqual(valid.issues, [])
+  assert.deepEqual(valid.extensions, [...keys].sort())
+  const invalid = check(api, ['Layout.size', 'Layout.size', 'Operations#size', 'Layout.*'])
+  assert.ok(invalid.issues.includes('重复登记的 SDK 扩展 Layout.size'))
+  assert.ok(invalid.issues.includes('失效的 SDK 扩展 Operations#size'))
+  assert.ok(invalid.issues.includes('失效的 SDK 扩展 Layout.*'))
+  for (const key of keys.slice(1))
+    assert.ok(
+      invalid.issues.some((issue) => issue.startsWith('未登记的 SDK 扩展 ' + key + ' ')),
+      key,
+    )
+  const missing = check(api.replace('return texture.width', 'return 0'), keys)
+  assert.deepEqual(
+    missing.missing.map((item) => item.name),
+    ['Texture.width'],
+  )
+  const duplicate = check(
+    api.replace('return Operations.scale(width())', 'return texture.width'),
+    keys,
+  )
+  assert.equal(duplicate.redundant.length, 1)
+  assert.ok(duplicate.issues.includes('失效的 SDK 扩展 Layout.size'))
+  const broken = check(api.replace('Operations.scale(width())', 'Operations.unknown()'), keys)
+  assert.ok(broken.issues.some((issue) => issue.includes('unknown')))
+})
+
+/**
+ * UI.lua 从根控件进入树遍历。收集遍历函数内以控件为接收者的独立方法调用，
+ * 读取布局、可见性等表达式不属于生命周期回调。
+ * @need verification: ver-sdk-option-boundary
+ */
+function widgetCallbacks(source: string): string[] {
+  const roots = new Set<FunctionDeclaration>()
+  const scopes: Map<string, FunctionDeclaration>[] = []
+  const calls: CallExpression[] = []
+  parse(source, {
+    luaVersion: '5.3',
+    locations: true,
+    scope: true,
+    onCreateScope() {
+      scopes.push(new Map())
+    },
+    onDestroyScope() {
+      scopes.pop()
+    },
+    onCreateNode(node) {
+      if (
+        node.type === 'FunctionDeclaration' &&
+        node.isLocal &&
+        node.identifier?.type === 'Identifier'
+      )
+        scopes.at(-1)!.set(node.identifier.name, node)
+      if (node.type !== 'CallStatement' || node.expression.type !== 'CallExpression') return
+      const call = node.expression
+      const first = call.arguments[0]
+      if (
+        call.base.type === 'Identifier' &&
+        first?.type === 'Identifier' &&
+        first.name === 'root_'
+      ) {
+        const name = call.base.name
+        const fn = scopes.findLast((scope) => scope.has(name))?.get(name)
+        if (fn) roots.add(fn)
+      }
+      if (call.base.type === 'MemberExpression' && call.base.indexer === ':') calls.push(call)
+    },
+  })
+  const methods = new Set<string>()
+  for (const fn of roots) {
+    const widget = fn.parameters[0]
+    assert.ok(widget?.type === 'Identifier')
+    for (const call of calls) {
+      if (call.loc!.start.line < fn.loc!.start.line || call.loc!.end.line > fn.loc!.end.line)
+        continue
+      if (
+        call.base.type === 'MemberExpression' &&
+        call.base.base.type === 'Identifier' &&
+        call.base.base.name === widget.name
+      )
+        methods.add('UI.Set' + call.base.identifier.name + 'Callback')
+    }
+  }
+  assert.ok(methods.size > 0, '未识别到 UI 根控件的逐帧调用')
+  return [...methods].sort()
+}
+
+/**
+ * @need verification: ver-sdk-option-boundary
+ */
+test('控件树按实际作用域识别新增回调，区分同名局部函数与普通取值', () => {
+  assert.deepEqual(
+    widgetCallbacks(`
+    function first()
+      local function visit(item) item:Draw(context) end
+      visit(other)
+    end
+    function second()
+      local function visit(item)
+        if item:IsVisible() then item:Animate(dt) end
+      end
+      visit(root_)
+    end
+  `),
+    ['UI.SetAnimateCallback'],
+  )
+})
+
+/**
+ * @need verification: ver-sdk-option-boundary
+ */
 test('SDK 公开入口只导出手写 ESM，所有平台签名都有实现', (t) => {
   const report = SdkArchitecture.inspect(facts.entries, kit.declarations)
   for (const [name, docs] of Object.entries(report.documentation)) {
@@ -1269,6 +1400,10 @@ test('SDK 公开入口只导出手写 ESM，所有平台签名都有实现', (t)
   }
   const file = '_build/sdk/coverage.json'
   t.diagnostic('SDK coverage ' + JSON.stringify(report, null, 2))
+  t.diagnostic('已核对 SDK 扩展 ' + report.extensions.length)
+  const hooks = widgetCallbacks(kit.files.get('urhox-libs/UI/Core/UI.lua')!)
+  for (const hook of hooks)
+    assert.ok(report.extensions.includes(hook), '控件树缺少公开回调 ' + hook)
   const summary = [
     'SDK 覆盖 ' +
       report.covered +

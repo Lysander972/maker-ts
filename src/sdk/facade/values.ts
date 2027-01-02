@@ -10,6 +10,7 @@ import * as Raw from 'maker/internal'
  */
 
 export class AnimationKeyFrameValue {
+  declare private readonly __AnimationKeyFrameValue: never
   /** @internal */
   public readonly native: Raw.AnimationKeyFrame
   private constructor(value: Raw.AnimationKeyFrame) {
@@ -59,6 +60,7 @@ export class AnimationKeyFrameValue {
  */
 
 export class AttributeInfoValue {
+  declare private readonly __AttributeInfoValue: never
   /** @internal */
   public readonly native: Raw.AttributeInfo
   private constructor(value: Raw.AttributeInfo) {
@@ -89,6 +91,7 @@ export class AttributeInfoValue {
  */
 
 export class BillboardValue {
+  declare private readonly __BillboardValue: never
   /** @internal */
   public readonly native: Raw.Billboard
   private constructor(value: Raw.Billboard) {
@@ -135,6 +138,7 @@ export class BillboardValue {
  */
 
 export class RemoteEventValue {
+  declare private readonly __RemoteEventValue: never
   /** @internal */
   public readonly native: Raw.RemoteEvent
   private constructor(value: Raw.RemoteEvent) {
@@ -184,6 +188,7 @@ export class RemoteEventValue {
  */
 
 export class CustomGeometryVertexValue {
+  declare private readonly __CustomGeometryVertexValue: never
   /** @internal */
   public readonly native: Raw.CustomGeometryVertex
   private constructor(value: Raw.CustomGeometryVertex) {
@@ -222,6 +227,7 @@ export class CustomGeometryVertexValue {
  */
 
 export class FileSelectorEntryValue {
+  declare private readonly __FileSelectorEntryValue: never
   /** @internal */
   public readonly native: Raw.FileSelectorEntry
   private constructor(value: Raw.FileSelectorEntry) {
@@ -253,6 +259,7 @@ export class FileSelectorEntryValue {
  */
 
 export class ModelMorphValue {
+  declare private readonly __ModelMorphValue: never
   /** @internal */
   public readonly native: Raw.ModelMorph
   private constructor(value: Raw.ModelMorph) {
@@ -279,6 +286,7 @@ export class ModelMorphValue {
  */
 
 export class NVGglyphPositionValue {
+  declare private readonly __NVGglyphPositionValue: never
   /** @internal */
   public readonly native: Raw.NVGglyphPosition
   private constructor(value: Raw.NVGglyphPosition) {
@@ -318,6 +326,7 @@ export class NVGglyphPositionValue {
  */
 
 export class NVGtextRowValue {
+  declare private readonly __NVGtextRowValue: never
   /** @internal */
   public readonly native: Raw.NVGtextRow
   private constructor(value: Raw.NVGtextRow) {
@@ -379,6 +388,7 @@ export class NVGtextRowValue {
  */
 
 export class NavigationGeometryInfoValue {
+  declare private readonly __NavigationGeometryInfoValue: never
   /** @internal */
   public readonly native: Raw.NavigationGeometryInfo
   private constructor(value: Raw.NavigationGeometryInfo) {
@@ -428,6 +438,7 @@ export class NavigationGeometryInfoValue {
  */
 
 export class PackageEntryValue {
+  declare private readonly __PackageEntryValue: never
   /** @internal */
   public readonly native: Raw.PackageEntry
   private constructor(value: Raw.PackageEntry) {
@@ -458,6 +469,7 @@ export class PackageEntryValue {
  */
 
 export class CrowdObstacleAvoidanceParamsValue {
+  declare private readonly __CrowdObstacleAvoidanceParamsValue: never
   /** @internal */
   public readonly native: Raw.CrowdObstacleAvoidanceParams
   private constructor(value: Raw.CrowdObstacleAvoidanceParams) {
@@ -543,6 +555,7 @@ export class CrowdObstacleAvoidanceParamsValue {
  */
 
 export class JSONObjectValue {
+  declare private readonly __JSONObjectValue: never
   /** @internal */
   public readonly native: Raw.JSONObject
   private constructor(value: Raw.JSONObject) {
@@ -566,6 +579,7 @@ export class JSONObjectValue {
  */
 
 export class JSONArrayValue {
+  declare private readonly __JSONArrayValue: never
   /** @internal */
   public readonly native: Raw.JSONArray
   private constructor(value: Raw.JSONArray) {
@@ -589,6 +603,7 @@ export class JSONArrayValue {
  */
 
 export class LuaFileValue {
+  declare private readonly __LuaFileValue: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): ApiResources.Resource {
     return ApiResources.Resource.wrap(this.native)
@@ -620,6 +635,7 @@ export class LuaFileValue {
  */
 
 export class SceneResolverValue {
+  declare private readonly __SceneResolverValue: never
   /** @internal */
   public readonly native: Raw.SceneResolver
   private constructor(value: Raw.SceneResolver) {

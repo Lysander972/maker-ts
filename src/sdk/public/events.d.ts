@@ -11,6 +11,7 @@ import { Connection, DbConnection } from './services.js';
  * @need implementation: impl-sdk-return-contract
  */
 export declare class View {
+    private readonly __View;
     private constructor();
     /** 判断两者是否引用同一引擎对象。 */
     equals(other: View): boolean;
@@ -22,6 +23,7 @@ export declare class View {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class SDL_Event {
+    private readonly __SDL_Event;
     private constructor();
     /** 判断两者是否引用同一引擎对象。 */
     equals(other: SDL_Event): boolean;

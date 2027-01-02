@@ -8,6 +8,7 @@ import { Camera, Scene, Zone, type CustomGeometry } from './scene.js';
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Renderer {
+    private readonly __Renderer;
     private constructor();
     /** The Renderer number of viewports. */
     get numViewports(): number;
@@ -476,6 +477,7 @@ export declare class Renderer {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Viewport {
+    private readonly __Viewport;
     private constructor();
     /** 所属场景。 */
     get scene(): Scene;
@@ -571,6 +573,7 @@ export declare class Viewport {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class RenderSurface {
+    private readonly __RenderSurface;
     private constructor();
     /** The RenderSurface parent texture. */
     get parentTexture(): Texture;
@@ -647,6 +650,7 @@ export declare class RenderSurface {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ProceduralGeometry {
+    private readonly __ProceduralGeometry;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): RefCounted;
     private constructor();
@@ -940,6 +944,7 @@ export declare class ProceduralGeometry {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ComputeBuffer {
+    private readonly __ComputeBuffer;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): EngineObject;
     private constructor();
@@ -973,6 +978,7 @@ export declare class ComputeBuffer {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ComputeDispatch {
+    private readonly __ComputeDispatch;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): EngineObject;
     private constructor();
@@ -1025,6 +1031,7 @@ export declare class ComputeDispatch {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ComputeReadback {
+    private readonly __ComputeReadback;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): EngineObject;
     private constructor();
@@ -1043,6 +1050,7 @@ export declare class ComputeReadback {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class EnvironmentBakeCache {
+    private readonly __EnvironmentBakeCache;
     private constructor();
     /** Whether gpu bake is enabled for EnvironmentBakeCache. */
     get gpuBakeEnabled(): boolean;
@@ -1070,6 +1078,7 @@ export declare class EnvironmentBakeCache {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class SpineInstance {
+    private readonly __SpineInstance;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): EngineObject;
     private constructor();
@@ -1173,6 +1182,7 @@ export declare class SpineInstance {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class SpineBone {
+    private readonly __SpineBone;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): RefCounted;
     private constructor();
@@ -1227,6 +1237,7 @@ export declare class SpineBone {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class SpineSlot {
+    private readonly __SpineSlot;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): RefCounted;
     private constructor();
@@ -1255,6 +1266,7 @@ export declare class SpineSlot {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class VideoPlayer {
+    private readonly __VideoPlayer;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): EngineObject;
     private constructor();
@@ -1361,6 +1373,7 @@ export declare class VideoPlayer {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class NoiseColorOptions {
+    private readonly __NoiseColorOptions;
     /** Set NoiseColorOptions scale. */
     setScale(value: number): this;
     /** Set NoiseColorOptions scale vector. */
@@ -1378,6 +1391,7 @@ export declare class NoiseColorOptions {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class GradientColorOptions {
+    private readonly __GradientColorOptions;
     /** Set GradientColorOptions axis. */
     setAxis(value: Vector3): this;
     /** Set GradientColorOptions from. */
@@ -1395,6 +1409,7 @@ export declare class GradientColorOptions {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class GrimeOptions {
+    private readonly __GrimeOptions;
     /** Set GrimeOptions strength. */
     setStrength(value: number): this;
     /** Set GrimeOptions seed. */
@@ -1422,6 +1437,7 @@ export declare class GrimeOptions {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ComputeShaderValue {
+    private readonly __ComputeShaderValue;
     private constructor();
     /** 构造数值类型的值。 */
     static number(value: number): ComputeShaderValue;

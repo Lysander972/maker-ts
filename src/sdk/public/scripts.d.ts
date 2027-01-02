@@ -16,6 +16,7 @@ export declare class EventHandler {
 }
 /** 查询当前引擎上下文和事件发送者。 */
 export declare class Context {
+    private readonly __Context;
     private constructor();
     /** 返回引擎注册的类型名称。 */
     GetTypeName(name: string): string;

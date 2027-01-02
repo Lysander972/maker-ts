@@ -9,6 +9,7 @@ import { BorderImage, LineEdit, Button, Window, ListView, DropDownList } from '.
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Time {
+    private readonly __Time;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): EngineObject;
     private constructor();
@@ -51,6 +52,7 @@ export declare class Time {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Log {
+    private readonly __Log;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): EngineObject;
     private constructor();
@@ -99,6 +101,7 @@ export declare class Log {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Input {
+    private readonly __Input;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): EngineObject;
     private constructor();
@@ -309,6 +312,7 @@ export declare class Input {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class TouchState {
+    private readonly __TouchState;
     private constructor();
     /** The TouchState touch ID. */
     get touchID(): number;
@@ -331,6 +335,7 @@ export declare class TouchState {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class JoystickState {
+    private readonly __JoystickState;
     private constructor();
     /** 对象名称。 */
     get name(): string;
@@ -367,6 +372,7 @@ export declare class JoystickState {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Graphics {
+    private readonly __Graphics;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): EngineObject;
     private constructor();
@@ -664,6 +670,7 @@ export declare class Graphics {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Engine {
+    private readonly __Engine;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): EngineObject;
     private constructor();
@@ -756,6 +763,7 @@ export declare class Engine {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Localization {
+    private readonly __Localization;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): EngineObject;
     private constructor();
@@ -812,6 +820,7 @@ export declare class Localization {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Network {
+    private readonly __Network;
     private constructor();
     /** The Network update fps. */
     get updateFps(): number;
@@ -1016,6 +1025,7 @@ export declare class Network {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Console {
+    private readonly __Console;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): EngineObject;
     private constructor();
@@ -1122,6 +1132,7 @@ export declare class Console {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ServerCloud {
+    private readonly __ServerCloud;
     private constructor();
     /** 当前地图名称 */
     get mapName(): string;
@@ -1261,6 +1272,7 @@ export declare class ServerCloud {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ServerCloudCommit {
+    private readonly __ServerCloudCommit;
     private constructor();
     /**
      * 设置整数云变量
@@ -1387,6 +1399,7 @@ export declare class ServerCloudCommit {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ServerCloudBatchGet {
+    private readonly __ServerCloudBatchGet;
     private constructor();
     /**
      * 添加查询玩家（多玩家模式）
@@ -1415,6 +1428,7 @@ export declare class ServerCloudBatchGet {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ServerCloudBatchSet {
+    private readonly __ServerCloudBatchSet;
     private constructor();
     /**
      * 设置整数值
@@ -1452,6 +1466,7 @@ export declare class ServerCloudBatchSet {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ClientCloud {
+    private readonly __ClientCloud;
     private constructor();
     /** 当前用户 ID */
     get userId(): number;
@@ -1537,6 +1552,7 @@ export declare class ClientCloud {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ClientCloudBatchGet {
+    private readonly __ClientCloudBatchGet;
     private constructor();
     /**
      * 选择ClientCloudBatchGet 的指定键值。
@@ -1552,6 +1568,7 @@ export declare class ClientCloudBatchGet {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ClientCloudBatchSet {
+    private readonly __ClientCloudBatchSet;
     private constructor();
     /**
      * 设置整数值 (写入到 iscores 表，可参与排行榜排序)
@@ -1589,6 +1606,7 @@ export declare class ClientCloudBatchSet {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ServerCloudMoney {
+    private readonly __ServerCloudMoney;
     private constructor();
     /**
      * 增加货币
@@ -1619,6 +1637,7 @@ export declare class ServerCloudMoney {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ServerCloudList {
+    private readonly __ServerCloudList;
     private constructor();
     /**
      * 查询列表
@@ -1670,6 +1689,7 @@ export declare class ServerCloudList {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ServerCloudItem {
+    private readonly __ServerCloudItem;
     private constructor();
     /**
      * 查询道具
@@ -1706,6 +1726,7 @@ export declare class ServerCloudItem {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ServerCloudQuota {
+    private readonly __ServerCloudQuota;
     private constructor();
     /**
      * 查询配额计数器
@@ -1738,6 +1759,7 @@ export declare class ServerCloudQuota {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ServerCloudMessage {
+    private readonly __ServerCloudMessage;
     private constructor();
     /**
      * 发送消息
@@ -1773,6 +1795,7 @@ export declare class ServerCloudMessage {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Connection {
+    private readonly __Connection;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): EngineObject;
     private constructor();
@@ -1931,6 +1954,7 @@ export declare class Connection {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Controls {
+    private readonly __Controls;
     private constructor();
     /** The Controls buttons. */
     get buttons(): number;
@@ -1959,6 +1983,7 @@ export declare class Controls {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Database {
+    private readonly __Database;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): EngineObject;
     private constructor();
@@ -1989,6 +2014,7 @@ export declare class Database {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class DbConnection {
+    private readonly __DbConnection;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): EngineObject;
     private constructor();
@@ -2011,6 +2037,7 @@ export declare class DbConnection {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class DbResult {
+    private readonly __DbResult;
     private constructor();
     /** The DbResult number of columns. */
     get numColumns(): number;
@@ -2031,6 +2058,7 @@ export declare class DbResult {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class DebugHud {
+    private readonly __DebugHud;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): EngineObject;
     private constructor();
@@ -2111,6 +2139,7 @@ export declare class DebugHud {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class DownloadManager {
+    private readonly __DownloadManager;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): EngineObject;
     private constructor();
@@ -2218,6 +2247,7 @@ export declare class DownloadManager {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class DownloadTask {
+    private readonly __DownloadTask;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): RefCounted;
     private constructor();
@@ -2240,6 +2270,7 @@ export declare class DownloadTask {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class FileSelector {
+    private readonly __FileSelector;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): EngineObject;
     private constructor();
@@ -2344,6 +2375,7 @@ export declare class FileSelector {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class HttpClient {
+    private readonly __HttpClient;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): RefCounted;
     private constructor();
@@ -2378,6 +2410,7 @@ export declare class HttpClient {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class HttpManager {
+    private readonly __HttpManager;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): EngineObject;
     private constructor();
@@ -2400,6 +2433,7 @@ export declare class HttpManager {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class HttpRequest {
+    private readonly __HttpRequest;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): RefCounted;
     private constructor();
@@ -2512,6 +2546,7 @@ export declare class HttpRequest {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class HttpResponse {
+    private readonly __HttpResponse;
     private constructor();
     /** 状态码 (等同于 GetStatusCode()) */
     get statusCode(): number;
@@ -2550,6 +2585,7 @@ export declare class HttpResponse {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class NamedPipe {
+    private readonly __NamedPipe;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): EngineObject;
     private constructor();
@@ -2742,6 +2778,7 @@ export declare class NamedPipe {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class RuntimeDebugger {
+    private readonly __RuntimeDebugger;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): EngineObject;
     private constructor();
@@ -2786,6 +2823,7 @@ export declare class RuntimeDebugger {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class FontManager {
+    private readonly __FontManager;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): EngineObject;
     private constructor();
@@ -2798,6 +2836,7 @@ export declare class FontManager {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class CloudTarget {
+    private readonly __CloudTarget;
     private constructor();
     /** 按玩家编号选择个人云存档。 */
     static player(playerId: number): CloudTarget;
@@ -2845,6 +2884,7 @@ export interface LoadListener {
  * @need implementation: impl-sdk-probe
  */
 export declare class CloudValue {
+    private readonly __CloudValue;
     private readonly elements?;
     private readonly fields?;
     private constructor();
@@ -2890,6 +2930,7 @@ export interface CloudListener {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ScoreValue {
+    private readonly __ScoreValue;
     /** 将计分值作为 CloudValue 读取。 */
     read(): CloudValue;
     private constructor();

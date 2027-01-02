@@ -9,6 +9,7 @@ import * as Widgets from './widgets.js';
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ParameterContext {
+    private readonly __ParameterContext;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): EngineObject;
     private constructor();

@@ -728,6 +728,7 @@ class EventReaders {
  * @need implementation: impl-sdk-return-contract
  */
 export class View {
+  declare private readonly __View: never
   /** @internal */
   public readonly native: Raw.View
   private constructor(value: Raw.View) {
@@ -750,6 +751,7 @@ export class View {
  * @need implementation: impl-sdk-return-contract
  */
 export class SDL_Event {
+  declare private readonly __SDL_Event: never
   /** @internal */
   public readonly native: Raw.SDL_Event
   private constructor(value: Raw.SDL_Event) {

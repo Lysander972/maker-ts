@@ -412,6 +412,18 @@ export class LuaAnnotations implements lua.Plugin {
       )
       .mapOr<string[]>([], (text: string): string[] => text.split(','))
     this.bindingArguments(node, call.params, original)
+    // 回调包装复制表后，EmmyLua 只能推断出 table。保留 TypeScript 解析到的原生参数类型。
+    if (this.stack.isSome()) {
+      for (const param of call.params) {
+        const input: Option<ts.Type> = Option.fromUndefined(
+          this.stack.value.handlerTables.get(param),
+        )
+        if (input.isNone()) continue
+        const symbol: Option<ts.Symbol> = Option.fromUndefined(input.value.getSymbol())
+        if (symbol.isSome() && this.nativeInterface(symbol.value))
+          this.results.set(param, symbol.value.name)
+      }
+    }
     if (
       lua.isMethodCallExpression(call) &&
       ts.isMethodSignature(method) &&

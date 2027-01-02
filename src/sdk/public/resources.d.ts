@@ -6,6 +6,7 @@ import { Option } from 'static-oop-for-aot';
  * @need implementation: impl-sdk-return-contract
  */
 export declare class RefCounted {
+    private readonly __RefCounted;
     private constructor();
     /**
      * Manually delete the C++ object (tolua++ method)
@@ -19,6 +20,7 @@ export declare class RefCounted {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class EngineObject {
+    private readonly __EngineObject;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): RefCounted;
     private constructor();
@@ -53,6 +55,7 @@ export declare class EngineObject {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Serializable {
+    private readonly __Serializable;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): EngineObject;
     private constructor();
@@ -91,6 +94,7 @@ export declare class Serializable {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Animatable {
+    private readonly __Animatable;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): Serializable;
     private constructor();
@@ -139,6 +143,7 @@ export declare class Animatable {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class KawaiiPhysicsCollisionLimitBaseValue {
+    private readonly __KawaiiPhysicsCollisionLimitBaseValue;
     private constructor();
     /** 驱动碰撞限制的骨骼，序列化字段为 Driving Bone。 */
     get drivingBone(): string;
@@ -155,6 +160,7 @@ export declare class KawaiiPhysicsCollisionLimitBaseValue {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class File {
+    private readonly __File;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): EngineObject;
     private constructor();
@@ -425,6 +431,7 @@ export interface ResInfo {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ResourceCache {
+    private readonly __ResourceCache;
     private constructor();
     /** The ResourceCache total memory use. */
     get totalMemoryUse(): number;
@@ -607,6 +614,7 @@ export declare class ResourceCache {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Resource {
+    private readonly __Resource;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): EngineObject;
     private constructor();
@@ -637,6 +645,7 @@ export declare class Resource {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Texture {
+    private readonly __Texture;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): ResourceWithMetadata;
     private constructor();
@@ -772,6 +781,7 @@ export declare class Texture {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Texture2D {
+    private readonly __Texture2D;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): Texture;
     private constructor();
@@ -804,6 +814,7 @@ export declare class Texture2D {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Image {
+    private readonly __Image;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): Resource;
     private constructor();
@@ -914,6 +925,7 @@ export declare class Image {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Audio {
+    private readonly __Audio;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): EngineObject;
     private constructor();
@@ -1017,6 +1029,7 @@ export declare class Audio {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class AudioEffect {
+    private readonly __AudioEffect;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): RefCounted;
     private constructor();
@@ -1042,6 +1055,7 @@ export declare class AudioEffect {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Sound {
+    private readonly __Sound;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): ResourceWithMetadata;
     private static readonly objects;
@@ -1135,6 +1149,7 @@ export declare class Sound {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class FileSystem {
+    private readonly __FileSystem;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): EngineObject;
     private constructor();
@@ -1199,6 +1214,7 @@ export declare class FileSystem {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Material {
+    private readonly __Material;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): Resource;
     private constructor();
@@ -1378,6 +1394,7 @@ export declare class Material {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Model {
+    private readonly __Model;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): ResourceWithMetadata;
     private constructor();
@@ -1444,6 +1461,7 @@ export declare class Model {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Animation {
+    private readonly __Animation;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): ResourceWithMetadata;
     private constructor();
@@ -1508,6 +1526,7 @@ export declare class Animation {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class TextureCube {
+    private readonly __TextureCube;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): Texture;
     private constructor();
@@ -1528,6 +1547,7 @@ export declare class TextureCube {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class XMLFile {
+    private readonly __XMLFile;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): Omit<Resource, 'Save' | 'SaveBySerializer'>;
     private constructor();
@@ -1558,6 +1578,7 @@ export declare class XMLFile {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class JSONFile {
+    private readonly __JSONFile;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): Omit<Resource, 'Save' | 'SaveBySerializer'>;
     private constructor();
@@ -1580,6 +1601,7 @@ export declare class JSONFile {
  * @need implementation: impl-sdk-return-contract
  */
 export declare abstract class ReadonlyJSONValue {
+    private readonly __ReadonlyJSONValue;
     /** The JSONValue EMPTY. */
     get EMPTY(): ReadonlyJSONValue;
     /** 是否表示空值。 */
@@ -1637,6 +1659,7 @@ export declare abstract class ReadonlyJSONValue {
 }
 /** 可修改的 JSON 值。以只读引用为参数创建独立的可写副本。 */
 export declare class JSONValue extends ReadonlyJSONValue {
+    private readonly __JSONValue;
     private constructor();
     /** Set JSONValue bool. */
     SetBool(value: boolean): void;
@@ -1697,6 +1720,7 @@ export declare class JSONValue extends ReadonlyJSONValue {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class VectorBuffer {
+    private readonly __VectorBuffer;
     private constructor();
     /** 对象名称。 */
     get name(): string;
@@ -1984,6 +2008,7 @@ interface ResourceTypes {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class AnimationSet2D {
+    private readonly __AnimationSet2D;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): Resource;
     private constructor();
@@ -2000,6 +2025,7 @@ export declare class AnimationSet2D {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class BlendSpaceResource {
+    private readonly __BlendSpaceResource;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): Resource;
     private constructor();
@@ -2012,6 +2038,7 @@ export declare class BlendSpaceResource {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class CPUTexture {
+    private readonly __CPUTexture;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): Resource;
     private constructor();
@@ -2046,6 +2073,7 @@ export declare class CPUTexture {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class CascadeParticleSystem {
+    private readonly __CascadeParticleSystem;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): Resource;
     private constructor();
@@ -2058,6 +2086,7 @@ export declare class CascadeParticleSystem {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ColorLUT {
+    private readonly __ColorLUT;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): Resource;
     private constructor();
@@ -2090,6 +2119,7 @@ export declare class ColorLUT {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Font {
+    private readonly __Font;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): Resource;
     private constructor();
@@ -2124,6 +2154,7 @@ export declare class Font {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ObjectAnimation {
+    private readonly __ObjectAnimation;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): Resource;
     private constructor();
@@ -2150,6 +2181,7 @@ export declare class ObjectAnimation {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ParticleEffect {
+    private readonly __ParticleEffect;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): Resource;
     private constructor();
@@ -2446,6 +2478,7 @@ export declare class ParticleEffect {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ParticleEffect2D {
+    private readonly __ParticleEffect2D;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): Resource;
     private constructor();
@@ -2458,6 +2491,7 @@ export declare class ParticleEffect2D {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class PrefabResource {
+    private readonly __PrefabResource;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): Resource;
     private constructor();
@@ -2472,6 +2506,7 @@ export declare class PrefabResource {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ResourceWithMetadata {
+    private readonly __ResourceWithMetadata;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): Resource;
     private constructor();
@@ -2492,6 +2527,7 @@ export declare class ResourceWithMetadata {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Sprite2D {
+    private readonly __Sprite2D;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): Resource;
     private constructor();
@@ -2550,6 +2586,7 @@ export declare class Sprite2D {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class SpriteSheet2D {
+    private readonly __SpriteSheet2D;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): Resource;
     private constructor();
@@ -2574,6 +2611,7 @@ export declare class SpriteSheet2D {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class SurfaceShader {
+    private readonly __SurfaceShader;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): Resource;
     private constructor();
@@ -2584,6 +2622,7 @@ export declare class SurfaceShader {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class SvgResource {
+    private readonly __SvgResource;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): Resource;
     private constructor();
@@ -2594,6 +2633,7 @@ export declare class SvgResource {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Technique {
+    private readonly __Technique;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): Resource;
     private constructor();
@@ -2636,6 +2676,7 @@ export declare class Technique {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Texture2DArray {
+    private readonly __Texture2DArray;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): Texture;
     private constructor();
@@ -2666,6 +2707,7 @@ export declare class Texture2DArray {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Texture3D {
+    private readonly __Texture3D;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): Texture;
     private constructor();
@@ -2684,6 +2726,7 @@ export declare class Texture3D {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class TmxFile2D {
+    private readonly __TmxFile2D;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): Resource;
     private constructor();
@@ -2700,6 +2743,7 @@ export declare class TmxFile2D {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ValueAnimation {
+    private readonly __ValueAnimation;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): Resource;
     private constructor();
@@ -2744,6 +2788,7 @@ export declare class ValueAnimation {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class VideoTexture {
+    private readonly __VideoTexture;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): Texture2D;
     private constructor();
@@ -2770,6 +2815,7 @@ export declare class VideoTexture {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class VoxelModel {
+    private readonly __VoxelModel;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): Resource;
     private constructor();
@@ -2794,6 +2840,7 @@ export declare class VoxelModel {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class AnimationTrack {
+    private readonly __AnimationTrack;
     private constructor();
     /** 对象名称。 */
     get name(): string;
@@ -2816,6 +2863,7 @@ export declare class AnimationTrack {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class AnimationTriggerPoint {
+    private readonly __AnimationTriggerPoint;
     private constructor();
     /** 时间值。 */
     get time(): number;
@@ -2832,6 +2880,7 @@ export declare class AnimationTriggerPoint {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class AnimationControl {
+    private readonly __AnimationControl;
     private constructor();
     /** 对象名称。 */
     get name(): string;
@@ -2858,6 +2907,7 @@ export declare class AnimationControl {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class RootMotionDelta {
+    private readonly __RootMotionDelta;
     private constructor();
     /** The RootMotionDelta translation. */
     get translation(): Vector3;
@@ -2882,6 +2932,7 @@ export declare class RootMotionDelta {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class AnimationBlendWeight {
+    private readonly __AnimationBlendWeight;
     private constructor();
     /** The AnimationBlendWeight animation path. */
     get animationPath(): string;
@@ -2904,6 +2955,7 @@ export declare class AnimationBlendWeight {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class BlendSpaceBase {
+    private readonly __BlendSpaceBase;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): EngineObject;
     private constructor();
@@ -2920,6 +2972,7 @@ export declare class BlendSpaceBase {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class BlendSpace1D {
+    private readonly __BlendSpace1D;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): BlendSpaceBase;
     private constructor();
@@ -2938,6 +2991,7 @@ export declare class BlendSpace1D {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class BlendSpace2D {
+    private readonly __BlendSpace2D;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): BlendSpaceBase;
     private constructor();
@@ -2962,6 +3016,7 @@ export declare class BlendSpace2D {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class AudioBuffer {
+    private readonly __AudioBuffer;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): RefCounted;
     private constructor();
@@ -3116,6 +3171,7 @@ export declare class AudioBuffer {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class AudioGainEffect {
+    private readonly __AudioGainEffect;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): AudioEffect;
     private constructor();
@@ -3138,6 +3194,7 @@ export declare class AudioGainEffect {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class AudioBiquadEffect {
+    private readonly __AudioBiquadEffect;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): AudioEffect;
     private constructor();
@@ -3176,6 +3233,7 @@ export declare class AudioBiquadEffect {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class AudioCompressorEffect {
+    private readonly __AudioCompressorEffect;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): AudioEffect;
     private constructor();
@@ -3230,6 +3288,7 @@ export declare class AudioCompressorEffect {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class AudioSoftClipEffect {
+    private readonly __AudioSoftClipEffect;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): AudioEffect;
     private constructor();
@@ -3252,6 +3311,7 @@ export declare class AudioSoftClipEffect {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class AudioReverbEffect {
+    private readonly __AudioReverbEffect;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): AudioEffect;
     private constructor();
@@ -3323,6 +3383,7 @@ export declare class AudioReverbEffect {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class BiasParameters {
+    private readonly __BiasParameters;
     private constructor();
     /** The BiasParameters constant bias. */
     get constantBias(): number;
@@ -3345,6 +3406,7 @@ export declare class BiasParameters {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class CascadeParameters {
+    private readonly __CascadeParameters;
     private constructor();
     /** The CascadeParameters fade start. */
     get fadeStart(): number;
@@ -3365,6 +3427,7 @@ export declare class CascadeParameters {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class FocusParameters {
+    private readonly __FocusParameters;
     private constructor();
     /** 是否拥有焦点。 */
     get focus(): boolean;
@@ -3391,6 +3454,7 @@ export declare class FocusParameters {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class FloatCurveKey {
+    private readonly __FloatCurveKey;
     private constructor();
     /** Serialized as "Time". */
     get time(): number;
@@ -3425,6 +3489,7 @@ export declare class FloatCurveKey {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class FloatCurve {
+    private readonly __FloatCurve;
     private constructor();
     /** The FloatCurve number of keys. */
     get numKeys(): number;
@@ -3481,6 +3546,7 @@ export declare class FloatCurve {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Geometry {
+    private readonly __Geometry;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): EngineObject;
     private constructor();
@@ -3551,6 +3617,7 @@ export declare class Geometry {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class VertexElement {
+    private readonly __VertexElement;
     private constructor();
     /** The VertexElement type. */
     get type(): number;
@@ -3577,6 +3644,7 @@ export declare class VertexElement {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class IndexBuffer {
+    private readonly __IndexBuffer;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): EngineObject;
     private constructor();
@@ -3619,6 +3687,7 @@ export declare class IndexBuffer {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class VertexBuffer {
+    private readonly __VertexBuffer;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): EngineObject;
     private constructor();
@@ -3689,6 +3758,7 @@ export declare class VertexBuffer {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class KawaiiPhysicsSettings {
+    private readonly __KawaiiPhysicsSettings;
     private constructor();
     /** Serialized as "Damping". */
     get damping(): number;
@@ -3713,6 +3783,7 @@ export declare class KawaiiPhysicsSettings {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class KawaiiPhysicsRootBoneSetting {
+    private readonly __KawaiiPhysicsRootBoneSetting;
     private constructor();
     /** Serialized as "Root Bone". */
     get rootBone(): string;
@@ -3731,6 +3802,7 @@ export declare class KawaiiPhysicsRootBoneSetting {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class KawaiiPhysicsSphericalLimit {
+    private readonly __KawaiiPhysicsSphericalLimit;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): KawaiiPhysicsCollisionLimitBaseValue;
     private constructor();
@@ -3749,6 +3821,7 @@ export declare class KawaiiPhysicsSphericalLimit {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class KawaiiPhysicsCapsuleLimit {
+    private readonly __KawaiiPhysicsCapsuleLimit;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): KawaiiPhysicsCollisionLimitBaseValue;
     private constructor();
@@ -3767,6 +3840,7 @@ export declare class KawaiiPhysicsCapsuleLimit {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class KawaiiPhysicsBoxLimit {
+    private readonly __KawaiiPhysicsBoxLimit;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): KawaiiPhysicsCollisionLimitBaseValue;
     private constructor();
@@ -3783,6 +3857,7 @@ export declare class KawaiiPhysicsBoxLimit {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class KawaiiPhysicsPlanarLimit {
+    private readonly __KawaiiPhysicsPlanarLimit;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): KawaiiPhysicsCollisionLimitBaseValue;
     private constructor();
@@ -3797,6 +3872,7 @@ export declare class KawaiiPhysicsPlanarLimit {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class KawaiiPhysicsModifyBoneConstraint {
+    private readonly __KawaiiPhysicsModifyBoneConstraint;
     private constructor();
     /** Serialized as "Bone 1". */
     get bone1(): string;
@@ -3819,6 +3895,7 @@ export declare class KawaiiPhysicsModifyBoneConstraint {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class KawaiiPhysicsSyncTargetRoot {
+    private readonly __KawaiiPhysicsSyncTargetRoot;
     private constructor();
     /** Serialized as "Bone". */
     get bone(): string;
@@ -3837,6 +3914,7 @@ export declare class KawaiiPhysicsSyncTargetRoot {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class KawaiiPhysicsSyncBone {
+    private readonly __KawaiiPhysicsSyncBone;
     private constructor();
     /** Serialized as "Bone". */
     get bone(): string;
@@ -3879,6 +3957,7 @@ export declare class KawaiiPhysicsSyncBone {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ColorFrame {
+    private readonly __ColorFrame;
     private constructor();
     /** 绘制颜色。 */
     get color(): Color;
@@ -3905,6 +3984,7 @@ export declare class ColorFrame {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class TextureFrame {
+    private readonly __TextureFrame;
     private constructor();
     /** The TextureFrame uv. */
     get uv(): Rect;
@@ -3921,6 +4001,7 @@ export declare class TextureFrame {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Pass {
+    private readonly __Pass;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): RefCounted;
     private constructor();
@@ -4043,6 +4124,7 @@ export declare class Pass {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class TileMapInfo2D {
+    private readonly __TileMapInfo2D;
     private constructor();
     /** The TileMapInfo2D orientation. */
     get orientation(): number;
@@ -4069,6 +4151,7 @@ export declare class TileMapInfo2D {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class PropertySet2D {
+    private readonly __PropertySet2D;
     private constructor();
     /** Check for property on PropertySet2D. */
     HasProperty(name: string): boolean;
@@ -4081,6 +4164,7 @@ export declare class PropertySet2D {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Tile2D {
+    private readonly __Tile2D;
     private constructor();
     /** The Tile2D gid. */
     get gid(): number;
@@ -4107,6 +4191,7 @@ export declare class Tile2D {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class TileMapObject2D {
+    private readonly __TileMapObject2D;
     private constructor();
     /** The TileMapObject2D object type. */
     get objectType(): number;
@@ -4159,6 +4244,7 @@ export declare class TileMapObject2D {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ResourceRef {
+    private readonly __ResourceRef;
     private constructor();
     /** 对象名称。 */
     get name(): string;
@@ -4203,6 +4289,7 @@ export declare class ResourceRef {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ResourceRefList {
+    private readonly __ResourceRefList;
     private constructor();
     /** 创建使用默认参数的 ResourceRefList。 */
     static construct(): ResourceRefList;
@@ -4225,6 +4312,7 @@ export declare class ResourceRefList {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Variant {
+    private readonly __Variant;
     private constructor();
     /** The Variant type. */
     get type(): number;
@@ -4370,6 +4458,7 @@ export declare class Variant {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class VariantMap {
+    private readonly __VariantMap;
     private constructor();
     /** Setup on VariantMap using typeValue. */
     _Setup(typeValue: string): void;
@@ -4422,6 +4511,7 @@ export declare class VariantMap {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class VoxelGrid {
+    private readonly __VoxelGrid;
     private constructor();
     /** The VoxelGrid dimensions. */
     get dimensions(): IntVector3;
@@ -4460,6 +4550,7 @@ export declare class VoxelGrid {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class VoxelPaletteSlotStats {
+    private readonly __VoxelPaletteSlotStats;
     private constructor();
     /** Slots in the palette atlas (256 with the Legacy layout). */
     get capacity(): number;
@@ -4484,6 +4575,7 @@ export declare class VoxelPaletteSlotStats {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class WaterSurfaceSample {
+    private readonly __WaterSurfaceSample;
     private constructor();
     /** The WaterSurfaceSample status. */
     get status(): number;
@@ -4518,6 +4610,7 @@ export declare class WaterSurfaceSample {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class WaterViewState {
+    private readonly __WaterViewState;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): EngineObject;
     private constructor();
@@ -4555,6 +4648,7 @@ export declare class WaterViewState {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class XMLElement {
+    private readonly __XMLElement;
     private constructor();
     /** The XMLElement EMPTY. */
     get EMPTY(): XMLElement;
@@ -4735,6 +4829,7 @@ export declare class XMLElement {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ToonShadingParams {
+    private readonly __ToonShadingParams;
     private constructor();
     /** The ToonShadingParams shadow HSV. */
     get shadowHSV(): Vector3;
@@ -4773,6 +4868,7 @@ export declare class ToonShadingParams {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class PackageFile {
+    private readonly __PackageFile;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): EngineObject;
     private constructor();
@@ -4823,6 +4919,7 @@ export declare class PackageFile {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class RenderTargetInfo {
+    private readonly __RenderTargetInfo;
     private constructor();
     /** 对象名称。 */
     get name(): string;
@@ -4863,6 +4960,7 @@ export declare class RenderTargetInfo {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class RenderPathCommand {
+    private readonly __RenderPathCommand;
     private constructor();
     /** The RenderPathCommand tag. */
     get tag(): string;
@@ -4961,6 +5059,7 @@ export declare class RenderPathCommand {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class RenderPath {
+    private readonly __RenderPath;
     private constructor();
     /** 创建当前对象的副本。 */
     Clone(): RenderPath;
@@ -5013,6 +5112,7 @@ export declare class RenderPath {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Serializer {
+    private readonly __Serializer;
     private constructor();
     /** 将给定缓冲区的内容写入输出流。 */
     Write(buffer: VectorBuffer): number;
@@ -5107,6 +5207,7 @@ export declare class Serializer {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Deserializer {
+    private readonly __Deserializer;
     private constructor();
     /** 对象名称。 */
     get name(): string;
@@ -5221,6 +5322,7 @@ export declare class Deserializer {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class SvgElement {
+    private readonly __SvgElement;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): RefCounted;
     private constructor();
@@ -5544,6 +5646,7 @@ export declare class SvgElement {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class SvgInstance {
+    private readonly __SvgInstance;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): EngineObject;
     private constructor();
@@ -5620,6 +5723,7 @@ export declare class SvgInstance {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Bone {
+    private readonly __Bone;
     private constructor();
     /** 对象名称。 */
     get name(): string;
@@ -5656,6 +5760,7 @@ export declare class Bone {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Skeleton {
+    private readonly __Skeleton;
     private constructor();
     /** The Skeleton number of bones. */
     get numBones(): number;
@@ -5694,6 +5799,7 @@ export declare class Skeleton {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Spline {
+    private readonly __Spline;
     private constructor();
     /** The Spline interpolation mode. */
     get interpolationMode(): number;
@@ -5732,6 +5838,7 @@ export declare class Spline {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class AudioLevel {
+    private readonly __AudioLevel;
     private constructor();
     /** 用固定数值作为整个时段的电平。 */
     static constant(value: number): AudioLevel;
@@ -5744,6 +5851,7 @@ export declare class AudioLevel {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class GrainOptions {
+    private readonly __GrainOptions;
     /** Set GrainOptions from. */
     setFrom(value: number): this;
     /** Set GrainOptions to. */
@@ -5773,6 +5881,7 @@ export declare class GrainOptions {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class FilterOptions {
+    private readonly __FilterOptions;
     /** Set FilterOptions interval. */
     setInterval(value: number): this;
     /** Set FilterOptions passes. */
@@ -5784,6 +5893,7 @@ export declare class FilterOptions {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class PoleOptions {
+    private readonly __PoleOptions;
     /** Set PoleOptions interval. */
     setInterval(value: number): this;
     /** Set PoleOptions initial. */
@@ -5795,6 +5905,7 @@ export declare class PoleOptions {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class BoneDefinition {
+    private readonly __BoneDefinition;
     /** 以骨骼名创建定义，供 Skeleton.FromBones 构建骨架。 */
     constructor(name: string);
     /** 指定父骨骼的名称。 */

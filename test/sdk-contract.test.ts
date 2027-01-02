@@ -1,5 +1,6 @@
 import { parse, type Expression } from 'luaparse'
 import assert from 'node:assert/strict'
+import * as fc from 'fast-check'
 import { test } from 'node:test'
 import { resolve, relative, basename, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -23,13 +24,17 @@ const url = (file: string) => pathToFileURL(resolve(root, file)).href
 const sourceFile = (file: string, text: string) =>
   ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true)
 
-function compile(inputs: ReadonlyMap<string, string>) {
+function compileContract(inputs: ReadonlyMap<string, string>) {
   const project = new AuthorProject(config, 'sdk-contract')
   for (const [name, text] of inputs) {
     const file = resolve(project.base, 'test', name + '.ts')
     project.virtualSources.set(file, sourceFile(file, text))
   }
-  const result = new TypeScriptToLuaCompiler().compile(config, project)
+  return { project, result: new TypeScriptToLuaCompiler().compile(config, project) }
+}
+
+function compile(inputs: ReadonlyMap<string, string>) {
+  const { project, result } = compileContract(inputs)
   assert.deepEqual(result.diagnostics.slice(0, 15), [])
   return new Map(
     result.files.map((f) => [relative(project.scripts, f.path).replaceAll('\\', '/'), f.contents]),
@@ -165,6 +170,23 @@ function samples() {
   return [...values, ...Array.from({ length: 72 }, () => nested(3))]
 }
 const inputs = samples()
+
+function executeContract(source: string, signal: AbortSignal, onLine: (line: string) => void) {
+  const scripts = compile(new Map([['sdk-contract', source]]))
+  const runtime = new WebEngine(MakerAdapter.load)
+  const files = new Map([...scripts].map(([name, text]) => ['scripts/' + name, Buffer.from(text)]))
+  return runtime.execute(
+    runtime.engineFiles(''),
+    'test/sdk-contract.lua',
+    files,
+    480,
+    800,
+    5,
+    signal,
+    onLine,
+  )
+}
+
 const fixture = `
 ${sourceFile('sdk-contract.test.ts', readFileSync(new URL(import.meta.url), 'utf8'))
   .statements.find((n) => ts.isFunctionDeclaration(n) && n.name?.text === 'semantics')!
@@ -218,11 +240,39 @@ function behavior(){
  src.Play(sound)
  verify(src.GetSound().mapOr(false,v=>v===sound)&&src.sound.mapOr(false,v=>v===sound),'identity')
  verify(Api.Graphics.GetFormat('rgba')===Api.Graphics.GetRGBAFormat(),'format')
+ UI.Init({theme:'default-dark',scale:1})
+ const panel=UI.Panel({width:80,height:60})
+ const child=UI.Label({text:'child'})
+ panel.AddChild(child)
+ Api.UI.SetUpdateCallback(panel,dt=>{if(typeof dt==='number'&&dt>=0)log('panel update')})
+ Api.UI.SetCustomRenderChildrenCallback(panel,(ctx,renderChildren)=>{
+   Api.NanoVG.Save(ctx)
+   log('children begin')
+   renderChildren()
+   log('children end')
+   Api.NanoVG.Restore(ctx)
+ })
+ Api.UI.SetRenderCallback(child,ctx=>{
+   Api.NanoVG.BeginPath(ctx)
+   log('child render')
+ })
+ Api.UI.SetRenderCallback(panel,()=>log('replaced render'))
+ Api.UI.SetRenderCallback(panel,ctx=>{
+   Api.NanoVG.Save(ctx)
+   Api.NanoVG.BeginPath(ctx)
+   Api.NanoVG.Rect(ctx,0,0,80,60)
+   Api.NanoVG.FillColor(ctx,Api.NanoVG.RGB(40,90,160))
+   Api.NanoVG.Fill(ctx)
+   Api.NanoVG.Restore(ctx)
+   log('panel render')
+ })
+ UI.SetRoot(panel)
  log('behavior ok')
 }
 `
 
 const entry = `import * as Api from 'maker'
+import {UI} from 'maker/ui'
 declare const _G:Record<string,unknown>
 function log(text:string){Api.Log.instance.Write(Api.LogLevel.LOG_INFO,'SDK_TEST '+text)}
 function check(label:string,fn:()=>unknown){try{fn();log('ok '+label)}catch(error){log('fail '+label+' '+String(error))}}
@@ -236,25 +286,14 @@ check('behavior',behavior)
 
 /**
  * @need verification: ver-sdk-probe
+ * @need verification: ver-sdk-option-boundary
  */
 test('SDK Runtime 按有效签名执行服务查询', { timeout: 180000 }, async (t) => {
   assert.ok(bindings.length > 0)
-  const scripts = compile(new Map([['sdk-contract', entry]]))
-  const runtime = new WebEngine(MakerAdapter.load)
   const messages: string[] = []
-  const files = new Map([...scripts].map(([name, text]) => ['scripts/' + name, Buffer.from(text)]))
-  const report = await runtime.execute(
-    runtime.engineFiles(''),
-    'test/sdk-contract.lua',
-    files,
-    480,
-    800,
-    5,
-    t.signal,
-    (line) => {
-      if (line.includes(']INFOSDK_TEST ')) messages.push(line.split(']INFOSDK_TEST ')[1]!)
-    },
-  )
+  const report = await executeContract(entry, t.signal, (line) => {
+    if (line.includes(']INFOSDK_TEST ')) messages.push(line.split(']INFOSDK_TEST ')[1]!)
+  })
 
   const failed = messages.filter((s) => s.startsWith('fail '))
   const absent = messages.filter((s) => s.startsWith('absent '))
@@ -313,6 +352,16 @@ test('SDK Runtime 按有效签名执行服务查询', { timeout: 180000 }, async
     [false, 0, '', { x: [] }, null],
   )
   assert.ok(messages.includes('behavior ok'), messages.slice(-6).join('\n'))
+  assert.ok(messages.includes('panel render'), messages.slice(-6).join('\n'))
+  assert.ok(!messages.includes('replaced render'))
+  assert.ok(messages.includes('panel update'), messages.slice(-10).join('\n'))
+  const frame = messages.indexOf('panel render')
+  assert.deepEqual(messages.slice(frame, frame + 4), [
+    'panel render',
+    'children begin',
+    'child render',
+    'children end',
+  ])
   assert.equal(
     messages.filter((line) => line.startsWith('ok ')).length + absent.length,
     calls.length + 1,
@@ -391,6 +440,25 @@ interface CallCase {
   origin: string
   separator: string
 }
+
+function probe(c: CallCase, index: number) {
+  const params = [
+    c.receiver,
+    ...c.names.map((name, k) => (name.startsWith('assets.') ? '' : name + ': ' + c.args[k])),
+  ].filter(Boolean)
+  return (
+    'export function probe' +
+    index +
+    '(' +
+    params.join(',') +
+    '){return ' +
+    c.target +
+    '(' +
+    c.names.join(',') +
+    ')}'
+  )
+}
+
 function generateCalls(layer: string) {
   const calls: CallCase[] = []
 
@@ -567,23 +635,7 @@ function generateCalls(layer: string) {
   }
   const inputs = new Map<string, string>()
   for (let i = 0; i < calls.length; i += batch) {
-    const lines = calls.slice(i, i + batch).map((c, j) => {
-      const params = [
-        c.receiver,
-        ...c.names.map((name, k) => (name.startsWith('assets.') ? '' : name + ': ' + c.args[k])),
-      ].filter(Boolean)
-      return (
-        'export function probe' +
-        (i + j) +
-        '(' +
-        params.join(',') +
-        '){return ' +
-        c.target +
-        '(' +
-        c.names.join(',') +
-        ')}'
-      )
-    })
+    const lines = calls.slice(i, i + batch).map((c, j) => probe(c, i + j))
     inputs.set(
       layer + i,
       "import * as Api from '" +
@@ -676,10 +728,234 @@ test('SDK 第一层和公开层按签名级联转译并检查 Lua', { timeout: 3
   assert.deepEqual(problems.slice(0, 10), [])
 })
 
+const boundarySeed = 0x5d4b
+
 /**
+ * 只通过游戏的公开导入组合构造、传参和回读。通过引擎值、独立计算和控件回调核对结果。
+ * @need verification: ver-sdk-option-boundary
  * @need verification: ver-sdk-probe
  */
-test('逐项核对原始继承图、父类视图和只读引用', (t) => {
+test('公开 SDK 随机组合在 Maker Runtime 中完成读写和绘制', async (t) => {
+  const coordinate = fc.integer({ min: -4096, max: 4096 })
+  const samples = await fc.sample(
+    fc.record({
+      x: coordinate,
+      y: coordinate,
+      z: coordinate,
+      frequency: fc.integer({ min: 20, max: 3500 }),
+      flag: fc.boolean(),
+      text: fc.string({
+        unit: fc.constantFrom('a', '中', '0', ' ', '🚀', '"', '\\'),
+        maxLength: 10,
+      }),
+      size: fc.integer({ min: 1, max: 160 }),
+      nested: fc.boolean(),
+    }),
+    { seed: boundarySeed, numRuns: 192 },
+  )
+  const cases = samples.map((sample, index) => ({
+    ...sample,
+    index,
+    first: 1 - Math.exp((-2 * Math.PI * sample.frequency) / 8000),
+  }))
+  const source = `
+import {AudioBuffer,AudioLevel,CloudTarget,CloudValue,InstanceShaderValue,JsonCodec,Log,LogLevel,NanoVG,Scene,ScoreValue,UI,Vector3,Yoga} from 'maker'
+import {UI as Widgets} from 'maker/ui'
+function log(message:string){Log.instance.Write(LogLevel.LOG_INFO,'BOUNDARY '+message)}
+export class Game {
+ static start(){
+  const rows=${JSON.stringify(cases)}
+  const scene=Scene.create()
+  const parent=scene.CreateChild('parent')
+  const drawable=parent.CreateComponent('StaticModel').base
+  const layout=Yoga.NodeNew()
+  const audio=AudioBuffer.create(8000,0.01)
+  const frequencies=AudioBuffer.create(8000,0.01)
+  for(const row of rows){
+   function check(ok:boolean,label:string){
+     if(!ok) throw new Error('seed=${boundarySeed} case='+row.index+' '+label)
+   }
+   const name='item'+row.index
+   const owner=row.nested?parent:scene
+   const node=owner.CreateChild(name)
+   const point=Vector3.create(row.x,row.y,row.z)
+   node.SetPosition(point)
+   const position=owner.GetChild(name).GetPosition()
+   check(position.x===row.x && position.y===row.y && position.z===row.z,'position')
+   drawable.SetInstanceShaderParameter('offset',InstanceShaderValue.Vector3(point))
+   const offset=drawable.GetInstanceShaderParameter('offset').GetVector3()
+   check(offset.x===row.x && offset.y===row.y && offset.z===row.z,'shader')
+   Yoga.NodeStyleSetWidth(layout,row.size)
+   check(Yoga.NodeStyleGetWidth(layout).value===row.size,'layout')
+   const level=row.flag?AudioLevel.constant(row.frequency):AudioLevel.samples(frequencies.Fill(row.frequency))
+   const sample=audio.Fill(1).OnePole(level).GetSample(0)
+   check(Math.abs(sample-row.first)<0.00001,'audio '+sample+' vs '+row.first)
+   const target=CloudTarget.world(row.size,row.index+1)
+   check(target.playerId.isNone()&&target.ownerId.mapOr(false,id=>id===row.size)&&target.worldId.mapOr(false,id=>id===row.index+1),'target')
+   const values=CloudValue.array([ScoreValue.number(row.x).read(),ScoreValue.text(row.text).read(),CloudValue.flag(row.flag)])
+   const record=ScoreValue.record({values}).read()
+   const copy=JsonCodec.decode(JsonCodec.encode(record)).field('values')
+   check(copy.mapOr(false,list=>
+     list.at(0).flatMap(v=>v.asNumber()).mapOr(false,n=>n===row.x)&&
+     list.at(1).flatMap(v=>v.asText()).mapOr(false,s=>s===row.text)&&
+     list.at(2).flatMap(v=>v.asFlag()).mapOr(false,b=>b===row.flag)&&
+     list.at(3).isNone()),'cloud')
+  }
+  frequencies.Release()
+  audio.Release()
+  Yoga.NodeFree(layout)
+  scene.Clear()
+  Widgets.Init({theme:'default-dark',scale:1})
+  const root=Widgets.Panel({width:200,height:200})
+  for(const row of rows.slice(0,12)){
+   const props={width:row.size,height:row.size}
+   const item=row.flag?Widgets.Label(props):Widgets.Panel(props)
+   root.AddChild(item)
+   UI.SetRenderCallback(item,ctx=>{
+     NanoVG.Save(ctx)
+     NanoVG.BeginPath(ctx)
+     NanoVG.Rect(ctx,0,0,row.size,row.size)
+     NanoVG.FillColor(ctx,NanoVG.RGB(row.size,10,20))
+     NanoVG.Fill(ctx)
+     NanoVG.Restore(ctx)
+     log('draw '+row.index)
+   })
+  }
+  Widgets.SetRoot(root)
+  log('verified '+rows.length)
+ }
+}`
+  const messages: string[] = []
+  const report = await executeContract(source, t.signal, (line) => messages.push(line))
+  const context = 'seed=' + boundarySeed + ' ' + messages.slice(-18).join('\n')
+  assert.ok(
+    messages.some((line) => line.endsWith('BOUNDARY verified ' + cases.length)),
+    context,
+  )
+  for (const row of cases.slice(0, 12))
+    assert.ok(
+      messages.some((line) => line.endsWith('BOUNDARY draw ' + row.index)),
+      context,
+    )
+  assert.ok(RuntimeReport.assessReport(report, 5, true).passed, context)
+  t.diagnostic('随机组合 ' + cases.length + '，种子 ' + boundarySeed)
+})
+
+/**
+ * 用相同的游戏编译入口验证每条反例，防止缺少导入、语法错误等无关诊断替代类型错误。
+ * @need verification: ver-sdk-option-boundary
+ */
+async function rejectInvalidCalls(
+  instances: ReadonlyMap<string, ts.Type>,
+  checker: ts.TypeChecker,
+) {
+  const lines = [
+    "import * as Api from 'maker'",
+    "import { UI } from 'maker/ui'",
+    "import {assets} from 'maker/assets'",
+    "import type {Option} from 'static-oop-for-aot'",
+    'declare function accept<T>(value:T):void',
+    'declare function shape<T>():Pick<T,keyof T>',
+    'declare const drawable: Api.Drawable, audio: Api.AudioBuffer, compute: Api.ComputeDispatch',
+    'const widget = UI.Panel({})',
+    'export class Game { static start() {} }',
+  ]
+  const expected = new Map<number, number>()
+  const reject = (text: string, code = 2345) => {
+    expected.set(lines.length, code)
+    lines.push(text)
+  }
+  for (const name of instances.keys()) {
+    reject('accept<Api.' + name + '>(shape<Api.' + name + '>())')
+  }
+  const inputs = await fc.sample(
+    fc.record({
+      type: fc.constantFrom(...instances.keys()),
+      value: fc.oneof(fc.integer(), fc.boolean(), fc.string({ maxLength: 12 }), fc.constant(null)),
+    }),
+    { seed: boundarySeed, numRuns: 512 },
+  )
+  for (const { type, value } of inputs)
+    reject('accept<Api.' + type + '>(' + JSON.stringify(value) + ')')
+  // 对同一个入口的各重载，只有参数类型一致的位置才可确定替换后不会命中另一条合法签名。
+  const groups = Map.groupBy(generateCalls('public').calls, (c) => c.receiver + ' ' + c.target)
+  const names = [...instances.keys()]
+  const slots = [...groups.values()].flatMap((group) => {
+    const call = group.reduce((a, b) => (a.args.length >= b.args.length ? a : b))
+    return call.args.flatMap((arg, k) => {
+      if (
+        !arg.startsWith('Api.') ||
+        !instances.has(arg.slice(4)) ||
+        !group.every((c) => c.args[k] === arg || k >= c.args.length)
+      )
+        return []
+      const candidates = new Set(
+        group.filter((c) => c.args.length === call.args.length).map((c) => c.origin),
+      )
+      return [
+        { call, k, type: instances.get(arg.slice(4))!, code: candidates.size > 1 ? 2769 : 2345 },
+      ]
+    })
+  })
+  assert.ok(slots.length > 0)
+  const offsets = await fc.sample(fc.integer({ min: 0, max: names.length - 1 }), {
+    seed: boundarySeed,
+    numRuns: slots.length,
+  })
+  for (const [i, { call, k, type, code }] of slots.entries()) {
+    const start = offsets[i]!
+    const other = names
+      .slice(start)
+      .concat(names.slice(0, start))
+      .find((name) => !checker.isTypeAssignableTo(instances.get(name)!, type))!
+    const args = call.args.with(k, 'Api.' + other)
+    lines.push(probe(call, 2 * i).replaceAll('\n', ' '))
+    reject(probe({ ...call, args }, 2 * i + 1).replaceAll('\n', ' '), code)
+  }
+  reject('Api.NanoVG.Save(Api.Engine.instance)')
+  reject('Api.NanoVG.Save({base: Api.Engine.instance.base})')
+  reject('drawable.SetInstanceShaderParameter("color","red")')
+  reject('audio.OnePole(440)')
+  reject('compute.SetShaderParameter("value",false)')
+  reject('compute.SetShaderParameter("value",Api.InstanceShaderValue.number(1))')
+  reject('Api.Yoga.NodeReset(Api.Yoga.ConfigGetDefault())')
+  reject('Api.UI.SetRenderCallback(widget,(ctx:number)=>{})')
+  reject('Api.UI.SetUpdateCallback(widget,(dt:string)=>{})')
+  reject('Api.UI.SetCustomRenderChildrenCallback(widget,(_ctx,draw)=>draw("invalid"))', 2554)
+  reject('Api.UI.SetCustomRenderChildrenCallback(widget,(_ctx,draw:()=>number)=>{})')
+  reject('Api.UI.SetRenderCallback(widget,ctx=>ctx.native)', 2339)
+  reject('widget.Render=()=>{}', 2339)
+  const { result } = compileContract(new Map([['sdk-contract', lines.join('\n')]]))
+  for (const issue of result.issues) {
+    const file = issue.file!
+    const line = file.getLineAndCharacterOfPosition(issue.start!).line
+    const label =
+      'seed=' +
+      boundarySeed +
+      ' 行 ' +
+      (line + 1) +
+      ' ' +
+      lines[line] +
+      ' ' +
+      ts.flattenDiagnosticMessageText(issue.messageText, ' ')
+    assert.equal(basename(file.fileName), 'sdk-contract.ts', label)
+    assert.equal(issue.code, expected.get(line), label)
+    expected.delete(line)
+  }
+  assert.deepEqual(
+    [...expected.keys()].slice(0, 10).map((i) => lines[i]),
+    [],
+    'seed=' + boundarySeed + ' 以下反例未被拒绝',
+  )
+  assert.equal(result.files.length, 0)
+  return result.issues.length
+}
+
+/**
+ * @need verification: ver-sdk-probe
+ * @need verification: ver-sdk-option-boundary
+ */
+test('逐项核对原始继承图、父类视图和只读引用', async (t) => {
   const roots = ['src/sdk/raw.d.ts', 'src/sdk/index.d.ts']
   const program = ts.createProgram(roots, {
     module: ts.ModuleKind.NodeNext,
@@ -706,10 +982,20 @@ test('逐项核对原始继承图、父类视图和只读引用', (t) => {
       ]),
   )
   const classes = new Map<string, string>()
+  const instances = new Map<string, ts.Type>()
   for (const file of readdirSync('src/sdk/facade')) {
     const ast = sourceFile(file, readFileSync(join('src/sdk/facade', file), 'utf8'))
     for (const cls of ast.statements) {
       if (!ts.isClassDeclaration(cls) || !cls.name || !published.has(cls.name.text)) continue
+      if (
+        cls.members.some(
+          (member) =>
+            !ts.isConstructorDeclaration(member) &&
+            !(ts.getCombinedModifierFlags(member) & ts.ModifierFlags.Static),
+        )
+      ) {
+        instances.set(cls.name.text, published.get(cls.name.text)!)
+      }
       const handle = cls.members.find((m) => m.name?.getText() === 'native')
       if (
         !handle ||
@@ -722,6 +1008,29 @@ test('逐项核对原始继承图、父类视图和只读引用', (t) => {
       if (type.startsWith('Raw.')) classes.set(type.slice(4), cls.name.text)
     }
   }
+  // 以公开声明的显式继承为准。引擎继承通过 base 暴露，不允许把包装类结构相似当作继承。
+  let pairs = 0
+  for (const [name, source] of instances) {
+    const parents = new Set<ts.Type>()
+    const collect = (type: ts.Type): void => {
+      parents.add(type)
+      for (const parent of type.getBaseTypes()!) collect(parent)
+    }
+    collect(source)
+    for (const [other, target] of instances) {
+      assert.equal(
+        checker.isTypeAssignableTo(source, target),
+        parents.has(target),
+        name + ' → ' + other,
+      )
+      pairs++
+    }
+  }
+  assert.ok(instances.size >= classes.size)
+  t.diagnostic('公开实例类型 ' + instances.size + '，赋值关系 ' + pairs)
+  t.diagnostic(
+    '拒绝无效调用 ' + (await rejectInvalidCalls(instances, checker)) + '，种子 ' + boundarySeed,
+  )
   let edges = 0,
     members = 0
   for (const e of facts) {
@@ -761,6 +1070,11 @@ test('逐项核对原始继承图、父类视图和只读引用', (t) => {
     )
     for (const field of expected.getProperties()) {
       const method = field.valueDeclaration
+      // Omit 只保留 keyof 可见的成员，私有身份由上面的赋值关系单独验证。
+      if (method && ts.getCombinedModifierFlags(method) & ts.ModifierFlags.Private) {
+        if (view.aliasSymbol?.name === 'Omit') assert.ok(!view.getProperty(field.name))
+        continue
+      }
       const implementation =
         method && ts.isMethodDeclaration(method) ? method.name.getText() : field.name
       if (own.has(implementation)) continue

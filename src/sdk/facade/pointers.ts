@@ -74,6 +74,7 @@ import * as Widgets from './widgets.js'
  * @need implementation: impl-sdk-return-contract
  */
 export class ParameterContext {
+  declare private readonly __ParameterContext: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): EngineObject {
     return EngineObject.wrap(this.native)

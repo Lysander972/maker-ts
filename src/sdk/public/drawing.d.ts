@@ -8,6 +8,7 @@ import { Option } from 'static-oop-for-aot';
  * @need implementation: impl-sdk-return-contract
  */
 export declare class NVGContextWrapper {
+    private readonly __NVGContextWrapper;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): EngineObject;
     private constructor();
@@ -18,6 +19,7 @@ export declare class NVGContextWrapper {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class NVGcolor {
+    private readonly __NVGcolor;
     private constructor();
     /** Red component (0.0-1.0) */
     get r(): number;
@@ -34,6 +36,7 @@ export declare class NVGcolor {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class NVGpaint {
+    private readonly __NVGpaint;
     private constructor();
     /** Transform matrix (6 floats) */
     get xform(): ReadonlyArray<number>;
@@ -56,6 +59,7 @@ export declare class NVGpaint {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class YGNodeRef {
+    private readonly __YGNodeRef;
     private constructor();
 }
 /**
@@ -64,6 +68,7 @@ export declare class YGNodeRef {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class YGConfigRef {
+    private readonly __YGConfigRef;
     private constructor();
 }
 /**

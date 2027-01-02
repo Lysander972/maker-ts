@@ -2,12 +2,23 @@ import { EngineObject, Texture2D, Texture, type Image, type Serializer, type Fil
 import { Node, Scene, Sprite, Text, UIElement, UISelectable, type Camera } from './scene.js';
 import { Color, IntRect, IntVector2, Vector2 } from './math.js';
 import { Viewport } from './rendering.js';
+import { NVGContextWrapper } from './drawing.js';
 /**
  * 管理引擎控件树、输入焦点和光标。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
 export declare class UI {
+    private readonly __UI;
+    /** 替换单个控件的逐帧更新，时间间隔以秒为单位。 */
+    static SetUpdateCallback(widget: MakerRuntimeWidget, update: (dt: number) => void): void;
+    /**
+     * 替换单个控件的默认绘制。每次绘制时传入当前 NanoVG 上下文，子控件仍由引擎绘制。
+     * @need implementation: impl-sdk-option-boundary
+     */
+    static SetRenderCallback(widget: MakerRuntimeWidget, draw: (context: NVGContextWrapper) => void): void;
+    /** 替换子控件绘制。可在回调内设置裁剪或变换，再调用 renderChildren 按引擎顺序绘制子树。 */
+    static SetCustomRenderChildrenCallback(widget: MakerRuntimeWidget, draw: (context: NVGContextWrapper, renderChildren: () => void) => void): void;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): EngineObject;
     private constructor();
@@ -228,6 +239,7 @@ export declare class UI {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class BorderImage {
+    private readonly __BorderImage;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): UIElement;
     private constructor();
@@ -302,6 +314,7 @@ export declare class BorderImage {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Button {
+    private readonly __Button;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): BorderImage;
     private constructor();
@@ -388,6 +401,7 @@ export declare class Button {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class CheckBox {
+    private readonly __CheckBox;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): BorderImage;
     private constructor();
@@ -420,6 +434,7 @@ export declare class CheckBox {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Cursor {
+    private readonly __Cursor;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): BorderImage;
     private constructor();
@@ -456,6 +471,7 @@ export declare class Cursor {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class DropDownList {
+    private readonly __DropDownList;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): Menu;
     private constructor();
@@ -524,6 +540,7 @@ export declare class DropDownList {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class LineEdit {
+    private readonly __LineEdit;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): BorderImage;
     private constructor();
@@ -610,6 +627,7 @@ export declare class LineEdit {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ListView {
+    private readonly __ListView;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): Omit<ScrollView, 'IsSelected'>;
     private constructor();
@@ -738,6 +756,7 @@ export declare class ListView {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Menu {
+    private readonly __Menu;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): Button;
     private constructor();
@@ -786,6 +805,7 @@ export declare class Menu {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class MessageBox {
+    private readonly __MessageBox;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): EngineObject;
     private constructor();
@@ -820,6 +840,7 @@ export declare class MessageBox {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ProgressBar {
+    private readonly __ProgressBar;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): BorderImage;
     private constructor();
@@ -880,6 +901,7 @@ export declare class ProgressBar {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ScrollBar {
+    private readonly __ScrollBar;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): BorderImage;
     private constructor();
@@ -956,6 +978,7 @@ export declare class ScrollBar {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ScrollView {
+    private readonly __ScrollView;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): UIElement;
     private constructor();
@@ -1054,6 +1077,7 @@ export declare class ScrollView {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Slider {
+    private readonly __Slider;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): BorderImage;
     private constructor();
@@ -1106,6 +1130,7 @@ export declare class Slider {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ToolTip {
+    private readonly __ToolTip;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): UIElement;
     private constructor();
@@ -1128,6 +1153,7 @@ export declare class ToolTip {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class View3D {
+    private readonly __View3D;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): Window;
     private constructor();
@@ -1172,6 +1198,7 @@ export declare class View3D {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class Window {
+    private readonly __Window;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): BorderImage;
     private constructor();
@@ -1266,6 +1293,7 @@ export declare class Window {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class HierarchyContainer {
+    private readonly __HierarchyContainer;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): UIElement;
     private constructor();

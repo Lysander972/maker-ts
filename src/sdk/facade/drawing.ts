@@ -11,6 +11,7 @@ import { Option } from 'static-oop-for-aot'
  * @need implementation: impl-sdk-return-contract
  */
 export class NVGContextWrapper {
+  declare private readonly __NVGContextWrapper: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): EngineObject {
     return EngineObject.wrap(this.native)
@@ -32,6 +33,7 @@ export class NVGContextWrapper {
  * @need implementation: impl-sdk-return-contract
  */
 export class NVGcolor {
+  declare private readonly __NVGcolor: never
   /** @internal */
   public readonly native: Raw.NVGcolor
   private constructor(value: Raw.NVGcolor) {
@@ -65,6 +67,7 @@ export class NVGcolor {
  * @need implementation: impl-sdk-return-contract
  */
 export class NVGpaint {
+  declare private readonly __NVGpaint: never
   /** @internal */
   public readonly native: Raw.NVGpaint
   private constructor(value: Raw.NVGpaint) {
@@ -110,6 +113,7 @@ export class NVGpaint {
  * @need implementation: impl-sdk-return-contract
  */
 export class YGNodeRef {
+  declare private readonly __YGNodeRef: never
   /** @internal */
   public readonly native: Raw.YGNodeRef
   private constructor(value: Raw.YGNodeRef) {
@@ -127,6 +131,7 @@ export class YGNodeRef {
  * @need implementation: impl-sdk-return-contract
  */
 export class YGConfigRef {
+  declare private readonly __YGConfigRef: never
   /** @internal */
   public readonly native: Raw.YGConfigRef
   private constructor(value: Raw.YGConfigRef) {

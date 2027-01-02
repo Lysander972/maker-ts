@@ -202,6 +202,7 @@ class CloudCallbacks {
  * @need implementation: impl-sdk-return-contract
  */
 export class Time {
+  declare private readonly __Time: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): EngineObject {
     return EngineObject.wrap(this.native)
@@ -332,6 +333,7 @@ export class Time {
  * @need implementation: impl-sdk-return-contract
  */
 export class Log {
+  declare private readonly __Log: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): EngineObject {
     return EngineObject.wrap(this.native)
@@ -463,6 +465,7 @@ export class Log {
  * @need implementation: impl-sdk-return-contract
  */
 export class Input {
+  declare private readonly __Input: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): EngineObject {
     return EngineObject.wrap(this.native)
@@ -1174,6 +1177,7 @@ export class Input {
  * @need implementation: impl-sdk-return-contract
  */
 export class TouchState {
+  declare private readonly __TouchState: never
   /** @internal */
   public readonly native: Raw.TouchState
   private constructor(value: Raw.TouchState) {
@@ -1249,6 +1253,7 @@ export class TouchState {
  * @need implementation: impl-sdk-return-contract
  */
 export class JoystickState {
+  declare private readonly __JoystickState: never
   /** @internal */
   public readonly native: Raw.JoystickState
   private constructor(value: Raw.JoystickState) {
@@ -1354,6 +1359,7 @@ export class JoystickState {
  * @need implementation: impl-sdk-return-contract
  */
 export class Graphics {
+  declare private readonly __Graphics: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): EngineObject {
     return EngineObject.wrap(this.native)
@@ -2309,6 +2315,7 @@ export class Graphics {
  * @need implementation: impl-sdk-return-contract
  */
 export class Engine {
+  declare private readonly __Engine: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): EngineObject {
     return EngineObject.wrap(this.native)
@@ -2580,6 +2587,7 @@ export class Engine {
  * @need implementation: impl-sdk-return-contract
  */
 export class Localization {
+  declare private readonly __Localization: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): EngineObject {
     return EngineObject.wrap(this.native)
@@ -2762,6 +2770,7 @@ export class Localization {
  * @need implementation: impl-sdk-return-contract
  */
 export class Network {
+  declare private readonly __Network: never
   /** @internal */
   public readonly native: Raw.Network
   private constructor(value: Raw.Network) {
@@ -3502,6 +3511,7 @@ export class Network {
  * @need implementation: impl-sdk-return-contract
  */
 export class Console {
+  declare private readonly __Console: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): EngineObject {
     return EngineObject.wrap(this.native)
@@ -3828,6 +3838,7 @@ export class Console {
  * @need implementation: impl-sdk-return-contract
  */
 export class ServerCloud {
+  declare private readonly __ServerCloud: never
   /** @internal */
   public readonly native: Raw.ServerCloud
   private constructor(value: Raw.ServerCloud) {
@@ -4129,6 +4140,7 @@ export class ServerCloud {
  * @need implementation: impl-sdk-return-contract
  */
 export class ServerCloudCommit {
+  declare private readonly __ServerCloudCommit: never
   /** @internal */
   public readonly native: Raw.ServerCloudCommit
   private constructor(value: Raw.ServerCloudCommit) {
@@ -4417,6 +4429,7 @@ export class ServerCloudCommit {
  * @need implementation: impl-sdk-return-contract
  */
 export class ServerCloudBatchGet {
+  declare private readonly __ServerCloudBatchGet: never
   /** @internal */
   public readonly native: Raw.ServerCloudBatchGet
   private constructor(value: Raw.ServerCloudBatchGet) {
@@ -4474,6 +4487,7 @@ export class ServerCloudBatchGet {
  * @need implementation: impl-sdk-return-contract
  */
 export class ServerCloudBatchSet {
+  declare private readonly __ServerCloudBatchSet: never
   /** @internal */
   public readonly native: Raw.ServerCloudBatchSet
   private constructor(value: Raw.ServerCloudBatchSet) {
@@ -4554,6 +4568,7 @@ export class ServerCloudBatchSet {
  * @need implementation: impl-sdk-return-contract
  */
 export class ClientCloud {
+  declare private readonly __ClientCloud: never
   /** @internal */
   public readonly native: Raw.ClientCloud
   private constructor(value: Raw.ClientCloud) {
@@ -4768,6 +4783,7 @@ export class ClientCloud {
  * @need implementation: impl-sdk-return-contract
  */
 export class ClientCloudBatchGet {
+  declare private readonly __ClientCloudBatchGet: never
   /** @internal */
   public readonly native: Raw.ClientCloudBatchGet
   private constructor(value: Raw.ClientCloudBatchGet) {
@@ -4802,6 +4818,7 @@ export class ClientCloudBatchGet {
  * @need implementation: impl-sdk-return-contract
  */
 export class ClientCloudBatchSet {
+  declare private readonly __ClientCloudBatchSet: never
   /** @internal */
   public readonly native: Raw.ClientCloudBatchSet
   private constructor(value: Raw.ClientCloudBatchSet) {
@@ -4882,6 +4899,7 @@ export class ClientCloudBatchSet {
  * @need implementation: impl-sdk-return-contract
  */
 export class ServerCloudMoney {
+  declare private readonly __ServerCloudMoney: never
   /** @internal */
   public readonly native: Raw.ServerCloudMoney
   private constructor(value: Raw.ServerCloudMoney) {
@@ -4946,6 +4964,7 @@ export class ServerCloudMoney {
  * @need implementation: impl-sdk-return-contract
  */
 export class ServerCloudList {
+  declare private readonly __ServerCloudList: never
   /** @internal */
   public readonly native: Raw.ServerCloudList
   private constructor(value: Raw.ServerCloudList) {
@@ -5041,6 +5060,7 @@ export class ServerCloudList {
  * @need implementation: impl-sdk-return-contract
  */
 export class ServerCloudItem {
+  declare private readonly __ServerCloudItem: never
   /** @internal */
   public readonly native: Raw.ServerCloudItem
   private constructor(value: Raw.ServerCloudItem) {
@@ -5125,6 +5145,7 @@ export class ServerCloudItem {
  * @need implementation: impl-sdk-return-contract
  */
 export class ServerCloudQuota {
+  declare private readonly __ServerCloudQuota: never
   /** @internal */
   public readonly native: Raw.ServerCloudQuota
   private constructor(value: Raw.ServerCloudQuota) {
@@ -5196,6 +5217,7 @@ export class ServerCloudQuota {
  * @need implementation: impl-sdk-return-contract
  */
 export class ServerCloudMessage {
+  declare private readonly __ServerCloudMessage: never
   /** @internal */
   public readonly native: Raw.ServerCloudMessage
   private constructor(value: Raw.ServerCloudMessage) {
@@ -5276,6 +5298,7 @@ export class ServerCloudMessage {
  * @need implementation: impl-sdk-return-contract
  */
 export class Connection {
+  declare private readonly __Connection: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): EngineObject {
     return EngineObject.wrap(this.native)
@@ -5805,6 +5828,7 @@ export class Connection {
  * @need implementation: impl-sdk-return-contract
  */
 export class Controls {
+  declare private readonly __Controls: never
   /** @internal */
   public readonly native: Raw.Controls
   private constructor(value: Raw.Controls) {
@@ -5885,6 +5909,7 @@ export class Controls {
  * @need implementation: impl-sdk-return-contract
  */
 export class Database {
+  declare private readonly __Database: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): EngineObject {
     return EngineObject.wrap(this.native)
@@ -5967,6 +5992,7 @@ export class Database {
  * @need implementation: impl-sdk-return-contract
  */
 export class DbConnection {
+  declare private readonly __DbConnection: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): EngineObject {
     return EngineObject.wrap(this.native)
@@ -6029,6 +6055,7 @@ export class DbConnection {
  * @need implementation: impl-sdk-return-contract
  */
 export class DbResult {
+  declare private readonly __DbResult: never
   /** @internal */
   public readonly native: Raw.DbResult
   private constructor(value: Raw.DbResult) {
@@ -6082,6 +6109,7 @@ export class DbResult {
  * @need implementation: impl-sdk-return-contract
  */
 export class DebugHud {
+  declare private readonly __DebugHud: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): EngineObject {
     return EngineObject.wrap(this.native)
@@ -6321,6 +6349,7 @@ export class DebugHud {
  * @need implementation: impl-sdk-return-contract
  */
 export class DownloadManager {
+  declare private readonly __DownloadManager: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): EngineObject {
     return EngineObject.wrap(this.native)
@@ -6602,6 +6631,7 @@ export class DownloadManager {
  * @need implementation: impl-sdk-return-contract
  */
 export class DownloadTask {
+  declare private readonly __DownloadTask: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): RefCounted {
     return RefCounted.wrap(this.native)
@@ -6655,6 +6685,7 @@ export class DownloadTask {
  * @need implementation: impl-sdk-return-contract
  */
 export class FileSelector {
+  declare private readonly __FileSelector: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): EngineObject {
     return EngineObject.wrap(this.native)
@@ -7002,6 +7033,7 @@ export class FileSelector {
  * @need implementation: impl-sdk-return-contract
  */
 export class HttpClient {
+  declare private readonly __HttpClient: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): RefCounted {
     return RefCounted.wrap(this.native)
@@ -7155,6 +7187,7 @@ export class HttpClient {
  * @need implementation: impl-sdk-return-contract
  */
 export class HttpManager {
+  declare private readonly __HttpManager: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): EngineObject {
     return EngineObject.wrap(this.native)
@@ -7217,6 +7250,7 @@ export class HttpManager {
  * @need implementation: impl-sdk-return-contract
  */
 export class HttpRequest {
+  declare private readonly __HttpRequest: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): RefCounted {
     return RefCounted.wrap(this.native)
@@ -7670,6 +7704,7 @@ export class HttpRequest {
  * @need implementation: impl-sdk-return-contract
  */
 export class HttpResponse {
+  declare private readonly __HttpResponse: never
   /** @internal */
   public readonly native: Raw.HttpResponse
   private constructor(value: Raw.HttpResponse) {
@@ -7779,6 +7814,7 @@ export class HttpResponse {
  * @need implementation: impl-sdk-return-contract
  */
 export class NamedPipe {
+  declare private readonly __NamedPipe: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): EngineObject {
     return EngineObject.wrap(this.native)
@@ -8568,6 +8604,7 @@ export class NamedPipe {
  * @need implementation: impl-sdk-return-contract
  */
 export class RuntimeDebugger {
+  declare private readonly __RuntimeDebugger: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): EngineObject {
     return EngineObject.wrap(this.native)
@@ -8825,6 +8862,7 @@ export class RuntimeDebugger {
  * @need implementation: impl-sdk-return-contract
  */
 export class FontManager {
+  declare private readonly __FontManager: never
   /** 通过父类读取同一引擎对象的继承成员。 */
   public get base(): EngineObject {
     return EngineObject.wrap(this.native)
@@ -8851,6 +8889,7 @@ export class FontManager {
  */
 
 export class CloudTarget {
+  declare private readonly __CloudTarget: never
   /** @internal */
   public readonly native: Raw.CloudSceneTarget
   private constructor(
@@ -8919,6 +8958,7 @@ export interface LoadListener {
  * @need implementation: impl-sdk-probe
  */
 export class CloudValue {
+  declare private readonly __CloudValue: never
   /** @internal */
   public readonly native: unknown
   private readonly elements?: readonly CloudValue[]
@@ -9023,6 +9063,7 @@ export interface CloudListener {
  */
 
 export class ScoreValue {
+  declare private readonly __ScoreValue: never
   /** 将计分值作为 CloudValue 读取。 */
   public read(): CloudValue {
     return CloudValue.wrap(this.native)

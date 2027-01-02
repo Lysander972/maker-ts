@@ -7,6 +7,7 @@ import * as ApiScene from './scene.js';
  * @need implementation: impl-sdk-return-contract
  */
 export declare class AnimationKeyFrameValue {
+    private readonly __AnimationKeyFrameValue;
     private constructor();
     /** 时间值。 */
     get time(): number;
@@ -25,6 +26,7 @@ export declare class AnimationKeyFrameValue {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class AttributeInfoValue {
+    private readonly __AttributeInfoValue;
     private constructor();
     /** The AttributeInfo type. */
     get type(): number;
@@ -39,6 +41,7 @@ export declare class AttributeInfoValue {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class BillboardValue {
+    private readonly __BillboardValue;
     private constructor();
     /** 当前位置。 */
     get position(): ApiMath.Vector3;
@@ -61,6 +64,7 @@ export declare class BillboardValue {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class RemoteEventValue {
+    private readonly __RemoteEventValue;
     private constructor();
     /** The RemoteEvent sender ID. */
     get senderID(): number;
@@ -79,6 +83,7 @@ export declare class RemoteEventValue {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class CustomGeometryVertexValue {
+    private readonly __CustomGeometryVertexValue;
     private constructor();
     /** 当前位置。 */
     get position(): ApiMath.Vector3;
@@ -97,6 +102,7 @@ export declare class CustomGeometryVertexValue {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class FileSelectorEntryValue {
+    private readonly __FileSelectorEntryValue;
     private constructor();
     /** 对象名称。 */
     get name(): string;
@@ -111,6 +117,7 @@ export declare class FileSelectorEntryValue {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class ModelMorphValue {
+    private readonly __ModelMorphValue;
     private constructor();
     /** Morph channel name. Instance weights are controlled through AnimatedModel. */
     get name(): string;
@@ -123,6 +130,7 @@ export declare class ModelMorphValue {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class NVGglyphPositionValue {
+    private readonly __NVGglyphPositionValue;
     private constructor();
     /** Character position in string */
     get str(): string;
@@ -141,6 +149,7 @@ export declare class NVGglyphPositionValue {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class NVGtextRowValue {
+    private readonly __NVGtextRowValue;
     private constructor();
     /** Start of the row */
     get start(): string;
@@ -163,6 +172,7 @@ export declare class NVGtextRowValue {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class NavigationGeometryInfoValue {
+    private readonly __NavigationGeometryInfoValue;
     private constructor();
     /** The NavigationGeometryInfo component. */
     get component(): ApiScene.Component;
@@ -181,6 +191,7 @@ export declare class NavigationGeometryInfoValue {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class PackageEntryValue {
+    private readonly __PackageEntryValue;
     private constructor();
     /** The PackageEntry offset. */
     get offset(): number;
@@ -195,6 +206,7 @@ export declare class PackageEntryValue {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class CrowdObstacleAvoidanceParamsValue {
+    private readonly __CrowdObstacleAvoidanceParamsValue;
     private constructor();
     /** Velocity bias */
     get velBias(): number;
@@ -225,6 +237,7 @@ export declare class CrowdObstacleAvoidanceParamsValue {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class JSONObjectValue {
+    private readonly __JSONObjectValue;
     private constructor();
     /** 判断两者是否引用同一引擎对象。 */
     equals(other: JSONObjectValue): boolean;
@@ -235,6 +248,7 @@ export declare class JSONObjectValue {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class JSONArrayValue {
+    private readonly __JSONArrayValue;
     private constructor();
     /** 判断两者是否引用同一引擎对象。 */
     equals(other: JSONArrayValue): boolean;
@@ -245,6 +259,7 @@ export declare class JSONArrayValue {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class LuaFileValue {
+    private readonly __LuaFileValue;
     /** 通过父类读取同一引擎对象的继承成员。 */
     get base(): ApiResources.Resource;
     private constructor();
@@ -259,6 +274,7 @@ export declare class LuaFileValue {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class SceneResolverValue {
+    private readonly __SceneResolverValue;
     private constructor();
     /** 判断两者是否引用同一引擎对象。 */
     equals(other: SceneResolverValue): boolean;
