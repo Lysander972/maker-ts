@@ -1,4 +1,5 @@
 import { Option } from 'static-oop-for-aot'
+import { AssetConfig } from '../compiler/AssetConfig.ts'
 import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -21,6 +22,9 @@ class MakerBuildError extends Error {
 interface BundleOptions {
   write: false
 }
+/**
+ * @need implementation: impl-asset-build
+ */
 class MakerBuild {
   private constructor() {}
   public static async run(source: string, directory: string): Promise<void> {
@@ -891,6 +895,10 @@ class MakerBuild {
     const bundle: Option<OutputFile> = Option.fromUndefined(result.outputFiles[0])
     if (bundle.isNone()) throw new MakerBuildError('esbuild 未生成 Maker 入口')
     writeFileSync('src/infrastructure/maker/maker.bundle', bundle.value.contents)
+    writeFileSync(
+      'src/compiler/schemas/assets.schema.json',
+      JSON.stringify(AssetConfig.jsonSchema(), null, 2) + '\n',
+    )
   }
 }
 await MakerBuild.run(fileURLToPath(import.meta.resolve('@taptap/maker-mcp')), import.meta.dirname)

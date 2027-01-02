@@ -7,11 +7,8 @@ export const platforms: readonly string[] = NpmPackage.platforms
 export const manifest: NpmManifest = NpmPackage.manifest()
 export const archive: string = NpmPackage.archive
 export const npmReadme: () => string = NpmPackage.readme
-export const publishOnce: (
-  check: () => Promise<boolean>,
-  accepted: () => boolean,
-  upload: () => Promise<void>,
-  wait?: () => Promise<void>,
-) => Promise<string> = NpmPackage.publishOnce
+export const publishOnce: (check: () => Promise<boolean>, upload: () => void) => Promise<string> =
+  NpmPackage.publishOnce
+export const verify: typeof NpmPackage.verify = NpmPackage.verify
 export const requireOidc: (ok: boolean, log: string) => void = NpmPackage.requireOidc
 if (import.meta.main) await NpmPackage.main()

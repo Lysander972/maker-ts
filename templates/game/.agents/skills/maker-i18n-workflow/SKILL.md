@@ -14,10 +14,12 @@ description: 在 Maker TS 游戏工作区配置 i18n、添加或修改多语言�
 在 `src/i18n.ts` 导出静态原文和默认资源。保留两个分组，空组写 `{}`。
 
 ```ts
+import type { LanguageSource } from 'maker'
+
 export const source = {
   text: { next: '下一关', level: '第 {0} 关' },
   resources: {},
-} as const
+} satisfies LanguageSource
 ```
 
 ## 英文译文

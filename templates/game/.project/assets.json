@@ -1,0 +1,5 @@
+{
+  "$schema": "../node_modules/maker-ts/src/compiler/schemas/assets.schema.json",
+  "prune": { "enabled": false, "keep": [] },
+  "images": { "enabled": false, "format": "auto", "quality": 80, "exclude": [], "files": [] }
+}

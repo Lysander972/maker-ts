@@ -36,9 +36,9 @@ export class AssetDependencies {
    * 引用文件解析失败时报告资源路径。
    * @throws {AssetError}
    */
-  public collect(roots: Iterable<string>, options: AssetOptions): void {
+  public collect(roots: Iterable<string>, options: AssetOptions, transform: boolean): void {
     for (const file of options.prune.enabled ? roots : this.paths) this.retained.add(file)
-    if (!options.prune.enabled && !options.images.enabled) return
+    if (!options.prune.enabled && !options.images.enabled && !transform) return
     for (const file of this.paths)
       if (options.prune.keep.some((pattern: string): boolean => matchesGlob(file, pattern)))
         this.pin(file)

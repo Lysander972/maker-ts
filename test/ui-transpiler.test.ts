@@ -60,6 +60,10 @@ test('rejects bare elements, dynamic TSX and invalid UI JSON', () => {
     custom,
   )
   assert.throws(() => compiler.toTsx('{"type":"Panel","children":{}}', 'bad.ui.json'))
+  assert.throws(() => compiler.toTsx('{"type":"Panel","children":null}', 'bad.ui.json'), {
+    name: 'LayoutError',
+    location: 'bad.ui.json:$.children',
+  })
 })
 
 test('build writes mapped UI and ignores the entire Maker project subtree', async () => {

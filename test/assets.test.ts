@@ -1,3 +1,6 @@
+import { WebEngine } from '../src/infrastructure/WebEngine.ts'
+import { MakerAdapter } from '../src/infrastructure/maker/library.ts'
+import { RuntimeReport } from '../src/application/RuntimeReport.ts'
 import { BuildCommand } from '../src/application/BuildCommand.ts'
 import { TypeScriptToLuaCompiler } from '../src/compiler/TypeScriptToLuaCompiler.ts'
 import { EventProject, gameEntry } from './event-project.ts'
@@ -167,7 +170,13 @@ test('asset build follows dependencies, converts bound paths and reconciles incr
   build = configured(
     JSON.stringify({
       prune: { enabled: true },
-      images: { enabled: true, format: 'jpeg', quality: 75 },
+      images: {
+        enabled: true,
+        format: 'jpeg',
+        quality: 75,
+        exclude: ['skip.png'],
+        files: [{ path: 'icon.png', enabled: false }],
+      },
     }),
   )
   assert.equal(await build.build(), 0)
@@ -500,9 +509,13 @@ test('relative imports, path subscripts and raw file names cannot expand or bypa
 /**
  * @need verification: verification-text-overflow-lint
  */
-test('texture uses reject SVG and WebP while Svg and raw file access remain available', async (t) => {
+test('textures reject explicitly retained SVG and WebP while Svg and raw file access remain available', async (t) => {
   const { root, view, controller, build } = EventProject.create(t)
   mkdirSync(join(root, 'assets'))
+  writeFileSync(
+    join(root, '.project/assets.json'),
+    JSON.stringify({ images: { enabled: true, format: 'original' } }),
+  )
   for (const file of ['icon.svg', 'bad.webp', 'good.png'])
     writeFileSync(join(root, 'assets', file), file)
   const header = "import {assets} from 'maker/assets'\n"
@@ -535,4 +548,126 @@ test('texture uses reject SVG and WebP while Svg and raw file access remain avai
     JSON.stringify({ images: { enabled: true, format: 'webp' } }),
   )
   assert.ok(webp.read().errors.some((x) => String(x.messageText).includes('good.webp')))
+})
+
+/**
+ * @need verification: verification-asset-build
+ * @need verification: verification-text-overflow-lint
+ */
+test('Maker loads converted textures and the original SVG from the same compilation', async (t) => {
+  const { root, controller, view, build } = EventProject.create(t)
+  const input = join(root, 'assets')
+  mkdirSync(input)
+  const svg =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="16"><rect width="16" height="16" fill="red"/></svg>'
+  const webp = await sharp({
+    create: { width: 64, height: 64, channels: 3, background: '#297cd0' },
+  })
+    .webp({ lossless: true })
+    .toBuffer()
+  writeFileSync(join(input, 'logo.svg'), svg)
+  writeFileSync(join(input, 'tile.webp'), webp)
+  const header = "import {assets} from 'maker/assets'\n"
+  writeFileSync(
+    controller,
+    header +
+      `import {ResourceCache,Log,LogLevel} from 'maker'
+export class Game {
+  static start(): void {
+    const icon = assets.logo$svg
+    ResourceCache.instance.GetFile(icon)
+    const first = ResourceCache.instance.GetResource('Texture2D', icon)
+    const second = ResourceCache.instance.GetResource('Texture2D', assets.tile$webp)
+    if (first.base.width !== 32 || first.base.height !== 16 || second.base.width !== 64 || second.base.height !== 64)
+      throw new Error('Texture2D dimensions')
+    Log.instance.Write(LogLevel.LOG_INFO,'TEXTURES_LOADED')
+  }
+}`,
+  )
+  writeFileSync(
+    view,
+    header +
+      'export default <Panel backgroundImage={assets.logo$svg}><Svg src={assets.logo$svg}/><Button icon={assets.tile$webp}/></Panel>',
+  )
+  assert.deepEqual(build.read().errors, [])
+  assert.equal(await build.typecheck(), 0)
+  const { files } = await build.validation('')
+  const layout = 'built-assets/ui/form.ui.json'
+  const text = (key: string) => new TextDecoder().decode(files.get(key))
+  const ui = JSON.parse(text(layout))
+  assert.equal(ui.backgroundImage, 'logo.png')
+  assert.equal(ui.children[0].src, 'logo.svg')
+  assert.equal(ui.children[1].icon, 'tile.png')
+  assert.equal(text('built-assets/logo.svg'), svg)
+  assert.ok(text('scripts/main.lua').includes('logo.svg'))
+  assert.ok(text('scripts/main.lua').includes('logo.png'))
+  assert.ok(files.get('built-assets/tile.png')!.length > webp.length)
+  assert.equal(files.has('built-assets/tile.webp'), false)
+  const runtime = new WebEngine(MakerAdapter.load)
+  const messages: string[] = []
+  const report = await runtime.execute(
+    runtime.engineFiles(''),
+    'main.lua',
+    files,
+    480,
+    800,
+    5,
+    t.signal,
+    (line) => messages.push(line),
+  )
+  assert.ok(
+    messages.some((line) => line.includes(']INFOTEXTURES_LOADED')),
+    messages.join('\n'),
+  )
+  assert.ok(RuntimeReport.assessReport(report, 5, true).passed, JSON.stringify(report))
+  assert.equal(await build.build(), 0)
+  for (const file of [
+    layout,
+    'built-assets/logo.svg',
+    'built-assets/logo.png',
+    'built-assets/tile.png',
+  ]) {
+    assert.deepEqual(readFileSync(join(root, file)), Buffer.from(files.get(file)!))
+  }
+  assert.ok(EventProject.reverse(root, layout).includes('assets.logo$svg'))
+  assert.equal(await build.build(), 0)
+  assert.deepEqual(
+    readFileSync(join(root, 'built-assets/tile.png')),
+    Buffer.from(files.get('built-assets/tile.png')!),
+  )
+  const config = join(root, '.project/assets.json')
+  writeFileSync(
+    config,
+    JSON.stringify({
+      images: { enabled: true, format: 'jpeg', files: [{ path: 'logo.svg', format: 'png' }] },
+    }),
+  )
+  assert.equal(await build.build(), 0)
+  assert.equal(JSON.parse(readFileSync(join(root, layout), 'utf8')).children[1].icon, 'tile.jpg')
+  assert.equal((await sharp(join(root, 'built-assets/tile.jpg')).metadata()).format, 'jpeg')
+  assert.ok(!existsSync(join(root, 'built-assets/tile.png')))
+  writeFileSync(config, JSON.stringify({ images: { enabled: true, format: 'jpeg' } }))
+  await assert.rejects(
+    build.validation(''),
+    (error: unknown) =>
+      error instanceof Error &&
+      error.message.includes('logo.svg') &&
+      error.message.includes('透明通道'),
+  )
+  writeFileSync(config, '{}')
+  writeFileSync(join(input, 'logo.png'), webp)
+  assert.equal(build.read().projection[0]?.rule, 'MKOUTPUT')
+  unlinkSync(join(input, 'logo.png'))
+  writeFileSync(join(input, 'logo.svg'), 'broken')
+  await assert.rejects(
+    build.validation(''),
+    (error: unknown) => error instanceof Error && error.message.includes('logo.svg'),
+  )
+  assert.deepEqual(readFileSync(join(root, 'built-assets/logo.svg'), 'utf8'), svg)
+  writeFileSync(join(input, 'logo.svg'), svg)
+  writeFileSync(config, JSON.stringify({ images: { quality: 101 } }))
+  assert.equal(build.read().projection[0]?.file, '.project/assets.json')
+  writeFileSync(config, '{}')
+  assert.equal(await build.build(), 0)
+  AuthorWorkspace.assertCompiled(root)
 })

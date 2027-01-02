@@ -3,13 +3,17 @@
   "workflow": ".github/workflows/npm.yml",
   "jobs": {
     "prepare": {
-      "command": "node src/maintenance/package-npm.ts prepare",
+      "commands": [
+        "node src/maintenance/package-npm.ts verify",
+        "node src/maintenance/package-npm.ts status",
+        "node src/maintenance/package-npm.ts prepare"
+      ],
       "runner": "ubuntu-latest",
       "trigger": ["push", "workflow_dispatch"],
       "condition": "github.repository == 'Lysander972/maker-ts' && github.ref == 'refs/heads/main'"
     },
     "publish": {
-      "command": "pnpm run publish:npm --archive",
+      "commands": ["pnpm run publish:npm --archive", "node src/maintenance/package-npm.ts verify"],
       "runner": "ubuntu-latest",
       "trigger": ["push", "workflow_dispatch"],
       "condition": "needs.prepare.outputs.archive != ''"
@@ -23,7 +27,12 @@
     },
     {
       "file": "test/games.test.ts",
-      "needs": ["verification-ts-game-cases", "verification-build-artifact-agents"],
+      "needs": [
+        "verification-ts-game-cases",
+        "verification-build-artifact-agents",
+        "ver-lua-types",
+        "verification-check-diagnostics"
+      ],
       "behavior": "四款小游戏的本地 CLI 与锁文件一致性、固定局面、操作与结束判定"
     },
     {
@@ -80,6 +89,8 @@
     {
       "file": "test/sdk-architecture.test.ts",
       "needs": [
+        "ver-sdk-patches",
+        "ver-sdk-upstream",
         "verification-sdk-init-maker",
         "verification-scaffold-complete",
         "ver-sdk-option-boundary",
@@ -91,8 +102,26 @@
       "behavior": "SDK 原始声明及公开封装覆盖、返回值约束、回调与运行时错误定位"
     },
     {
+      "file": "test/sdk-contract.test.ts",
+      "needs": [
+        "ver-json-stringify",
+        "ver-lua-types",
+        "ver-sdk-clean-lua",
+        "ver-sdk-option-boundary",
+        "ver-sdk-probe"
+      ],
+      "behavior": "SDK 类型与 Lua 运行时契约、JSON 差分模糊测试"
+    },
+    {
+      "file": "test/sdk-patches.test.ts",
+      "needs": ["ver-sdk-patch-evidence"],
+      "behavior": "用真实引擎复现 SDK 声明缺陷并验证补丁"
+    },
+    {
       "file": "test/sdk.test.ts",
       "needs": [
+        "ver-lua-types",
+        "verification-asset-build",
         "verification-check-diagnostics",
         "verification-cloud-workflow",
         "verification-game-install",

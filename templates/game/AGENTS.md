@@ -27,12 +27,13 @@
 
 ## 游戏配置
 
-直接编辑根目录 `.project/` 下的 `project.json`、`settings.json`、`i18n.json` 和 `resources.json`。编辑器按 `node_modules/maker-ts/src/compiler/schemas/` 中的 JSON Schema 提示字段。`npm run check`、`npm run check:types` 和 `npm run build` 都检查配置。检查时资源和界面声明只在内存中更新。运行 `build` 将最新声明和资源索引写入 `_build/types/`。`entry`、`entry@client`、`entry@server` 均相对于 `scripts/`，默认 `main.lua`。`build.asset_dirs` 使用 `../built-assets` 与 `../scripts`。构建只读取和校验配置。
+直接编辑根目录 `.project/` 下的 `project.json`、`settings.json`、`i18n.json`、`resources.json` 和 `assets.json`。编辑器按 `node_modules/maker-ts/src/compiler/schemas/` 中的 JSON Schema 提示字段。`npm run check`、`npm run check:types` 和 `npm run build` 都检查配置。检查时资源和界面声明只在内存中更新。运行 `build` 将最新声明和资源索引写入 `_build/types/`。`entry`、`entry@client`、`entry@server` 均相对于 `scripts/`，默认 `main.lua`。`build.asset_dirs` 使用 `../built-assets` 与 `../scripts`。构建只读取和校验配置。
 
-资源优化由 `maker-ts build` 处理，默认关闭。用 `npm run build -- --assets '{"prune":{"enabled":true}}'` 传入本次构建选项，路径相对 `assets/`。
+资源策略保存在 `.project/assets.json`，路径相对 `assets/`。检查、构建和验收共用配置。`npm run build -- --assets '{"prune":{"enabled":true}}'` 仅替换当次构建的 `prune` 节，传入 `images` 时同样按整节替换。
 
 - `prune.enabled` 开启裁剪。TS、TSX 的静态引用及 `keep` 里的路径或 glob 作为根，递归保留 JSON、JSONC、FSM、BlendSpace、glTF、XML 和 Spine 图集依赖。动态加载或外部工具引用的文件用 `keep: ['effects/**', 'data/shop.json']` 登记。
-- `images.enabled` 开启图片压缩，`format` 可用 `'original'`、`'png'`、`'jpeg'` 或 `'webp'`，`quality` 为 1 到 100 的整数。默认原格式、质量 80。用 `exclude` 排除路径或 glob。单文件可设 `files: [{ path: 'ui/home.png', format: 'jpeg', quality: 65 }, { path: 'ui/icon.png', enabled: false }]`。保留名单和间接依赖保留原路径。编码后体积未减小或目标 JPEG 会丢失透明通道时沿用原图。Maker Runtime 1.43.0 实测无法用 Texture2D 加载 WebP，使用该运行时请选原格式或 JPEG。
+- 源码始终引用原图，例如 `assets.ui.icon$svg`。Svg 控件直接使用 SVG。Texture2D、背景图和按钮图标等纹理位置默认将 SVG、WebP 转为 PNG，同一 SVG 可同时用于两种位置。产物仅替换扩展名，JPEG 使用 `.jpg`。路径冲突时报 `MKOUTPUT`。
+- `images.enabled` 默认关闭可选压缩和批量转换，纹理必需的转换仍执行。开启后用 `format` 选择 `auto`（默认）、`original`、`png`、`jpeg` 或 `webp`，`quality` 为 1 到 100 的整数，默认 80。用 `exclude` 排除路径或 glob。单文件覆盖示例为 `"files": [{"path":"ui/home.webp","format":"jpeg","quality":65}]`。动态选择用途时显式配置目标格式。仅同格式压缩比较大小。透明图片转 JPEG 或纹理目标不可加载时构建报错。
 - `npm run build` 输出静态资源总量、裁剪和压缩节省的字节数。`_build/asset-report.json` 列出源文件、输出路径与各自大小。构建按原图、压缩选项和输出摘要复用已有图片。`test:runtime` 按内存编译结果统计脚本和资源，排除 .map 和 .meta。图形预览与同项目上一次图形预览比较。发布包体看发布清单。
 
 修改玩法和界面时编辑外层源码。构建会重写产物。发现独立 Lua 提示时，根据提示路径检查文件来源，将需要保留的逻辑写入 TS，移除独立脚本。保留 Maker 官方库。
@@ -63,7 +64,7 @@ maker-ts 自动识别并适配远端和本地开发环境。两种环境都在�
 
 ## 检查配置由项目决定
 
-首次 `init` 在项目没有 ESLint 配置时生成 `eslint.config.ts`。`npm run check` 默认执行工程检查和项目启用的风格检查，`--stages none` 跳过风格检查。单项检查用 `npm run check:types`、`npm run check:eslint`、`npm run check:prettier`、`npm run check:duplicates` 和 `npm run check:architecture`。默认由 ESLint 检查未使用声明，JSDoc 的 `@throws {异常类}` 会计入该类型的引用。直接编辑配置即可调整规则、严重程度、文件范围、忽略项、插件和 SDK 整包白名单。项目可修改、关闭或删除推荐配置、命令与依赖。禁止另设私有配置或恢复已关闭的检查。工具仓库自检全开仅适用于工具自身。
+首次 `init` 在项目没有 ESLint 配置时生成 `eslint.config.ts`。`npm run check` 默认执行工程检查和项目启用的风格检查，`--stages none` 跳过风格检查。单项检查用 `npm run check:types`、`npm run check:eslint`、`npm run check:prettier`、`npm run check:duplicates` 和 `npm run check:architecture`。默认由 ESLint 检查未使用声明，JSDoc 的 `@throws {异常类}` 会计入该类型的引用。直接编辑配置即可调整规则、严重程度、文件范围、忽略项、插件和 SDK 整包白名单。项目可修改、关闭或删除推荐配置、命令与依赖。禁止另设私有配置或恢复已关闭的检查。模板默认启用 `static-oop-for-aot` 全部规则。处理未登记的调用时先核对 SDK 声明。禁止无依据的回退，每处 `??`、`??=` 或 `getOr(...)` 都要在所属声明中用 `@fallback` 写明具体理由。
 
 ## 安装和检查
 
@@ -116,7 +117,7 @@ npm run init -- --create --name "<游戏名>"
 | 查看图片生成参数     | npm run maker -- image generate --help                                                   |
 | 指定生成图片保存位置 | npm run maker -- image generate --prompt 金币 --size 256x256 --output assets/ui/coin.png |
 | 查看反馈             | npm run maker -- feedback --help                                                         |
-| 提交当前游戏改动     | npm run maker -- submit                                                                           |
+| 提交当前游戏改动     | npm run maker -- submit                                                                  |
 
 服务用命名选项，参考图和 --output 路径相对游戏根目录。新素材直接保存到 assets/，可立即用于下一次编辑。已绑定项目由 npm run build 在产物区生成并修复元数据。
 

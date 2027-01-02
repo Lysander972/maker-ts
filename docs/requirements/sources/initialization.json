@@ -1,5 +1,6 @@
 {
   "templates": {
+    "req-asset-build-source": [".project/assets.json"],
     "req-cli-build-1": [
       ".project/project.json",
       ".project/settings.json",

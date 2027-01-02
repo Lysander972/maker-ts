@@ -387,7 +387,7 @@ export class BuildCommand {
       retained,
     )
     const percent: string =
-      inputBytes === 0 ? '0' : ((1 - outputBytes / inputBytes) * 100).toFixed(1)
+      inputBytes === 0 ? '0' : (Math.abs(1 - outputBytes / inputBytes) * 100).toFixed(1)
     this.log(
       '静态资源 ' +
         String(inputBytes) +
@@ -395,9 +395,9 @@ export class BuildCommand {
         String(outputBytes) +
         ' 字节，裁剪 ' +
         String(prunedBytes) +
-        ' 字节，图片压缩节省 ' +
-        String(compressedBytes) +
-        ' 字节，共减少 ' +
+        (compressedBytes < 0 ? ' 字节，图片转码增加 ' : ' 字节，图片压缩节省 ') +
+        String(Math.abs(compressedBytes)) +
+        (outputBytes > inputBytes ? ' 字节，共增加 ' : ' 字节，共减少 ') +
         percent +
         '%。详见 _build/asset-report.json',
     )

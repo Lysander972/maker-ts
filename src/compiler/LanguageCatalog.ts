@@ -112,7 +112,9 @@ export class LanguageCatalog {
     const lines: string[] = [
       "declare module 'maker' {",
       'type GameSource = ' + current,
-      "type LanguageSource = {readonly text: Readonly<Record<string,string>>; readonly resources: Readonly<Record<string,import('maker/assets').Asset>>}",
+      // 保留占位符的字面量类型，让 satisfies 校验原文时仍能推断 I18n.text 的参数。
+      `type SourceText = \`\${string}{\${number}}\${string}\` | (string & {})`,
+      "export type LanguageSource = {readonly text: Readonly<Record<string,SourceText>>; readonly resources: Readonly<Record<string,import('maker/assets').Asset>>}",
       "export type TextTranslations<S extends LanguageSource> = {readonly [K in keyof S['text']]?: string}",
       `type Extension<T> = T extends \`\${string}.\${infer Tail}\` ? Tail extends \`\${string}.\${string}\` ? Extension<Tail> : Tail : never`,
       `type Matching<T> = T extends \`\${string}.\${infer Ext}\` ? import('maker/assets').Asset & \`\${string}.\${Extension<T>}\` : import('maker/assets').Asset`,

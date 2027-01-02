@@ -1,5 +1,10 @@
 import { assets } from 'maker/assets'
-import { Language_ja, type TextTranslations, type ResourceTranslations } from 'maker'
+import {
+  Language_ja,
+  type LanguageSource,
+  type TextTranslations,
+  type ResourceTranslations,
+} from 'maker'
 
 /**
  * @need implementation: GAME_SNAKE_IMPL
@@ -7,7 +12,7 @@ import { Language_ja, type TextTranslations, type ResourceTranslations } from 'm
 export const source = {
   text: { start: '开始', level: '第 {0} 关', score: '{0} 得分 {1}，{0}' },
   resources: { title: assets.image.title$png },
-} as const
+} satisfies LanguageSource
 
 export class Japanese extends Language_ja<typeof source> {
   private constructor() {

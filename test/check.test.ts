@@ -138,7 +138,7 @@ test('工具白名单按声明来源识别重导出成员并拒绝未登记成�
 /**
  * @need verification: test-governance-trace
  */
-test('模板默认允许新增 SDK 模块，显式开启封闭世界规则时按白名单检查', async (t) => {
+test('模板默认启用封闭世界规则，SDK 整包白名单覆盖新增模块', async (t) => {
   const source = [
     "import { AddedSdk } from 'maker-ts/added-sdk'",
     "import { AddedSdk as NestedSdk } from 'maker-ts/nested/added-sdk'",

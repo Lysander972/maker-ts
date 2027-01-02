@@ -6,13 +6,11 @@ import tseslint from 'typescript-eslint'
 
 const options = {
   parserOptions: { project: './tsconfig.json', tsconfigRootDir: import.meta.dirname },
-  rules: {
-    'static-oop/closed-world': false,
-    'static-oop/no-reflection': false,
-  },
+  rules: 'all',
   whitelist: {
     maker: true,
     'maker-ts': true,
+    'lua-types': ['math', 'floor'],
     'static-oop-for-aot': true,
     // Option 和 Dict 由 static-oop-for-aot 重导出，规则按原始声明识别成员。
     '@bloodyowl/boxed': ['value', 'values'],

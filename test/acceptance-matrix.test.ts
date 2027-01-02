@@ -32,7 +32,7 @@ test('default suites, CI jobs and verification anchors agree', () => {
     assert.equal(entry['runs-on'], config.runner)
     assert.deepEqual(
       entry.steps.flatMap((step: { run?: string }) => (step.run ? [step.run] : [])),
-      ['pnpm install --frozen-lockfile', config.command],
+      ['pnpm install --frozen-lockfile', ...config.commands],
     )
   }
   for (const suite of matrix.suites) {

@@ -319,9 +319,11 @@ export class ProjectScaffolder {
    * @need implementation: impl-pnpm
    * @need implementation: impl-requirements-trace
    * @need implementation: impl-game-jscpd
+   * @need implementation: impl-asset-build
    */
   public static readonly templates: readonly string[] = [
     '.jscpd.json',
+    '.project/assets.json',
     '.project/project.json',
     '.project/settings.json',
     '.project/i18n.json',

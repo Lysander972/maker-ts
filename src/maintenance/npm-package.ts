@@ -46,10 +46,6 @@ interface PublishConfig {
   readonly registry: string
   readonly access: string
 }
-interface Release {
-  readonly name: string
-  readonly version: string
-}
 interface Receipt {
   readonly integrity: string
 }
@@ -134,14 +130,22 @@ export class NpmPackage {
     NpmPackage.destination,
     NpmPackage.archive + '.published.json',
   )
-  private static readonly release: z.ZodType<Release> = z.looseObject({
-    name: z.string(),
-    version: z.string(),
+  private static readonly digest: z.ZodType<string> = z.hash('sha512', { enc: 'base64' })
+  private static readonly integrity: z.ZodType<string> = z
+    .string()
+    .startsWith('sha512-')
+    .refine((value: string): boolean => NpmPackage.digest.safeParse(value.slice(7)).success)
+  private static readonly release: z.ZodType<Distribution> = z.object({
+    name: z.literal(NpmEnvironment.manifest.name),
+    version: z.literal(NpmEnvironment.manifest.version),
+    dist: z.object({ integrity: NpmPackage.integrity }),
   })
-  private static readonly integrity: z.ZodType<Receipt> = z.object({ integrity: z.string() })
-  private static readonly dist: z.ZodType<Receipt> = z
-    .object({ dist: NpmPackage.integrity })
-    .transform((value: Distribution): Receipt => value.dist)
+  private static readonly accepted: z.ZodType<Receipt> = z.object({
+    name: z.literal(NpmEnvironment.manifest.name),
+    version: z.literal(NpmEnvironment.manifest.version),
+    registry: z.literal(NpmPackage.registry),
+    integrity: NpmPackage.integrity,
+  })
 
   public static manifest(): NpmManifest {
     const runtime: Map<string, string> = new Map(Dict.entries(NpmEnvironment.manifest.dependencies))
@@ -246,26 +250,19 @@ export class NpmPackage {
     }
   }
 
-  private static async published(): Promise<boolean> {
-    const response: Response = await fetch(NpmPackage.versionUrl, {
+  private static async lookup(): Promise<Response> {
+    return fetch(NpmPackage.versionUrl, {
       cache: 'no-store',
       signal: AbortSignal.timeout(15000),
     })
+  }
+
+  private static async published(response: Response, expected: Option<string>): Promise<boolean> {
     if (response.status === 404) return false
     if (!response.ok) throw new PublicationError('npm 版本查询失败 HTTP ' + String(response.status))
-    const release: Release = NpmPackage.release.parse(await response.json())
-    if (
-      release.name !== NpmEnvironment.manifest.name ||
-      release.version !== NpmEnvironment.manifest.version
-    )
-      throw new PublicationError('npm 返回的包名或版本不匹配')
-    if (existsSync(NpmPackage.receipt)) {
-      const receipt: Receipt = NpmPackage.integrity.parse(
-        JSON.parse(readFileSync(NpmPackage.receipt, 'utf8')),
-      )
-      if (NpmPackage.dist.parse(release).integrity !== receipt.integrity)
-        throw new PublicationError('npm 公开的压缩包与本次上传不一致')
-    }
+    const release: Distribution = NpmPackage.release.parse(await response.json())
+    if (expected.isSome() && release.dist.integrity !== expected.value)
+      throw new PublicationError('npm 公开的压缩包与本次上传不一致')
     return true
   }
   private static async buildArchive(): Promise<void> {
@@ -289,27 +286,59 @@ export class NpmPackage {
   /**
    * @need implementation: impl-npm-publish
    */
-  private static waitForRegistry(this: void): Promise<void> {
-    return delay(10_000)
-  }
   public static async publishOnce(
     this: void,
     check: () => Promise<boolean>,
-    accepted: () => boolean,
-    upload: () => Promise<void>,
-    wait: () => Promise<void> = NpmPackage.waitForRegistry,
+    upload: () => void,
   ): Promise<string> {
-    if (!accepted()) {
-      if (await check()) return 'published'
-      await upload()
+    if (await check()) return 'published'
+    upload()
+    return 'accepted'
+  }
+
+  private static async visible(
+    lookup: () => Promise<Response>,
+    integrity: string,
+  ): Promise<boolean> {
+    try {
+      const response: Response = await lookup()
+      if (response.status === 429 || response.status >= 500) {
+        console.warn('npm 核验暂时失败 HTTP ' + String(response.status))
+        return false
+      }
+      return await NpmPackage.published(response, Option.Some(integrity))
+    } catch (error: unknown) {
+      if (error instanceof Error) {
+        if (!(error instanceof TypeError) && error.name !== 'TimeoutError') throw error
+        console.warn('npm 核验请求中断', error.message)
+        return false
+      } else {
+        throw error
+      }
     }
-    for (let attempt: number = 0; attempt <= 30; attempt += 1) {
-      if (attempt > 0) await wait()
-      if (await check()) return 'published'
+  }
+
+  /**
+   * @need implementation: impl-npm-publish
+   */
+  public static async verify(
+    this: void,
+    receipt: string,
+    lookup: () => Promise<Response>,
+    wait: (ms: number) => Promise<void>,
+  ): Promise<void> {
+    const accepted: Receipt = NpmPackage.accepted.parse(JSON.parse(receipt))
+    const deadline: number = Date.now() + 3_600_000
+    let interval: number = 10_000
+    while (!(await NpmPackage.visible(lookup, accepted.integrity))) {
+      const remaining: number = deadline - Date.now()
+      if (remaining <= 0)
+        throw new PublicationError(
+          'npm 已受理，公开状态待核验。请仅重跑核验。' + NpmPackage.versionUrl,
+        )
+      await wait(Math.min(interval, remaining))
+      interval = Math.min(60_000, interval * 2)
     }
-    throw new PublicationError(
-      'npm 已接受发布，官方版本仍不可查。再次运行只会查询状态。' + NpmPackage.versionUrl,
-    )
   }
 
   /**
@@ -330,9 +359,7 @@ export class NpmPackage {
     )
   }
 
-  private static async uploadArchive(this: void): Promise<void> {
-    const bytes: Buffer = await readFile(resolve(NpmPackage.destination, NpmPackage.archive))
-    const integrity: string = 'sha512-' + createHash('sha512').update(bytes).digest('base64')
+  private static uploadArchive(this: void): void {
     const args: string[] = [
       'publish',
       './' + NpmPackage.archive,
@@ -368,6 +395,20 @@ export class NpmPackage {
       probe.stderr,
     )
     NpmPackage.npm(NpmPackage.destination, args)
+  }
+
+  private static async publish(): Promise<void> {
+    if (existsSync(NpmPackage.receipt)) {
+      await NpmPackage.verifyReceipt()
+      return
+    }
+    const bytes: Buffer = await readFile(resolve(NpmPackage.destination, NpmPackage.archive))
+    const integrity: string = 'sha512-' + createHash('sha512').update(bytes).digest('base64')
+    const result: string = await NpmPackage.publishOnce(
+      async (): Promise<boolean> =>
+        NpmPackage.published(await NpmPackage.lookup(), Option.Some(integrity)),
+      NpmPackage.uploadArchive,
+    )
     writeFileSync(
       NpmPackage.receipt,
       JSON.stringify({
@@ -376,7 +417,18 @@ export class NpmPackage {
         registry: NpmPackage.registry,
         integrity,
       }) + '\n',
+      { flag: 'wx' },
     )
+    console.log(result, NpmPackage.versionUrl, integrity)
+  }
+
+  private static async verifyReceipt(): Promise<void> {
+    await NpmPackage.verify(
+      readFileSync(NpmPackage.receipt, 'utf8'),
+      (): Promise<Response> => NpmPackage.lookup(),
+      (ms: number): Promise<void> => delay(ms),
+    )
+    console.log('已核验', NpmPackage.versionUrl)
   }
 
   public static async main(): Promise<void> {
@@ -392,16 +444,23 @@ export class NpmPackage {
         }).values.archive
         if (!archive)
           throw new PublicationError('请使用 pnpm run publish:npm --archive 上传已构建的归档')
-        await NpmPackage.publishOnce(
-          (): Promise<boolean> => NpmPackage.published(),
-          (): boolean => existsSync(NpmPackage.receipt),
-          NpmPackage.uploadArchive,
-        )
-        console.log(label + ' ' + NpmPackage.versionUrl)
+        await NpmPackage.publish()
         return
       }
+      case 'verify':
+        await NpmPackage.verifyReceipt()
+        return
+      case 'status':
+        if (await NpmPackage.published(await NpmPackage.lookup(), Option.None())) console.log(label)
+        else
+          console.warn(
+            '::warning::包版本未变，registry 仍不可查。本次只查询。' + NpmPackage.versionUrl,
+          )
+        return
       case 'prepare':
-        if (await NpmPackage.published()) console.log(label)
+        if (existsSync(NpmPackage.receipt)) await NpmPackage.verifyReceipt()
+        else if (await NpmPackage.published(await NpmPackage.lookup(), Option.None()))
+          console.log(label)
         else await NpmPackage.buildArchive()
         return
       case 'pack':

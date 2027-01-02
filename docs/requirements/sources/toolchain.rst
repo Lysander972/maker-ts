@@ -2435,19 +2435,23 @@ UI 双向转换
 
    资源构建由 maker-ts 统一提供，禁止向游戏工作区下发或要求新增资源配置脚本。按 Maker 官方引用策略和文件格式裁剪未引用资源，允许手动登记额外保留项。开启有损压缩后可替换图片格式（包括 PNG 转 WebP），支持默认质量与逐文件调整。构建报告说明包体体积变化。
 
+   游戏模板为配置文件提供 JSON Schema，减少 AI 填错字段和取值的情况。工程持久保存全局图片策略和逐文件覆盖。TS、TSX 可以引用 SVG、WebP 原图。明确区分引擎能直接加载的用途和需要转换的用途，对后者在编译期自动转换。路径映射保持简单，发生冲突时报告错误。通过测试模拟实际加载并核对最终产物。
+
 .. interpretation:: 区分作者资源和实际交付文件
    :id: interpretation-asset-build
    :status: active
    :implements: req-asset-build-source, req-static-tables-source, req-support-files-source
 
-   优化由构建入口选择，默认保留原图和全部资源。保留完整的作者资源和类型索引。游戏根目录的提审文件随发布配置保留原图，与运行时资源分开。引用与额外保留项均覆盖间接依赖，转换后的文件名与加载路径一致。报告区分裁剪和图片转换各自的字节变化，说明统计范围。
+   模板中的项目、设置、多语言、资源组和资源处理配置均关联随包交付的 Schema。编辑器提供字段和取值提示，检查与构建按同一约束报告错误。默认关闭裁剪和有损压缩。纹理所需的格式转换独立于压缩，转换增大体积也要使用目标格式。保留完整的作者资源和类型索引。游戏根目录的提审文件随发布配置保留原图，与运行时资源分开。引用与额外保留项均覆盖间接依赖，转换后的文件名与加载路径一致。报告区分裁剪和图片转换各自的字节变化，说明统计范围。
 
 .. design:: 根据静态引用生成资源输出清单
    :id: dsn-asset-build
    :status: approved
    :implements: interpretation-asset-build, dsn-author-projection, design-static-oop
 
-   资源组沿用 Maker 的 .project/resources.json。其 schema 不提供压缩质量和逐文件选项。复用构建命令的 --assets JSON 参数和 Zod 对资源优化参数的校验，取消 TS 配置文件、专用解析器和目录例外。
+   资源组沿用 Maker 的 .project/resources.json。其 schema 不提供转码选项。将 maker-ts 的资源选项放在 .project/assets.json，复用现有 Zod 校验和 --assets 构建参数。由 Zod 按输入类型生成 assets.schema.json，随其他配置 Schema 发布。模板通过 $schema 引用它。检查、构建、内存验收读取同一工程策略，逐文件覆盖全局值。
+
+   Svg 控件使用原始矢量文档。Texture2D 和纹理属性使用 SVG、WebP 时默认转 PNG。同一 SVG 的两种用途各自引用对应文件。复用 Sharp 的 SVG 栅格化和图片编码，保持目录与主文件名，仅替换扩展名。复用 OutputPaths 检查冲突。规划后编码不得改变目标路径，格式不适用或转换失败时报错。仅同格式压缩比较体积。
 
    两项优化独立开启。提审原图保存在 assets/submission/，配置从 .project/ 相对引用。以 TS、TSX 的静态资源引用和手动保留模式为根，遍历结构化文件、图集和配套文件，交给 Maker 资源组构建。保留依赖文件内部使用的路径。仅对保留的图片编码，按源内容和编码参数复用结果。转换路径参与冲突检查、Lua 和 UI JSON 生成、页面导回与旧产物清理。按实际写入大小报告本次优化前后差额。
 
@@ -2456,14 +2460,16 @@ UI 双向转换
    :status: active
    :implements: dsn-asset-build
 
-   资源选项在 maker-ts 内部校验并传给 AssetBuild。StaticResources 按白名单复制提审文件。StaticResources 与 BuildCommand 协调引用收集、资源处理、产物清单和报告。无头验收从内存统计脚本和资源字节数，排除源码映射和元数据。原生图形预览与上一次通过预览的同一项目比较。发布包体以发布清单为准。
+   AssetConfig 校验工程选项，build:maker 从文件配置声明生成 JSON Schema。StaticResources 收集纹理引用和原图用途，AssetBuild 规划并编码，BuildCommand 在发射 Lua 和 UI JSON 前完成转换。StaticResources 按白名单复制提审文件。无头验收从内存统计脚本和资源字节数，排除源码映射和元数据。原生图形预览与上一次通过预览的同一项目比较。发布包体以发布清单为准。
 
 .. verification:: 资源构建配置与产物一致性
    :id: verification-asset-build
    :status: active
    :implements: impl-asset-build
 
-   node:test 核对提审原图和配置引用的一致性，核对构建选项诊断、越界脚本拒绝、传递引用、资源保留清单、编码格式与质量、路径改写与导回、增量清理和字节统计。
+   node:test 核对模板配置的 Schema 引用、资源配置 Schema 与实际校验定义的一致性、提审原图和配置引用的一致性，核对构建选项诊断、越界脚本拒绝、传递引用、资源保留清单、编码格式与质量、路径改写与导回、增量清理和字节统计。
+
+   核对全局与逐文件配置、SVG 双重用途、WebP 转 PNG 增大体积、无效输入与同名冲突。用 Maker Runtime 读取纹理，断言加载结果和尺寸，核对矢量文档直接加载。
 
 .. source:: 类型化语言继承体系与实现类门禁
    :id: req-typed-i18n
@@ -2488,6 +2494,8 @@ UI 双向转换
    :status: proposed
    :implements: interpretation-typed-i18n, dsn-author-projection, design-build-artifact-agents
 
+   通过 satisfies LanguageSource 保留原文中的占位符字面量和资源类型。完整预设下无需类型断言，本地化文件使用 TypeQuery 表达 typeof source。
+
    **三层公开契约**
 
    1. maker-ts 提供抽象基类 ``Language<Code, S>``。Code 表示语言码，S 表示游戏共享的原文和默认资源。基类声明只读的 ``text`` 与 ``resources``，分别由 ``TextTranslations<S>`` 和 ``ResourceTranslations<S>`` 约束。
@@ -2499,12 +2507,13 @@ UI 双向转换
    .. code-block:: typescript
 
       // src/i18n.ts
+      import type { LanguageSource } from 'maker'
       import { assets } from 'maker/assets'
 
       export const source = {
         text: { start: '开始', level: '第 {0} 关' },
         resources: { title: assets.ui.title$png, voice: assets.audio.intro$ogg },
-      } as const
+      } satisfies LanguageSource
 
    .. code-block:: typescript
 
@@ -2513,18 +2522,19 @@ UI 双向转换
       import { assets } from 'maker/assets'
       import type { source } from '../i18n'
 
-      type Source = typeof source
-
-      export class English extends Language_en<Source> {
-        public override readonly text = {
+      export class English extends Language_en<typeof source> {
+        private constructor() {
+          super()
+        }
+        public override readonly text: TextTranslations<typeof source> = {
           start: 'Start',
           level: 'Level {0}',
-        } satisfies TextTranslations<Source>
+        }
 
-        public override readonly resources = {
+        public override readonly resources: ResourceTranslations<typeof source> = {
           title: assets.ui.english$png,
           voice: assets.audio.welcome$ogg,
-        } satisfies ResourceTranslations<Source>
+        }
       }
 
    两组映射均允许只填写有差异的项，空组用 ``{}`` 表示。文本只接受已声明文本键和字符串译文，资源只接受已声明资源键和对应类型的静态资源。保留具体键名和文件类型。目标语言可沿用标准 Maker 自动翻译和已有资源变体，无需为此创建空实现类。

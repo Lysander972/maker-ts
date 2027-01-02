@@ -7,6 +7,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 concurrency: maker-ts-npm
 jobs:
   prepare:
@@ -26,7 +27,52 @@ jobs:
           node-version: 24.11.1
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - &receipt
+        id: receipt
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { name, version } = require('./package.json')
+            const key = `npm-receipt-${name}-${version}`
+            core.setOutput('name', key)
+            const { data } = await github.rest.actions.listArtifactsForRepo({ ...context.repo, name: key })
+            if (data.total_count === 0) {
+              if (context.eventName === 'push' && process.env.GITHUB_JOB === 'prepare') {
+                const { data: previous } = await github.rest.repos.getContent({
+                  ...context.repo, path: 'package.json', ref: context.payload.before
+                })
+                const prior = JSON.parse(Buffer.from(previous.content, 'base64').toString('utf8'))
+                if (prior.name === name && prior.version === version) {
+                  core.setOutput('mode', 'status')
+                  return
+                }
+              }
+              core.setOutput('mode', 'prepare')
+              return
+            }
+            if (data.total_count !== 1) throw new Error(`回执不唯一 ${key}`)
+            const artifact = data.artifacts[0]
+            const run = artifact.workflow_run
+            if (artifact.expired || run.head_branch !== 'main' || run.head_repository_id !== run.repository_id)
+              throw new Error(`回执已过期或来源错误 ${key}`)
+            const { data: source } = await github.rest.actions.getWorkflowRun({ ...context.repo, run_id: run.id })
+            if (source.path !== '.github/workflows/npm.yml' || !['push', 'workflow_dispatch'].includes(source.event))
+              throw new Error(`回执来源工作流错误 ${key}`)
+            core.setOutput('run', run.id)
+      - &restore
+        if: steps.receipt.outputs.run != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ steps.receipt.outputs.name }}
+          run-id: ${{ steps.receipt.outputs.run }}
+          github-token: ${{ github.token }}
+          path: _build/npm
+      - if: steps.receipt.outputs.run != ''
+        run: node src/maintenance/package-npm.ts verify
+      - if: steps.receipt.outputs.mode == 'status'
+        run: node src/maintenance/package-npm.ts status
       - run: node src/maintenance/package-npm.ts prepare
+        if: steps.receipt.outputs.mode == 'prepare'
       - id: save
         if: hashFiles('_build/npm/*.tgz') != ''
         uses: actions/upload-artifact@v4
@@ -41,6 +87,7 @@ jobs:
     environment: npm
     permissions:
       contents: read
+      actions: read
       id-token: write
     steps:
       - uses: actions/checkout@v4
@@ -54,9 +101,20 @@ jobs:
           node-version: 24.11.1
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - *receipt
+      - *restore
       - uses: actions/download-artifact@v4
+        if: steps.receipt.outputs.run == ''
         with:
           artifact-ids: ${{ needs.prepare.outputs.archive }}
           path: _build/npm
           merge-multiple: true
       - run: pnpm run publish:npm --archive
+        if: steps.receipt.outputs.run == ''
+      - uses: actions/upload-artifact@v4
+        if: steps.receipt.outputs.run == ''
+        with:
+          name: ${{ steps.receipt.outputs.name }}
+          path: _build/npm/*.published.json
+          if-no-files-found: error
+      - run: node src/maintenance/package-npm.ts verify

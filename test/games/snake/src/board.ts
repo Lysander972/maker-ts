@@ -1,5 +1,9 @@
 import { Option } from 'static-oop-for-aot'
 
+interface Body extends Array<number> {
+  0: number
+}
+
 /**
  * @need implementation: impl-ts-game-cases
  */
@@ -8,9 +12,9 @@ export class Board {
   private next: number = 1
   private active: boolean = false
   private end: string = ''
-  private readonly body: [number, ...number[]]
+  private readonly body: Body
   private food: number
-  public constructor(body: [number, ...number[]] = [76, 75, 74, 73], food: number = 79) {
+  public constructor(body: Body = [76, 75, 74, 73], food: number = 79) {
     this.body = body
     this.food = food
   }

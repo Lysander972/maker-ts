@@ -500,7 +500,17 @@ export class LuaProject implements lua.Plugin {
     ...Dict.fromEntries([[ts.SyntaxKind.ConditionalExpression, this.conditional.bind(this)]]),
     ...Dict.fromEntries([[ts.SyntaxKind.IfStatement, this.condition.bind(this)]]),
     ...Dict.fromEntries([[ts.SyntaxKind.WhileStatement, this.condition.bind(this)]]),
-    ...Dict.fromEntries([[ts.SyntaxKind.Identifier, LuaProject.identifier]]),
+    ...Dict.fromEntries([
+      [
+        ts.SyntaxKind.Identifier,
+        (node: ts.Identifier, context: lua.TransformationContext): lua.Expression => {
+          const path: Option<string> = this.resources.reference(node)
+          return path.isSome()
+            ? lua.createStringLiteral(path.value, node)
+            : LuaProject.identifier(node, context)
+        },
+      ],
+    ]),
     ...Dict.fromEntries([
       [
         ts.SyntaxKind.PropertyAccessExpression,

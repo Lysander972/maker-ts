@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -13,6 +14,7 @@ import {
   archive,
   npmReadme,
   publishOnce,
+  verify,
   requireOidc,
 } from '../src/maintenance/package-npm.ts'
 import { AuthorWorkspace } from './author-workspace.ts'
@@ -290,7 +292,8 @@ test('npm 只使用发布作业的 OIDC，拒绝上传时立即停止', async ()
   assert.equal(job.needs, 'prepare')
   assert.equal(workflow.jobs.prepare.outputs.archive, '${{ steps.save.outputs.artifact-id }}')
   const download = job.steps.find(
-    (step: { uses?: string }) => step.uses === 'actions/download-artifact@v4',
+    (step: { uses?: string; with?: Record<string, string> }) =>
+      step.uses === 'actions/download-artifact@v4' && step.with?.['artifact-ids'],
   )
   assert.equal(download.with['artifact-ids'], '${{ needs.prepare.outputs.archive }}')
   assert.equal(job.permissions['id-token'], 'write')
@@ -301,8 +304,7 @@ test('npm 只使用发布作业的 OIDC，拒绝上传时立即停止', async ()
   await assert.rejects(
     publishOnce(
       async () => false,
-      () => false,
-      async () => {
+      () => {
         uploads++
         throw failure
       },
@@ -330,8 +332,7 @@ test('npm dry-run 需明确确认 OIDC，缺少身份或交换失败时不上传
     await assert.rejects(
       publishOnce(
         async () => false,
-        () => false,
-        async () => {
+        () => {
           requireOidc(status === 0, log)
           uploads++
         },
@@ -345,63 +346,217 @@ test('npm dry-run 需明确确认 OIDC，缺少身份或交换失败时不上传
 /**
  * @need verification: verification-npm-publish
  */
-test('npm repeats only the registry lookup after an accepted upload', async () => {
+test('npm 回执跨作业恢复，先保存再核验，重跑仅执行核验', async () => {
+  const { jobs, permissions } = parse(readFileSync('.github/workflows/npm.yml', 'utf8'))
+  assert.equal(permissions.actions, 'read')
+  assert.equal(jobs.publish.permissions.actions, 'read')
+  const key = 'npm-receipt-' + manifest.name + '-' + manifest.version
+  const run = { id: 42, head_branch: 'main', head_repository_id: 7, repository_id: 7 }
+  const artifact = { expired: false, workflow_run: run }
+  const source = { path: '.github/workflows/npm.yml', event: 'push' }
+  const prior = { name: manifest.name, version: manifest.version }
+  const event = { eventName: 'push', payload: { before: 'commit-before-push' } }
+  const repos = {
+    async getContent(args: { path: string; ref: string }) {
+      assert.equal(args.path, 'package.json')
+      assert.equal(args.ref, event.payload.before)
+      return { data: { content: Buffer.from(JSON.stringify(prior)).toString('base64') } }
+    },
+  }
+  const receipts: (typeof artifact)[] = []
+  const actions = {
+    async listArtifactsForRepo({ name }: { name: string }) {
+      assert.equal(name, key)
+      return { data: { total_count: receipts.length, artifacts: receipts } }
+    },
+    async getWorkflowRun({ run_id }: { run_id: number }) {
+      assert.equal(run_id, run.id)
+      return { data: source }
+    },
+  }
+  const verifyCommand = 'node src/maintenance/package-npm.ts verify'
+  async function plan(job: typeof jobs.publish) {
+    const outputs = new Map<string, string>()
+    const steps: string[] = []
+    for (const step of job.steps) {
+      if (step.id === 'receipt') {
+        assert.equal(step.uses, 'actions/github-script@v7')
+        await runInNewContext('(async () => {' + step.with.script + '})()', {
+          github: { rest: { actions, repos } },
+          Buffer,
+          process: { env: { GITHUB_JOB: job === jobs.prepare ? 'prepare' : 'publish' } },
+          core: { setOutput: (field: string, value: string) => outputs.set(field, value) },
+          context: { ...event, repo: { owner: 'Lysander972', repo: 'maker-ts' } },
+          require: (path: string) => {
+            assert.equal(path, './package.json')
+            return JSON.parse(readFileSync('package.json', 'utf8'))
+          },
+        })
+        assert.equal(outputs.get('name'), key)
+        continue
+      }
+      if (step.if === "steps.receipt.outputs.run != ''" && !outputs.has('run')) continue
+      if (step.if === "steps.receipt.outputs.run == ''" && outputs.has('run')) continue
+      if (step.if === "steps.receipt.outputs.mode == 'status'" && outputs.get('mode') !== 'status')
+        continue
+      if (
+        step.if === "steps.receipt.outputs.mode == 'prepare'" &&
+        outputs.get('mode') !== 'prepare'
+      )
+        continue
+      if (step.uses === 'actions/download-artifact@v4' && step.with.name) {
+        assert.equal(outputs.get('run'), run.id)
+        assert.equal(step.with.name, '${{ steps.receipt.outputs.name }}')
+        assert.equal(step.with['run-id'], '${{ steps.receipt.outputs.run }}')
+        assert.equal(step.with['github-token'], '${{ github.token }}')
+        assert.equal(step.with.path, '_build/npm')
+        steps.push('restore')
+      }
+      if (step.uses === 'actions/upload-artifact@v4' && job === jobs.publish) {
+        assert.equal(step.with.name, '${{ steps.receipt.outputs.name }}')
+        assert.equal(step.with.path, '_build/npm/*.published.json')
+        assert.equal(step.with['if-no-files-found'], 'error')
+        steps.push('save')
+      }
+      if (step.run && !step.run.startsWith('pnpm install')) steps.push(step.run)
+    }
+    return steps
+  }
+  assert.deepEqual(await plan(jobs.prepare), ['node src/maintenance/package-npm.ts status'])
+  event.eventName = 'workflow_dispatch'
+  assert.deepEqual(await plan(jobs.prepare), ['node src/maintenance/package-npm.ts prepare'])
+  event.eventName = 'push'
+  prior.version = '0.0.0'
+  assert.deepEqual(await plan(jobs.prepare), ['node src/maintenance/package-npm.ts prepare'])
+  assert.deepEqual(await plan(jobs.publish), [
+    'pnpm run publish:npm --archive',
+    'save',
+    verifyCommand,
+  ])
+  receipts.push(artifact)
+  for (const job of [jobs.prepare, jobs.publish])
+    assert.deepEqual(await plan(job), ['restore', verifyCommand])
+  source.event = 'pull_request'
+  await assert.rejects(plan(jobs.prepare), { message: '回执来源工作流错误 ' + key })
+  source.event = 'workflow_dispatch'
+  source.path = '.github/workflows/other.yml'
+  await assert.rejects(plan(jobs.publish), { message: '回执来源工作流错误 ' + key })
+  source.path = '.github/workflows/npm.yml'
+  run.head_repository_id = 8
+  await assert.rejects(plan(jobs.prepare), { message: '回执已过期或来源错误 ' + key })
+  run.head_repository_id = 7
+  artifact.expired = true
+  await assert.rejects(plan(jobs.publish), { message: '回执已过期或来源错误 ' + key })
+  receipts.push(artifact)
+  await assert.rejects(plan(jobs.prepare), { message: '回执不唯一 ' + key })
+})
+
+const receipt = {
+  name: manifest.name,
+  version: manifest.version,
+  registry: manifest.publishConfig.registry,
+  integrity: 'sha512-' + createHash('sha512').update(archive).digest('base64'),
+}
+const release = {
+  name: manifest.name,
+  version: manifest.version,
+  dist: { integrity: receipt.integrity },
+}
+
+/**
+ * @need verification: verification-npm-publish
+ */
+test('npm 受理后独立核验，超过原五分钟、限流、超时和服务恢复均只上传一次', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: 0 })
   let uploads = 0
-  let visible = false
-  const run = () =>
-    publishOnce(
-      async () => visible,
-      () => uploads > 0,
-      async () => {
-        uploads++
-      },
-      async () => {},
-    )
-  await assert.rejects(run(), {
-    message:
-      'npm 已接受发布，官方版本仍不可查。再次运行只会查询状态。https://registry.npmjs.org/' +
-      manifest.name +
-      '/' +
-      manifest.version,
-  })
-  await assert.rejects(run(), {
-    message:
-      'npm 已接受发布，官方版本仍不可查。再次运行只会查询状态。https://registry.npmjs.org/' +
-      manifest.name +
-      '/' +
-      manifest.version,
-  })
-  visible = true
-  await run()
-  await publishOnce(
-    async () => true,
-    () => false,
+  let checks = 0
+  const upload = () => {
+    uploads++
+  }
+  assert.equal(await publishOnce(async () => false, upload), 'accepted')
+  const waits: number[] = []
+  await verify(
+    JSON.stringify(receipt),
     async () => {
-      uploads++
+      checks++
+      if (checks === 1) throw new TypeError('fetch failed')
+      if (checks === 2) throw new DOMException('timeout', 'TimeoutError')
+      if (checks === 3) return new Response(null, { status: 429 })
+      if (checks === 4) return new Response(null, { status: 503 })
+      if (Date.now() < 900_000) return new Response(null, { status: 404 })
+      return Response.json(release)
+    },
+    async (ms) => {
+      waits.push(ms)
+      t.mock.timers.tick(ms)
     },
   )
+  assert.deepEqual(waits.slice(0, 4), [10000, 20000, 40000, 60000])
+  assert.equal(Math.max(...waits), 60000)
+  assert.equal(checks, waits.length + 1)
+  assert.equal(await publishOnce(async () => true, upload), 'published')
   assert.equal(uploads, 1)
 })
 
 /**
  * @need verification: verification-npm-publish
  */
-test('npm waits for the accepted version to become visible without uploading twice', async () => {
-  let uploads = 0
-  let waits = 0
-  const result = await publishOnce(
-    async () => waits === 2,
-    () => false,
-    async () => {
-      uploads++
-    },
-    async () => {
-      waits++
-    },
+test('npm 持续不可见保留待核验状态，重跑可凭同一回执完成', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: 0 })
+  const saved = JSON.stringify(receipt)
+  await assert.rejects(
+    verify(
+      saved,
+      async () => new Response(null, { status: 404 }),
+      async (ms) => t.mock.timers.tick(ms),
+    ),
+    (error: Error) => error.message.includes('已受理，公开状态待核验'),
   )
-  assert.equal(result, 'published')
-  assert.equal(uploads, 1)
-  assert.equal(waits, 2)
+  assert.equal(Date.now(), 3600000)
+  await verify(
+    saved,
+    async () => Response.json(release),
+    async () => assert.fail(),
+  )
+})
+
+/**
+ * @need verification: verification-npm-publish
+ */
+test('npm 拒绝损坏或错配的回执、非临时 HTTP 错误和公开内容冲突', async () => {
+  const unexpected = async (): Promise<never> => assert.fail('不应发起请求或继续轮询')
+  for (const bad of [
+    { name: 'other' },
+    { version: '0.0.0' },
+    { registry: 'other' },
+    { integrity: 'bad' },
+  ])
+    await assert.rejects(verify(JSON.stringify({ ...receipt, ...bad }), unexpected, unexpected), {
+      name: 'ZodError',
+    })
+  for (const status of [400, 401, 403])
+    await assert.rejects(
+      verify(JSON.stringify(receipt), async () => new Response(null, { status }), unexpected),
+      { message: 'npm 版本查询失败 HTTP ' + status },
+    )
+  for (const bad of [{ name: 'other' }, { version: '0.0.0' }, { dist: {} }])
+    await assert.rejects(
+      verify(
+        JSON.stringify(receipt),
+        async () => Response.json({ ...release, ...bad }),
+        unexpected,
+      ),
+      { name: 'ZodError' },
+    )
+  const integrity = 'sha512-' + createHash('sha512').update('other').digest('base64')
+  await assert.rejects(
+    verify(
+      JSON.stringify(receipt),
+      async () => Response.json({ ...release, dist: { integrity } }),
+      unexpected,
+    ),
+    { message: 'npm 公开的压缩包与本次上传不一致' },
+  )
 })
 /**
  * @need verification: verification-npm-publish

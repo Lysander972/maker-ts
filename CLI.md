@@ -90,7 +90,7 @@ npm run maker -- doctor
 
 游戏逻辑和界面只写在 `src/`，测试只写在 `test/`，原始素材只放在 `assets/`。提交上传完整游戏仓库。运行包只从 `scripts/` 和 `built-assets/` 取文件。
 
-直接编辑根目录 `.project/` 下的 `project.json`、`settings.json`、`i18n.json` 和 `resources.json`。编辑器按 `node_modules/maker-ts/src/compiler/schemas/` 中的 JSON Schema 提示字段。`npm run check`、`npm run check:types` 和 `npm run build` 都检查配置。检查时资源和界面声明只在内存中更新。运行 `build` 将最新声明和资源索引写入 `_build/types/`。`entry`、`entry@client`、`entry@server` 均相对于 `scripts/`，默认 `main.lua`。`build.asset_dirs` 使用 `../built-assets` 与 `../scripts`。构建只读取和校验配置。
+直接编辑根目录 `.project/` 下的 `project.json`、`settings.json`、`i18n.json`、`resources.json` 和 `assets.json`。编辑器按 `node_modules/maker-ts/src/compiler/schemas/` 中的 JSON Schema 提示字段。`npm run check`、`npm run check:types` 和 `npm run build` 都检查配置。检查时资源和界面声明只在内存中更新。运行 `build` 将最新声明和资源索引写入 `_build/types/`。`entry`、`entry@client`、`entry@server` 均相对于 `scripts/`，默认 `main.lua`。`build.asset_dirs` 使用 `../built-assets` 与 `../scripts`。构建只读取和校验配置。
 
 | 编辑位置                  | 用途                                                                       |
 | ------------------------- | -------------------------------------------------------------------------- |
@@ -98,9 +98,42 @@ npm run maker -- doctor
 | `.project/settings.json`  | 引擎资源、构建、运行和多人设置。                                           |
 | `.project/i18n.json`      | 源语言、目标语言与文本提取规则。                                           |
 | `.project/resources.json` | 附加资源组和预加载组名。default 组按检索目录匹配。                         |
-| `config/assets.ts`        | 资源保留、裁剪和图片编码。                                                 |
+| `.project/assets.json`    | maker-ts 的资源裁剪、图片转码与压缩策略。                                  |
 
 例如把 `.project/settings.json` 中的 `'@runtime'` 设为 `{ multiplayer: { enabled: true, max_players: 4 } }`。将 `enabled` 写成字符串会得到类型错误。命令选项只影响当次请求。
+
+## 图片转码
+
+在 TS 和 TSX 中按原图引用，例如 `assets.icons.home$svg`。默认策略根据加载方式选择产物。
+
+| 引用位置                                                                  | 产物                           |
+| ------------------------------------------------------------------------- | ------------------------------ |
+| `<Svg src={assets.icons.home$svg} />`                                     | `icons/home.svg`，保留矢量文档 |
+| `<Panel backgroundImage={assets.icons.home$svg} />`                       | `icons/home.png`，静态位图     |
+| `ResourceCache.instance.GetResource('Texture2D', assets.tiles.wall$webp)` | `tiles/wall.png`               |
+
+Maker 的 Svg 控件可以读取 SVG。Texture2D 无法直接加载 SVG、WebP。编译器根据能静态确定的纹理引用自动转 PNG，保留透明通道。两种用途共用一份 SVG 时会同时输出 SVG 和 PNG。转换只替换扩展名，JPEG 使用 `.jpg`。若目标路径与其他文件冲突，构建报 `MKOUTPUT` 并列出双方来源。
+
+在游戏工程的 `.project/assets.json` 中设置全局策略。下面的配置默认输出 PNG，单独将不透明的背景转成 JPEG，矢量图标按用途处理。
+
+```json
+{
+  "images": {
+    "enabled": true,
+    "format": "png",
+    "quality": 80,
+    "files": [
+      { "path": "scene/sky.webp", "format": "jpeg", "quality": 90 },
+      { "path": "icons/home.svg", "format": "auto" }
+    ]
+  }
+}
+```
+
+- `images.enabled` 默认关闭可选压缩和批量转换。默认 `auto` 仍会转换纹理所需的 SVG、WebP。运行时动态决定用途时，用 `files` 对源文件显式指定格式并开启处理。
+- `files` 按相对 `assets/` 的完整路径覆盖 `enabled`、`format` 和 `quality`。质量为 1 到 100 的整数。`exclude` 接受路径或 glob。显式保留不适用的纹理格式会产生诊断。
+- `original` 保持原格式。`png`、`jpeg`、`webp` 指定输出格式。跨格式转换即使体积增加也使用目标文件，同格式压缩只保留更小的结果。JPEG 会丢失透明通道，带透明通道的源图转 JPEG 时构建报错。
+- `check`、`check:types`、`build` 和运行验收共用工程配置。`build --assets` 只在本次构建替换传入的 `images` 或 `prune` 整节。构建后可在 `_build/asset-report.json` 核对源文件、目标和字节变化。
 
 ## 类型化多语言
 
@@ -109,12 +142,13 @@ npm run maker -- doctor
 在 `src/i18n.ts` 导出共享原文和默认资源。
 
 ```ts
+import type { LanguageSource } from 'maker'
 import { assets } from 'maker/assets'
 
 export const source = {
   text: { start: '开始', level: '第 {0} 关' },
   resources: { title: assets.title$png },
-} as const
+} satisfies LanguageSource
 ```
 
 maker-ts 根据目标语言从通用基类 `Language` 派生语言抽象类。英文实现可放在 `src/i18n/English.ts`。
@@ -124,17 +158,17 @@ import { Language_en, type TextTranslations, type ResourceTranslations } from 'm
 import { assets } from 'maker/assets'
 import type { source } from '../i18n'
 
-type Source = typeof source
-
-export class English extends Language_en<Source> {
-  public override readonly text = {
+export class English extends Language_en<typeof source> {
+  private constructor() {
+    super()
+  }
+  public override readonly text: TextTranslations<typeof source> = {
     start: 'Start',
     level: 'Level {0}',
-  } satisfies TextTranslations<Source>
-
-  public override readonly resources = {
+  }
+  public override readonly resources: ResourceTranslations<typeof source> = {
     title: assets.en.art$png,
-  } satisfies ResourceTranslations<Source>
+  }
 }
 ```
 
@@ -150,23 +184,23 @@ export class English extends Language_en<Source> {
 
 <!-- game-commands:begin -->
 
-| 命令 | 用途 |
-| --- | --- |
-| `npm run init` | 初始化工程、新建或绑定项目。 |
-| `npm run check` | 检查工程及项目启用的 ESLint、Prettier 阶段。 |
-| `npm run check:types` | 在内存中检查类型、编译契约和界面。 |
-| `npm run check:eslint` | 按工程 ESLint 配置检查源码。 |
-| `npm run check:prettier` | 检查游戏源码、测试和 ESLint 配置的排版。 |
-| `npm run check:duplicates` | 按 .jscpd.json 检查 src/ 下的 TypeScript 重复代码。 |
-| `npm run check:architecture` | 核对架构图与实际依赖。 |
-| `npm run build` | 编译 TS、TSX 和资源，写入构建产物。 |
-| `npm run build:watch` | 立即构建，随后监听文件变化并重新构建。 |
-| `npm test` | 运行 Node 单元测试。 |
-| `npm run test:runtime` | 在内存中运行游戏断言。 |
-| `npm run test:visual` | 运行图形预览，保存截图和报告。 |
-| `npm run requirements:build` | 构建需求图。 |
-| `npm run requirements:audit` | 核对需求 ID 和追踪关系。 |
-| `npm run maker` | 调用 Maker 服务，使用 -- 传递子命令。 |
+| 命令                         | 用途                                                |
+| ---------------------------- | --------------------------------------------------- |
+| `npm run init`               | 初始化工程、新建或绑定项目。                        |
+| `npm run check`              | 检查工程及项目启用的 ESLint、Prettier 阶段。        |
+| `npm run check:types`        | 在内存中检查类型、编译契约和界面。                  |
+| `npm run check:eslint`       | 按工程 ESLint 配置检查源码。                        |
+| `npm run check:prettier`     | 检查游戏源码、测试和 ESLint 配置的排版。            |
+| `npm run check:duplicates`   | 按 .jscpd.json 检查 src/ 下的 TypeScript 重复代码。 |
+| `npm run check:architecture` | 核对架构图与实际依赖。                              |
+| `npm run build`              | 编译 TS、TSX 和资源，写入构建产物。                 |
+| `npm run build:watch`        | 立即构建，随后监听文件变化并重新构建。              |
+| `npm test`                   | 运行 Node 单元测试。                                |
+| `npm run test:runtime`       | 在内存中运行游戏断言。                              |
+| `npm run test:visual`        | 运行图形预览，保存截图和报告。                      |
+| `npm run requirements:build` | 构建需求图。                                        |
+| `npm run requirements:audit` | 核对需求 ID 和追踪关系。                            |
+| `npm run maker`              | 调用 Maker 服务，使用 -- 传递子命令。               |
 
 <!-- game-commands:end -->
 

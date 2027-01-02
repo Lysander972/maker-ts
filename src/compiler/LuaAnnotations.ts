@@ -582,16 +582,16 @@ export class LuaAnnotations implements lua.Plugin {
     for (const loop of statements.filter(lua.isRepeatStatement)) {
       for (const statement of loop.body.statements.filter(lua.isAssignmentStatement)) {
         const value: Option<lua.Expression> = Option.fromUndefined(statement.right[0])
+        const left: Option<lua.AssignmentLeftHandSideExpression> = Option.fromUndefined(
+          statement.left[0],
+        )
         if (
           value.isSome() &&
           lua.isBinaryExpression(value.value) &&
           value.value.operator === lua.SyntaxKind.OrOperator &&
           lua.isIdentifier(value.value.left) &&
-          Option.fromUndefined(statement.left[0]).mapOr(
-            false,
-            (left: lua.AssignmentLeftHandSideExpression): boolean =>
-              value.isSome() && lua.isBinaryExpression(value.value) && value.value.left === left,
-          )
+          left.isSome() &&
+          value.value.left === left.value
         )
           statement.trailingComments = ['-@cast ' + value.value.left.text + ' boolean']
       }

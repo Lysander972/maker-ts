@@ -1,6 +1,6 @@
 export interface ImageSettings {
   readonly quality: number
-  readonly format: 'webp' | 'jpeg' | 'png' | 'original'
+  readonly format: 'auto' | 'webp' | 'jpeg' | 'png' | 'original'
   readonly enabled: boolean
 }
 

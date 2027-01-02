@@ -424,9 +424,7 @@ export class StructuralRules {
         ts.isGetAccessorDeclaration(node) ||
         ts.isSetAccessorDeclaration(node)) &&
         !ts.isObjectLiteralExpression(node.parent)) ||
-      (ts.isFunctionDeclaration(node) &&
-        Option.fromUndefined(node.parent).isSome() &&
-        ts.isSourceFile(node.parent))
+      (ts.isFunctionDeclaration(node) && ts.isSourceFile(node.parent))
     )
   }
 

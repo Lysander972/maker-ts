@@ -24,6 +24,8 @@ import { WebRuntimeInstall } from '../src/infrastructure/web-install.ts'
 import { MakerMetadata } from '../src/infrastructure/maker-meta.ts'
 const { resourceUuid } = MakerMetadata
 import { MakerCommand } from '../src/cli/maker/maker.ts'
+import Ajv from 'ajv'
+import { AssetConfig } from '../src/compiler/AssetConfig.ts'
 import { MakerConfiguration } from '../src/compiler/MakerConfiguration.ts'
 import { UiTsxCompiler } from '../src/compiler/UiTsxCompiler.ts'
 import { MakerProject } from '../src/application/maker/project.ts'
@@ -103,6 +105,11 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
   )
   const templates = AuthorWorkspace.templates
   AuthorWorkspace.assertDelivery(files)
+  assert.deepEqual(JSON.parse(files.get('.project/assets.json')!), {
+    $schema: '../node_modules/maker-ts/src/compiler/schemas/assets.schema.json',
+    prune: { enabled: false, keep: [] },
+    images: { enabled: false, format: 'auto', quality: 80, exclude: [], files: [] },
+  })
   const nodeConfig = JSON.parse(files.get('tsconfig.node.json')!)
   assert.deepEqual(nodeConfig.compilerOptions.types, ['node', 'maker-ts', 'lua-types/5.4'])
   assert.equal(nodeConfig.compilerOptions.rootDirs, undefined)
@@ -269,6 +276,31 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
   }
 })
 
+/**
+ * @need verification: verification-asset-build
+ * @need verification: verification-scaffold-complete
+ */
+test('模板配置引用随包交付的 Schema，资源选项与 Zod 输入一致', () => {
+  const ajv = new Ajv()
+  for (const name of ['project', 'settings', 'resources', 'i18n', 'assets']) {
+    const config = JSON.parse(files.get('.project/' + name + '.json')!)
+    const path = 'src/compiler/schemas/' + name + '.schema.json'
+    assert.equal(config.$schema, '../node_modules/maker-ts/' + path)
+    const schema = JSON.parse(SdkSource.read(path))
+    const validate = ajv.compile(schema)
+    assert.ok(validate(config), ajv.errorsText(validate.errors))
+    if (name === 'assets') {
+      assert.deepEqual(schema, AssetConfig.jsonSchema())
+      for (const images of [{ quality: 101 }, { format: 'jpg' }, { files: [{}] }, { quailty: 80 }])
+        assert.equal(validate({ images }), false, JSON.stringify(images))
+    }
+  }
+  const options = AssetConfig.load(resolve('templates/game'), '{"images":{"quality":45}}').options
+  assert.deepEqual(Object.keys(options).sort(), ['images', 'prune'])
+  assert.equal(options.images.quality, 45)
+  assert.equal(options.prune.enabled, false)
+})
+
 async function checkThrowsReferences(eslint: ESLint, filePath: string): Promise<void> {
   const source = [
     "import type { CheckedException, UncheckedException } from 'static-oop-for-aot'",
@@ -297,7 +329,7 @@ async function checkThrowsReferences(eslint: ESLint, filePath: string): Promise<
  * @need verification: verification-check-diagnostics
  * @need verification: verification-scaffold-complete
  */
-test('生成的 ESLint 配置在 TS 和 TSX 中启用 JSDoc 引用计数与未使用检查', async () => {
+test('生成的 ESLint 配置在 TS、TSX 和本地化源码默认全开静态规则并检查 JSDoc 引用', async () => {
   const filename = resolve('eslint.config.ts')
   const source = files.get('eslint.config.ts')!
   const inherited = [
@@ -310,6 +342,12 @@ test('生成的 ESLint 配置在 TS 和 TSX 中启用 JSDoc 引用计数与未�
   assert.ok(generated && typeof generated === 'object' && 'default' in generated)
   assert.ok(Array.isArray(generated.default))
   const eslint = new ESLint({ overrideConfigFile: true, overrideConfig: generated.default })
+  const preset = new ESLint({
+    overrideConfigFile: true,
+    overrideConfig: staticOop({ rules: 'all' }),
+  })
+  const all: Linter.Config = await preset.calculateConfigForFile('src/main.ts')
+  assert.ok(all.rules)
   for (const file of ['src/main.ts', 'src/panel.tsx', 'src/i18n.ts', 'src/i18n/en.ts']) {
     const config: Linter.Config = await eslint.calculateConfigForFile(file)
     assert.ok(config.rules)
@@ -317,19 +355,46 @@ test('生成的 ESLint 配置在 TS 和 TSX 中启用 JSDoc 引用计数与未�
       ...inherited,
       'native-methods/no-native-methods',
       'static-oop/checked-exceptions',
+      'static-oop/closed-world',
+      'static-oop/no-reflection',
+      'static-oop/require-fallback-reason',
     ]) {
       const setting: unknown = config.rules[rule]
       assert.ok(Array.isArray(setting), rule)
       assert.equal(setting[0], 2, file + ' ' + rule)
     }
     assert.equal(Object.hasOwn(config.rules, '@typescript-eslint/no-extraneous-class'), false, file)
-    for (const rule of ['static-oop/closed-world', 'static-oop/no-reflection']) {
+    for (const [rule, expected] of Object.entries(all.rules)) {
+      if (!rule.startsWith('static-oop/')) continue
       const setting: unknown = config.rules[rule]
-      assert.ok(Array.isArray(setting), rule)
-      assert.equal(setting[0], 0, file + ' ' + rule)
+      assert.ok(Array.isArray(expected) && Array.isArray(setting), rule)
+      assert.equal(setting[0], expected[0], file + ' ' + rule)
     }
   }
   await checkThrowsReferences(eslint, 'src/workspace/GameConfiguration.ts')
+  const [report] = await eslint.lintText(
+    [
+      'export class Price {',
+      '  private constructor() {}',
+      '  public static read(items: number[]): number {',
+      '    Object.keys(items)',
+      '    return items[0] ?? 0',
+      '  }',
+      '}',
+    ].join('\n'),
+    { filePath: 'src/workspace/GameConfiguration.ts' },
+  )
+  assert.ok(report)
+  assert.equal(report.fatalErrorCount, 0)
+  for (const [rule, line] of [
+    ['static-oop/closed-world', 4],
+    ['static-oop/no-reflection', 4],
+    ['static-oop/require-fallback-reason', 5],
+  ] as const)
+    assert.ok(
+      report.messages.some((m) => m.ruleId === rule && m.line === line && m.severity === 2),
+      rule,
+    )
 })
 
 /**
@@ -1624,12 +1689,7 @@ test('generated workspace uses the local CLI and selected Maker services', async
   const eslint = new ESLint({ cwd })
   const config: Linter.Config = await eslint.calculateConfigForFile('src/main.ts')
   assert.ok(config.rules)
-  for (const entry of staticOop({
-    rules: {
-      'static-oop/closed-world': false,
-      'static-oop/no-reflection': false,
-    },
-  })) {
+  for (const entry of staticOop({ rules: 'all' })) {
     if (!entry.rules) continue
     for (const [rule, expected] of Object.entries(entry.rules)) {
       const setting: unknown = config.rules[rule]
@@ -1744,7 +1804,7 @@ test('generated workspace uses the local CLI and selected Maker services', async
   assert.equal(manifest.scripts.maker, 'maker-ts maker')
   assert.equal(manifest.devDependencies['@taptap/maker-mcp'], undefined)
   assert.equal(manifest.devDependencies['@modelcontextprotocol/sdk'], undefined)
-  for (const name of ['project', 'settings', 'resources', 'i18n']) {
+  for (const name of ['project', 'settings', 'resources', 'i18n', 'assets']) {
     assert.ok(
       existsSync(join(cwd, 'node_modules/maker-ts/src/compiler/schemas', name + '.schema.json')),
     )

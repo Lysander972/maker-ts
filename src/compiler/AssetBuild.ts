@@ -75,6 +75,7 @@ export class AssetBuild {
         files.push([source, target])
     return files
   }
+  public readonly originals: Set<string> = new Set()
   private readonly targets: Map<string, string> = new Map()
   private readonly encodings: Map<string, ImageSettings> = new Map()
   private readonly encoded: Map<string, string> = new Map()
@@ -90,7 +91,13 @@ export class AssetBuild {
     source: z.string(),
     target: z.string(),
   })
-  private static readonly images: ReadonlySet<string> = new Set(['.png', '.jpg', '.jpeg', '.webp'])
+  private static readonly images: ReadonlySet<string> = new Set([
+    '.png',
+    '.jpg',
+    '.jpeg',
+    '.webp',
+    '.svg',
+  ])
 
   /**
    * 单文件选项必须指向一个存在的图片。
@@ -102,9 +109,9 @@ export class AssetBuild {
     keep: readonly string[],
     options: string,
   ): AssetBuild {
-    const config: AssetOptions = AssetConfig.parse(options)
-    const build: AssetBuild = new AssetBuild(root, paths, keep, config)
-    build.checkImages()
+    const config: AssetConfig = AssetConfig.load(root, options)
+    const build: AssetBuild = new AssetBuild(root, paths, keep, config.options)
+    build.checkImages(config.imageSource)
     return build
   }
   private constructor(
@@ -124,15 +131,14 @@ export class AssetBuild {
   /**
    * @throws {AssetError}
    */
-  private checkImages(): void {
+  private checkImages(source: string): void {
     for (const item of this.config.images.files) {
       if (
         !this.paths.includes(item.path) ||
         !AssetBuild.images.has(posix.extname(item.path).toLowerCase())
       )
-        throw new AssetError('--assets', '未找到可配置的图片 ' + item.path)
-      if (this.overrides.has(item.path))
-        throw new AssetError('--assets', '重复的图片配置 ' + item.path)
+        throw new AssetError(source, '未找到可配置的图片 ' + item.path)
+      if (this.overrides.has(item.path)) throw new AssetError(source, '重复的图片配置 ' + item.path)
       this.overrides.set(item.path, item)
     }
   }
@@ -144,9 +150,16 @@ export class AssetBuild {
     roots: Iterable<string>,
     variants: readonly LanguageVariant[] = [],
     codes: readonly string[] = [],
+    textures: ReadonlySet<string> = new Set(),
+    originals: ReadonlySet<string> = new Set(),
   ): void {
-    this.planVariants(new Set(roots), variants, codes)
-    this.planTargets()
+    const transform: boolean =
+      this.overrides.size > 0 ||
+      Array.from(textures).some((file: string): boolean =>
+        ['.svg', '.webp'].includes(posix.extname(file).toLowerCase()),
+      )
+    this.planVariants(new Set(roots), variants, codes, transform)
+    this.planTargets(textures, originals)
     this.resolveVariants()
   }
   /** @throws {AssetError} */
@@ -154,10 +167,11 @@ export class AssetBuild {
     ordinary: ReadonlySet<string>,
     variants: readonly LanguageVariant[],
     codes: readonly string[],
+    transform: boolean,
   ): void {
     const mappings: LanguageVariant[] = [...variants]
     mappings.push(...this.nativeVariants(codes))
-    this.dependencies.collect(ordinary, this.config)
+    this.dependencies.collect(ordinary, this.config, transform)
     for (const item of mappings) {
       if (!this.dependencies.retained.has(item.base)) continue
       const ext: string = posix.extname(item.base)
@@ -175,44 +189,23 @@ export class AssetBuild {
       )
         this.variantsOnly.add(item.source)
     }
-    if (this.variants.size > 0) this.dependencies.collect(this.variants.values(), this.config)
+    if (this.variants.size > 0)
+      this.dependencies.collect(this.variants.values(), this.config, transform)
     for (const file of this.dependencies.fixed) this.variantsOnly.delete(file)
   }
-  // Maker 按默认资源的实际扩展名寻找变体。组内有图片无法转码时，整组保留原格式。
+  /** @throws {AssetError} */
   private resolveVariants(): void {
-    if (this.mappings.length === 0) return
-    this.alignFormats()
-    for (let i: number = this.imagesBuilt.length - 1; i >= 0; i -= 1) {
-      const image: Option<ImageRecord> = Option.fromUndefined(this.imagesBuilt[i])
-      if (image.isSome() && image.value.target !== this.target(image.value.source))
-        this.imagesBuilt.splice(i, 1)
-    }
     this.variants.clear()
     for (const item of this.mappings) {
       const base: string = this.target(item.base)
       const ext: string = posix.extname(base)
-      this.variants.set(
-        base.slice(0, base.length - ext.length) + '@' + item.code + ext,
-        item.source,
-      )
-    }
-  }
-  private alignFormats(): void {
-    let changed: boolean = true
-    while (changed) {
-      changed = false
-      for (const item of this.mappings) {
-        if (posix.extname(this.target(item.source)) === posix.extname(this.target(item.base)))
-          continue
-        for (const path of [item.source, item.base]) {
-          if (this.target(path) === path) continue
-          changed = true
-          this.targets.set(path, path)
-          this.encodings.delete(path)
-          this.buffers.delete(path)
-          this.encoded.delete(path)
-        }
-      }
+      if (posix.extname(this.target(item.source)) !== ext)
+        throw new AssetError(item.source, '语言变体与默认资源的目标格式不一致 ' + base)
+      const target: string = base.slice(0, -ext.length) + '@' + item.code + ext
+      const previous: Option<string> = Option.fromUndefined(this.variants.get(target))
+      if (previous.isSome() && previous.value !== item.source)
+        throw new AssetError(target, '语言资源冲突 ' + previous.value + ' ' + item.source)
+      this.variants.set(target, item.source)
     }
   }
   private nativeVariants(codes: readonly string[]): LanguageVariant[] {
@@ -228,26 +221,40 @@ export class AssetBuild {
     }
     return mappings
   }
-  private planTargets(): void {
+  private planTargets(textures: ReadonlySet<string>, originals: ReadonlySet<string>): void {
+    const uses: Set<string> = new Set(textures)
+    for (const item of this.mappings) if (uses.has(item.base)) uses.add(item.source)
     for (const file of this.dependencies.retained) {
       this.targets.set(file, file)
-      if (!this.config.images.enabled || this.dependencies.fixed.has(file)) continue
-      const ext: string = posix.extname(file)
-      if (!AssetBuild.images.has(ext.toLowerCase())) continue
-      const override: Option<ImageFile> = Option.fromUndefined(this.overrides.get(file))
-      const settings: ImageSettings = override.isSome()
-        ? { ...this.config.images, ...override.value }
-        : { ...this.config.images }
-      if (
-        !settings.enabled ||
-        this.config.images.exclude.some((pattern: string): boolean => matchesGlob(file, pattern))
-      )
+      const ext: string = posix.extname(file).toLowerCase()
+      if (!AssetBuild.images.has(ext)) continue
+      if (this.config.images.exclude.some((pattern: string): boolean => matchesGlob(file, pattern)))
         continue
-      this.encodings.set(file, settings)
-      if (settings.format === 'jpeg') this.targets.set(file, file.slice(0, -ext.length) + '.jpg')
-      else if (settings.format !== 'original')
-        this.targets.set(file, file.slice(0, -ext.length) + '.' + settings.format)
+      const texture: boolean = uses.has(file) && (ext === '.svg' || ext === '.webp')
+      const fixed: boolean = this.dependencies.fixed.has(file) || originals.has(file)
+      if (fixed && !texture) continue
+      this.planImage(file, ext, texture)
+      if (fixed && this.target(file) !== file) this.originals.add(file)
     }
+  }
+  private planImage(file: string, ext: string, texture: boolean): void {
+    const images: ImageSettings = this.config.images
+    const override: Option<ImageFile> = Option.fromUndefined(this.overrides.get(file))
+    const settings: ImageSettings = override.isSome() ? { ...images, ...override.value } : images
+    // Texture2D 不支持 SVG、WebP。必需的转换独立于可选的同格式压缩。
+    if (texture && (!settings.enabled || settings.format === 'auto')) {
+      this.encodings.set(file, { ...settings, format: 'auto' })
+      this.targets.set(file, file.slice(0, -ext.length) + '.png')
+      return
+    }
+    if (!settings.enabled) return
+    if (settings.format === 'auto' || settings.format === 'original') {
+      if (ext === '.svg') return
+    } else {
+      const suffix: string = settings.format === 'jpeg' ? '.jpg' : '.' + settings.format
+      this.targets.set(file, file.slice(0, -ext.length) + suffix)
+    }
+    this.encodings.set(file, settings)
   }
   public kept(path: string): boolean {
     return this.config.prune.keep.some((pattern: string): boolean => matchesGlob(path, pattern))
@@ -259,7 +266,7 @@ export class AssetBuild {
   public target(file: string): string {
     return Option.fromUndefined(this.targets.get(file)).getOr(file)
   }
-  /** @fallback 没有更小的编码结果时直接复制原文件。 */
+  /** @fallback 未转码的资源和未缩小的同格式图片直接使用源文件。 */
   public input(file: string): string {
     return Option.fromUndefined(this.encoded.get(file)).match({
       Some: (path: string): string => path,
@@ -280,13 +287,53 @@ export class AssetBuild {
    */
   public useBuiltPaths(): void {
     for (const [target, source] of this.originalPaths())
-      if (!this.variants.has(target)) this.targets.set(source, target)
+      if (!this.variants.has(target) && !this.originals.has(source))
+        this.targets.set(source, target)
   }
-  private static async compress(image: Sharp, suffix: string, quality: number): Promise<Buffer> {
-    if (suffix === '.png') image.png({ palette: true, quality })
-    else if (suffix === '.webp') image.webp({ quality })
-    else image.jpeg({ quality })
-    return image.toBuffer()
+  /** @throws {AssetError} */
+  private static async decode(
+    file: string,
+    original: Buffer,
+    target: string,
+  ): Promise<Option<Sharp>> {
+    let image: Sharp
+    let metadata: Metadata
+    try {
+      image = sharp(original).autoOrient()
+      metadata = await image.metadata()
+    } catch (error: unknown) {
+      if (error instanceof Error) throw new AssetError(file, error.message, { cause: error })
+      else {
+        throw error
+      }
+    }
+    if (posix.extname(target) === '.jpg' && metadata.hasAlpha)
+      throw new AssetError(file, 'JPEG 无法保留透明通道，请使用 PNG')
+    if (Option.fromUndefined(metadata.pages).mapOr(false, (pages: number): boolean => pages > 1)) {
+      if (file !== target) throw new AssetError(file, '多帧图片无法转换为单帧图片 ' + target)
+      return Option.None()
+    }
+    return Option.Some(image)
+  }
+  /** @throws {AssetError} */
+  private static async render(
+    file: string,
+    image: Sharp,
+    suffix: string,
+    quality: number,
+    lossless: boolean,
+  ): Promise<Buffer> {
+    try {
+      if (suffix === '.png') image.png(lossless ? {} : { palette: true, quality })
+      else if (suffix === '.webp') image.webp({ quality })
+      else image.jpeg({ quality })
+      return await image.toBuffer()
+    } catch (error: unknown) {
+      if (error instanceof Error) throw new AssetError(file, error.message, { cause: error })
+      else {
+        throw error
+      }
+    }
   }
   private static digest(bytes: Buffer): string {
     return createHash('sha256').update(bytes).digest('hex')
@@ -295,7 +342,7 @@ export class AssetBuild {
     const record: Option<ImageRecord> = Option.fromUndefined(this.previous.get(file))
     if (record.isNone()) return false
     const found: ImageRecord = record.value
-    const target: string = found.compressed ? this.target(file) : file
+    const target: string = this.target(file)
     if (
       found.inputHash !== inputHash ||
       found.format !== settings.format ||
@@ -306,11 +353,11 @@ export class AssetBuild {
     const path: string = resolve(this.builtAssets, target)
     if (!existsSync(path) || AssetBuild.digest(readFileSync(path)) !== found.outputHash)
       return false
-    this.targets.set(file, target)
     if (found.compressed) this.encoded.set(file, path)
     this.imagesBuilt.push(found)
     return true
   }
+  /** @throws {AssetError} */
   private async encodeFile(file: string, settings: ImageSettings, persist: boolean): Promise<void> {
     const original: Buffer = readFileSync(resolve(this.directory, file))
     const inputHash: string = AssetBuild.digest(original)
@@ -327,6 +374,7 @@ export class AssetBuild {
         compressed: this.encoded.has(file),
       })
   }
+  /** @throws {AssetError} */
   private async encodeImage(
     file: string,
     settings: ImageSettings,
@@ -335,31 +383,32 @@ export class AssetBuild {
   ): Promise<void> {
     const target: string = this.target(file)
     const suffix: string = posix.extname(target).toLowerCase()
+    const convert: boolean = target !== file
+    const lossless: boolean = convert && suffix === '.png' && settings.format === 'auto'
     const key: string = createHash('sha256')
-      .update(JSON.stringify([sharp.versions, suffix, settings.quality]))
+      .update(JSON.stringify([sharp.versions, suffix, settings.quality, lossless]))
       .update(original)
       .digest('hex')
     const output: string = resolve(this.cache, key + suffix)
-    if (!existsSync(output)) {
-      const image: Sharp = sharp(original).autoOrient()
-      const metadata: Metadata = await image.metadata()
-      if (
-        (settings.format === 'jpeg' && metadata.hasAlpha) ||
-        Option.fromUndefined(metadata.pages).mapOr(false, (pages: number): boolean => pages > 1)
-      ) {
-        this.targets.set(file, file)
-        return
-      }
-      const bytes: Buffer = await AssetBuild.compress(image, suffix, settings.quality)
-      if (!persist) {
-        if (bytes.length < original.length) this.buffers.set(file, bytes)
-        else this.targets.set(file, file)
-        return
-      }
-      writeFileSync(output, bytes)
+    if (existsSync(output)) {
+      if (convert || statSync(output).size < original.length) this.encoded.set(file, output)
+      return
     }
-    if (statSync(output).size < original.length) this.encoded.set(file, output)
-    else this.targets.set(file, file)
+    const image: Option<Sharp> = await AssetBuild.decode(file, original, target)
+    if (image.isNone()) return
+    const bytes: Buffer = await AssetBuild.render(
+      file,
+      image.value,
+      suffix,
+      settings.quality,
+      lossless,
+    )
+    if (!persist) {
+      if (convert || bytes.length < original.length) this.buffers.set(file, bytes)
+      return
+    }
+    writeFileSync(output, bytes)
+    if (convert || bytes.length < original.length) this.encoded.set(file, output)
   }
   /**
    * 编码错误标明源图，避免写入不完整的构建结果。
@@ -388,17 +437,13 @@ export class AssetBuild {
       for (const item of records) this.previous.set(item.source, item)
     }
     if (persist) mkdirSync(this.cache, { recursive: true })
-    for (const [file, settings] of this.encodings) {
-      try {
-        await this.encodeFile(file, settings, persist)
-      } catch (error: unknown) {
-        if (error instanceof Error) throw new AssetError(file, error.message, { cause: error })
-        else {
-          throw error
-        }
-      }
-    }
-    this.resolveVariants()
+    for (const [file, settings] of this.encodings) await this.encodeFile(file, settings, persist)
+  }
+  private quality(source: string): number {
+    if (!this.encoded.has(source)) return 0
+    const settings: Option<ImageSettings> = Option.fromUndefined(this.encodings.get(source))
+    assert.ok(settings.isSome())
+    return settings.value.quality
   }
   /** @fallback 已裁剪的文件没有输出路径，以空串记录。 */
   public summarize(): AssetReport {
@@ -418,12 +463,7 @@ export class AssetBuild {
       inputBytes += before
       if (target.length === 0) prunedBytes += before
       outputBytes += after
-      let quality: number = 0
-      if (this.encoded.has(source)) {
-        const settings: Option<ImageSettings> = Option.fromUndefined(this.encodings.get(source))
-        assert.ok(settings.isSome())
-        quality = settings.value.quality
-      }
+      const quality: number = this.quality(source)
       files.push({ source, target, inputBytes: before, outputBytes: after, quality })
     }
     const uncounted: Set<string> = new Set(this.variantsOnly)
@@ -437,6 +477,11 @@ export class AssetBuild {
       outputBytes += after
       files.push({ source, target, inputBytes: before, outputBytes: after, quality: 0 })
     }
+    for (const source of this.originals) {
+      const size: number = statSync(resolve(this.directory, source)).size
+      outputBytes += size
+      files.push({ source, target: source, inputBytes: 0, outputBytes: size, quality: 0 })
+    }
     const compressedBytes: number = inputBytes - prunedBytes - outputBytes
     const report: AssetReport = {
       inputBytes,
@@ -449,9 +494,7 @@ export class AssetBuild {
     if (
       files.some((item: AssetEntry): boolean => item.quality > 0 && item.target.endsWith('.webp'))
     )
-      console.warn(
-        'WebP 已输出。Maker Runtime 1.43.0 实测无法以 Texture2D 加载 WebP，供该运行时加载的图片请选 original。',
-      )
+      console.warn('WebP 已输出。Texture2D 需要 PNG 或 JPEG，纹理请使用 auto。')
     BuildOutput.writeChanged(this.report, Buffer.from(JSON.stringify(report, null, 2) + '\n'))
     return report
   }

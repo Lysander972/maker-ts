@@ -54,23 +54,12 @@ export class UiTsxCompiler {
   ])
   private readonly events: Map<string, string> = new Map()
   private readonly bindings: string[] = []
-  private readonly schema: z.ZodType<ReadonlyMap<string, Option<NonNullable<z.util.JSONType>>>> = z
+  private readonly schema: z.ZodType<ReadonlyMap<string, z.util.JSONType>> = z
     .record(z.string(), z.json())
     .transform(Dict.entries)
     .transform(
-      (
-        entries: readonly [string, z.util.JSONType][],
-      ): ReadonlyMap<string, Option<NonNullable<z.util.JSONType>>> =>
-        new Map(
-          entries.map(
-            (
-              entry: readonly [string, z.util.JSONType],
-            ): [string, Option<NonNullable<z.util.JSONType>>] => [
-              entry[0],
-              Option.fromNullable(entry[1]),
-            ],
-          ),
-        ),
+      (entries: readonly [string, z.util.JSONType][]): ReadonlyMap<string, z.util.JSONType> =>
+        new Map(entries),
     )
   /**
    * UI 文件的节点或引用无法导回。
@@ -462,7 +451,7 @@ export class UiTsxCompiler {
     const file: Option<string> = ids.resources.value.pathFor(keys.join('.'))
     if (file.isNone()) throw this.invalid(value, '静态资源索引中不存在 ' + value.getText())
     this.bindings.push(path)
-    return ids.resources.value.build.target(file.value)
+    return ids.resources.value.assetPath(value, file.value)
   }
   /**
    * 数值须为有限数。
@@ -549,9 +538,7 @@ export class UiTsxCompiler {
     assets: ReadonlySet<string> = new Set(),
     resources: Option<StaticResources> = Option.None(),
   ): string {
-    const data: ReadonlyMap<string, Option<NonNullable<z.util.JSONType>>> = this.schema.parse(
-      JSON.parse(text),
-    )
+    const data: ReadonlyMap<string, z.util.JSONType> = this.schema.parse(JSON.parse(text))
     const references: ResourceReferences = {
       assets,
       resources,
@@ -703,41 +690,43 @@ export class UiTsxCompiler {
   /**
    * 非法组件、属性或子树。
    * @throws {LayoutError}
-   * @fallback 组件缺少 type 时与显式空值一样交给组件名校验报告错误。
    */
   private print(
-    node: ReadonlyMap<string, Option<NonNullable<z.util.JSONType>>>,
+    node: ReadonlyMap<string, z.util.JSONType>,
     depth: number,
     file: string,
     path: string,
     references: ResourceReferences,
   ): string {
-    const type: Option<NonNullable<z.util.JSONType>> = Option.fromUndefined(node.get('type')).getOr(
-      Option.None(),
-    )
+    const type: Option<NonNullable<z.util.JSONType>> = Option.fromNullable(node.get('type'))
     if (type.isNone() || typeof type.value !== 'string' || !this.validName(type.value))
       throw new LayoutError(file, path + '.type', '非法组件名')
     const tag: string = type.value
     const indent: string = '  '.repeat(depth)
     let start: string = indent + '<' + tag
-    for (const [key, value] of node) {
+    for (const entry of node) {
+      const key: string = entry[0]
       if (key === 'children' || key === 'type') continue
       if (!this.validName(key)) throw new LayoutError(file, path, '非法属性名 ' + key)
       const property: string = path + '.' + key
-      const code: string = this.printValue(value, tag, key, file, property, references)
+      const code: string = this.printValue(
+        Option.fromNullable(entry[1]),
+        tag,
+        key,
+        file,
+        property,
+        references,
+      )
       start += ' ' + key + '={' + code + '}'
     }
-    const childField: Option<Option<NonNullable<z.util.JSONType>>> = Option.fromUndefined(
-      node.get('children'),
-    )
-    if (childField.isNone()) return start + ' />'
-    const children: Option<NonNullable<z.util.JSONType>> = childField.value
+    if (!node.has('children')) return start + ' />'
+    const children: Option<NonNullable<z.util.JSONType>> = Option.fromNullable(node.get('children'))
     if (children.isNone() || !Array.isArray(children.value))
       throw new LayoutError(file, path + '.children', '需要数组')
     const lines: string[] = [start + '>']
     for (let index: number = 0; index < children.value.length; index += 1) {
       const child: Option<NonNullable<z.util.JSONType>> = Option.fromNullable(children.value[index])
-      const data: ReadonlyMap<string, Option<NonNullable<z.util.JSONType>>> = child.isSome()
+      const data: ReadonlyMap<string, z.util.JSONType> = child.isSome()
         ? this.schema.parse(child.value)
         : this.schema.parse(null)
       lines.push(

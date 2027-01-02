@@ -102,6 +102,7 @@ export class StaticResources {
   private readonly declarations: string[] = []
   private readonly files: Map<string, string> = new Map()
   private readonly references: Map<ts.Node, string> = new Map()
+  private readonly originals: Map<ts.Node, string> = new Map()
   private readonly nodes: Map<string, Set<string>> = new Map()
   private readonly pageIds: Map<string, Set<string>> = new Map()
   private readonly components: Map<string, string> = new Map()
@@ -261,9 +262,14 @@ export class StaticResources {
     return Option.fromUndefined(this.files.get(member))
   }
   public reference(node: ts.Node): Option<string> {
+    const original: Option<string> = Option.fromUndefined(this.originals.get(node))
+    if (original.isSome()) return original
     return Option.fromUndefined(this.references.get(node)).map((file: string): string =>
       this.build.target(file),
     )
+  }
+  public assetPath(node: ts.Node, file: string): string {
+    return this.originals.has(node) ? file : this.build.target(file)
   }
   private isResource(specifier: string): boolean {
     const extension: string = extname(specifier).toLowerCase()
@@ -417,30 +423,29 @@ export class StaticResources {
   public planAssets(program: ts.Program): ts.Diagnostic[] {
     for (const target of this.catalog.runtime.keys()) this.outputs.add('src/i18n.ts', target)
     for (const [call, file] of this.catalog.resources) this.references.set(call, file)
+    const textures: Map<ts.Expression, Set<string>> = this.textureUses(program)
     this.build.plan(
       this.catalog.roots(this.references),
       this.catalog.variants,
       this.catalog.settings.enabled ? this.catalog.settings.target_langs : [],
+      new Set(
+        Array.from(textures.values()).flatMap((files: ReadonlySet<string>): string[] => [...files]),
+      ),
+      new Set(this.originals.values()),
     )
     for (const [target, source] of this.build.variants)
       if (target !== this.build.target(source))
         this.outputs.add('assets/' + source, 'built-assets/' + target)
     for (const [source, target] of this.build.outputs)
       if (source !== target) this.outputs.add('assets/' + source, 'built-assets/' + target)
-    return this.textureDiagnostics(program, program.getTypeChecker())
+    return this.textureDiagnostics(textures)
   }
   /**
    * @need implementation: impl-text-overflow-lint
    */
-  private textureDiagnostics(program: ts.Program, checker: ts.TypeChecker): ts.Diagnostic[] {
+  private textureDiagnostics(textures: ReadonlyMap<ts.Expression, Set<string>>): ts.Diagnostic[] {
     const errors: ts.Diagnostic[] = []
-    const inspect = (value: ts.Expression): void => {
-      const type: ts.Type = checker.getTypeAtLocation(value)
-      const paths: Set<string> = new Set()
-      for (const variant of type.isUnion() ? type.types : [type]) {
-        for (const part of variant.isIntersection() ? variant.types : [variant])
-          if (part.isStringLiteral()) paths.add(part.value)
-      }
+    for (const [value, paths] of textures) {
       for (const file of paths) {
         const target: string = this.build.target(file)
         if (!this.build.outputs.has(file)) continue
@@ -457,6 +462,24 @@ export class StaticResources {
           )
       }
     }
+    return errors
+  }
+  /**
+   * @need implementation: impl-asset-build
+   */
+  private textureUses(program: ts.Program): Map<ts.Expression, Set<string>> {
+    const checker: ts.TypeChecker = program.getTypeChecker()
+    const textures: Map<ts.Expression, Set<string>> = new Map()
+    const inspect = (value: ts.Expression, original: boolean): void => {
+      const type: ts.Type = checker.getTypeAtLocation(value)
+      const paths: Set<string> = new Set()
+      for (const variant of type.isUnion() ? type.types : [type])
+        for (const part of variant.isIntersection() ? variant.types : [variant])
+          if (part.isStringLiteral()) paths.add(part.value)
+      if (!original) textures.set(value, paths)
+      else if (paths.size === 1 && (this.references.has(value) || ts.isIdentifier(value)))
+        for (const file of paths) this.originals.set(value, file)
+    }
     const visit = (node: ts.Node): void => {
       if (ts.isJsxAttribute(node)) this.textureAttribute(node, inspect)
       if (
@@ -464,14 +487,14 @@ export class StaticResources {
         StaticResources.images.has(node.name.getText()) &&
         this.isAsset(node.initializer, checker)
       )
-        inspect(node.initializer)
+        inspect(node.initializer, false)
       if (ts.isCallExpression(node)) this.textureCall(node, checker, inspect)
       ts.forEachChild(node, visit)
     }
     for (const file of program.getSourceFiles())
       if (!file.isDeclarationFile && !this.project.libraries.has(resolve(file.fileName)))
         visit(file)
-    return errors
+    return textures
   }
   private static readonly images: ReadonlySet<string> = new Set([
     'backgroundImage',
@@ -482,44 +505,55 @@ export class StaticResources {
     'headerBackgroundImage',
     'icon',
   ])
-  private textureAttribute(node: ts.JsxAttribute, inspect: (arg: ts.Expression) => void): void {
+  private textureAttribute(
+    node: ts.JsxAttribute,
+    inspect: (arg: ts.Expression, original: boolean) => void,
+  ): void {
     const init: Option<ts.JsxAttributeValue> = Option.fromUndefined(node.initializer)
     if (init.isNone() || !ts.isJsxExpression(init.value)) return
     const expression: Option<ts.Expression> = Option.fromUndefined(init.value.expression)
     if (expression.isNone()) return
     const key: string = node.name.getText()
     const value: ts.Expression = expression.value
-    if (key === 'variantBackgroundImage' && ts.isObjectLiteralExpression(value)) {
+    if (key === 'src' && node.parent.parent.tagName.getText() === 'Svg') inspect(value, true)
+    else if (key === 'variantBackgroundImage' && ts.isObjectLiteralExpression(value)) {
       for (const prop of value.properties)
-        if (ts.isPropertyAssignment(prop)) inspect(prop.initializer)
+        if (ts.isPropertyAssignment(prop)) inspect(prop.initializer, false)
     } else if (
       StaticResources.images.has(key) ||
       (key === 'src' && node.parent.parent.tagName.getText() === 'Avatar')
     )
-      inspect(value)
+      inspect(value, false)
   }
   private textureCall(
     node: ts.CallExpression,
     checker: ts.TypeChecker,
-    inspect: (arg: ts.Expression) => void,
+    inspect: (arg: ts.Expression, original: boolean) => void,
   ): void {
     if (!ts.isPropertyAccessExpression(node.expression)) return
     const name: string = node.expression.name.text
     const first: Option<ts.Expression> = Option.fromUndefined(node.arguments[0])
     if (first.isNone()) return
-    if (name === 'SetBackgroundImage' && this.isAsset(first.value, checker)) inspect(first.value)
+    if (name === 'SetBackgroundImage' && this.isAsset(first.value, checker))
+      inspect(first.value, false)
+    if (name === 'GetFile' && this.isAsset(first.value, checker)) {
+      const method: Option<NonNullable<ts.Signature['declaration']>> =
+        StaticResources.signatureDeclaration(node, checker)
+      if (method.isSome() && StaticResources.resourceMethod(method.value).isSome())
+        inspect(first.value, true)
+    }
     const second: Option<ts.Expression> = Option.fromUndefined(node.arguments[1])
     if (
       second.isNone() ||
       !StaticResources.resourceMethods.has(name) ||
       !ts.isStringLiteral(first.value) ||
-      first.value.text !== 'Texture2D'
+      (first.value.text !== 'Texture2D' && first.value.text !== 'SvgResource')
     )
       return
     const signature: Option<NonNullable<ts.Signature['declaration']>> =
       StaticResources.signatureDeclaration(node, checker)
     if (signature.isSome() && StaticResources.resourceMethod(signature.value).isSome())
-      inspect(second.value)
+      inspect(second.value, first.value.text === 'SvgResource')
   }
   private assetDiagnostics(node: ts.Identifier, checker: ts.TypeChecker): ts.Diagnostic[] {
     const symbol: Option<ts.Symbol> = Option.fromUndefined(checker.getSymbolAtLocation(node))
@@ -733,6 +767,11 @@ export class StaticResources {
       files.set(resolve(output.path), (): Buffer => Buffer.from(output.contents))
     for (const [target, contents] of this.catalog.runtime)
       files.set(resolve(this.root, target), (): Buffer => Buffer.from(contents))
+    for (const path of this.build.originals) {
+      const input: string = resolve(this.root, 'assets', path)
+      inputs.set('built-assets/' + path, input)
+      files.set(resolve(this.project.builtAssets, path), (): Buffer => readFileSync(input))
+    }
     for (const [source, path] of this.build.files()) {
       const target: string = resolve(this.project.builtAssets, path)
       const bytes: Option<Buffer> = Option.fromUndefined(this.build.buffers.get(source))
