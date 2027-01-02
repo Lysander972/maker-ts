@@ -20,7 +20,13 @@
     "req-game-jscpd-source": [".jscpd.json"]
   },
   "generated": {
-    "req-cli-init-1": ["package.json", "tsconfig.json", "tsconfig.node.json", "test/tsconfig.json"],
+    "req-cli-init-1": [
+      "package.json",
+      "tsconfig.json",
+      "tsconfig.node.json",
+      "test/tsconfig.json",
+      ".githooks/tsconfig.json"
+    ],
     "req-official-configuration": ["eslint.config.ts"],
     "req-game-workspace-guide": ["GLOSSARY.toml"]
   },

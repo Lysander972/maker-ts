@@ -7,6 +7,8 @@ export class GameConfiguration {
   private constructor() {}
   public static readonly gameTypes: readonly string[] = ['maker-ts', 'lua-types/5.4']
   public static readonly nodeTypes: readonly string[] = ['node', ...GameConfiguration.gameTypes]
+  public static readonly hookSources: string = '.githooks/**/*.ts'
+  public static readonly nodeProject: string = '{ "extends": "../tsconfig.node.json" }\n'
   private static readonly ts: string = 'src/**/*.ts'
   private static readonly tsx: string = 'src/**/*.tsx'
   private static readonly shared: object = {
@@ -48,7 +50,12 @@ export class GameConfiguration {
           allowImportingTsExtensions: true,
           skipLibCheck: true,
         },
-        include: ['test/**/*.ts', '_build/types/**/*.d.ts', 'eslint.config.ts'],
+        include: [
+          'test/**/*.ts',
+          GameConfiguration.hookSources,
+          '_build/types/**/*.d.ts',
+          'eslint.config.ts',
+        ],
       },
       null,
       2,

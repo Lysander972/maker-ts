@@ -115,9 +115,17 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
   assert.equal(nodeConfig.compilerOptions.rootDirs, undefined)
   assert.deepEqual(nodeConfig.include, [
     'test/**/*.ts',
+    '.githooks/**/*.ts',
     '_build/types/**/*.d.ts',
     'eslint.config.ts',
   ])
+  assert.deepEqual(JSON.parse(files.get('.githooks/tsconfig.json')!), {
+    extends: '../tsconfig.node.json',
+  })
+  assert.equal(
+    JSON.parse(files.get('tsconfig.json')!).compilerOptions.types.includes('node'),
+    false,
+  )
   assert.ok(!files.has('package-lock.json'))
   assert.equal(files.get('GLOSSARY.toml')!, SdkSource.read('GLOSSARY.toml'))
   const guide = files.get('AGENTS.md')!
@@ -2163,7 +2171,7 @@ test('Maker UI declarations type-check nested static TSX authoring and recursive
 /**
  * @need verification: ver-maker-takeover
  */
-test('迁移保留用户脚本和未知配置，只清理旧 SDK 字段且重复执行不改写', async (t) => {
+test('迁移保留用户脚本和未知配置，补齐 Node 文件范围且重复执行不改写', async (t) => {
   const root = AuthorWorkspace.create(t, 'sdk-migrate-')
   const file = join(root, 'package.json')
   const template = files.get('package.json')!
@@ -2220,6 +2228,10 @@ test('迁移保留用户脚本和未知配置，只清理旧 SDK 字段且重复
   }
   assert.equal(existsSync(join(root, '.maker')), false)
   assert.equal(readFileSync(hook, 'utf8'), '// custom hook')
+  assert.equal(
+    readFileSync(join(root, '.githooks/tsconfig.json'), 'utf8'),
+    files.get('.githooks/tsconfig.json'),
+  )
   assert.ok(existsSync(join(root, 'src/main.ts')))
   assert.deepEqual(JSON.parse(readFileSync(game, 'utf8')), {
     compilerOptions: { types: ['node', 'maker-ts', 'lua-types/5.4'], strict: true },
@@ -2232,7 +2244,16 @@ test('迁移保留用户脚本和未知配置，只清理旧 SDK 字段且重复
   })
   const unchanged = '// keep formatting\n' + readFileSync(game, 'utf8')
   writeFileSync(game, unchanged)
+  const currentNode = JSON.parse(readFileSync(node, 'utf8'))
+  writeFileSync(node, JSON.stringify({ ...currentNode, include: ['test/**/*.ts', 'custom.ts'] }))
   ProjectScaffolder.migrateSdk(root)
+  const refreshed = readFileSync(node, 'utf8')
+  assert.deepEqual(JSON.parse(refreshed), {
+    ...currentNode,
+    include: ['test/**/*.ts', 'custom.ts', '.githooks/**/*.ts'],
+  })
+  ProjectScaffolder.migrateSdk(root)
+  assert.equal(readFileSync(node, 'utf8'), refreshed)
   assert.equal(readFileSync(game, 'utf8'), unchanged)
 })
 

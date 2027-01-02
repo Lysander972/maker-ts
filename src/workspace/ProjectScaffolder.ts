@@ -238,7 +238,14 @@ export class ProjectScaffolder {
       const legacy: string = '.maker/sdk/**/*.ts'
       const resources: string = '.maker/types/**/*.d.ts'
       const includes: Option<readonly string[]> = config.include
+      const addHooks: boolean =
+        name === 'tsconfig.node.json' &&
+        includes.mapOr(
+          false,
+          (paths: readonly string[]): boolean => !paths.includes(GameConfiguration.hookSources),
+        )
       if (
+        !addHooks &&
         required.every((type: string): boolean => types.includes(type)) &&
         !includes.mapOr(
           false,
@@ -257,7 +264,7 @@ export class ProjectScaffolder {
         compilerOptions: options,
         ...(include.isSome()
           ? {
-              include: include.value
+              include: [...include.value, ...(addHooks ? [GameConfiguration.hookSources] : [])]
                 .filter((path: string): boolean => path !== legacy)
                 .map((path: string): string =>
                   path === resources ? '_build/types/**/*.d.ts' : path,
@@ -392,7 +399,8 @@ export class ProjectScaffolder {
       ['.gitignore', readFileSync(MakerPackage.gameIgnore(), 'utf8').replaceAll('\r\n', '\n')],
       ['tsconfig.json', GameConfiguration.game],
       ['tsconfig.node.json', GameConfiguration.node],
-      ['test/tsconfig.json', '{ "extends": "../tsconfig.node.json" }\n'],
+      ['test/tsconfig.json', GameConfiguration.nodeProject],
+      ['.githooks/tsconfig.json', GameConfiguration.nodeProject],
       ['GLOSSARY.toml', this.read('GLOSSARY.toml')],
       ['eslint.config.ts', GameConfiguration.eslint()],
     ])

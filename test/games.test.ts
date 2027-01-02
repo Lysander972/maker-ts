@@ -19,7 +19,7 @@ import { ESLint } from 'eslint'
  * @need verification: verification-build-artifact-agents
  */
 for (const name of ['merge', 'snake', 'blocks', 'sudoku']) {
-  test(name + ' 的 CLI、锁文件和三个 TypeScript 工程只解析当前 SDK', () => {
+  test(name + ' 的 CLI、锁文件和各 TypeScript 配置只解析当前 SDK', () => {
     const root = resolve('test/games', name)
     const game = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8'))
     const lock = JSON.parse(readFileSync(resolve(root, 'package-lock.json'), 'utf8'))
@@ -60,7 +60,12 @@ for (const name of ['merge', 'snake', 'blocks', 'sudoku']) {
       readFileSync('templates/game/AGENTS.md', 'utf8'),
       root,
     )
-    for (const path of ['tsconfig.json', 'tsconfig.node.json', 'test/tsconfig.json']) {
+    for (const path of [
+      'tsconfig.json',
+      'tsconfig.node.json',
+      'test/tsconfig.json',
+      '.githooks/tsconfig.json',
+    ]) {
       const project = resolve(root, path)
       const config = ts.getParsedCommandLineOfConfigFile(
         project,
@@ -72,6 +77,13 @@ for (const name of ['merge', 'snake', 'blocks', 'sudoku']) {
         },
       )
       assert.ok(config, project)
+      if (path === '.githooks/tsconfig.json' || path === 'tsconfig.node.json') {
+        assert.ok(config.options.types?.includes('node'), project)
+        assert.ok(
+          config.raw.include.some((pattern: string) => pattern.endsWith('.githooks/**/*.ts')),
+          project,
+        )
+      }
       assert.equal(config.options.noUnusedLocals, undefined, project)
       assert.equal(config.options.noUnusedParameters, undefined, project)
       assert.ok(config.options.types?.includes('maker-ts'), project)

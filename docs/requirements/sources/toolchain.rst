@@ -1825,6 +1825,8 @@ Maker 声明与自包含初始化
 
    在真实 TS 开发环境中核查游戏工作区的编辑器报错，以回归测试复现，检查全仓 TS 和 TSX 文件并修复断裂的引用。
 
+   新建和刷新游戏工作区时，项目自有的 .githooks 目录下的 TypeScript 脚本应能解析 Node 内置模块和全局变量。
+
 .. source:: 游戏项目文件归属
    :id: req-maker-project-files
    :status: approved
@@ -1863,6 +1865,8 @@ Maker 声明与自包含初始化
 
    提交时检查工作区现有文件，直接读取项目配置、锁文件和依赖。检查不依赖平台的临时目录。
 
+   编辑器和工程检查应把 .githooks 下的 TypeScript 脚本归入同一个 Node 工程。游戏源码保持独立的类型环境。
+
    沿用本地初始化与库内静态数据要求。落实已列出的作者目录、API 类型和原始说明、通用工程检查、提交检查、规范工作流、Agent Skills 和完整白名单验收。游戏工作区在本地检查和验证，模板移除 CI。模板忽略根目录 ``/.cache/``。游戏指南应让使用者在 TS 游戏工作区中安装开发依赖、核对实际版本并调用本地 CLI、关联需求与代码、查看需求图，并独立完成Maker 项目绑定、开发、构建与验证。
 
    Agent 应能从本次预览定位对应的截图，识别截图场景和视口，分别报告画面观察与行为断言结果。
@@ -1879,6 +1883,8 @@ Maker 声明与自包含初始化
    :implements: interpretation-scaffold-complete, interpretation-maker-workspace-commands, design-governance-trace, dsn-sdk-init-maker, dsn-toolchain-self-hosting-1, dsn-maker-cli-ci-workflow-1, dsn-maker-agent-change-cycle-1, interpretation-maker-no-nih, dsn-typed-i18n, dsn-tsx-event-references
 
    通过 tsconfig.json 和 tsconfig.node.json 识别游戏工作区。Schema 随 npm 包提供，验收数据保留在测试目录，测试直接加载 tsx，项目自有 .jscpd.json 保留在版本库。派生文件统一使用 _build/，图片复用信息并入已有的资源报告。
+
+   .githooks/tsconfig.json 与 test/tsconfig.json 共同继承 tsconfig.node.json。刷新时为已有 Node 工程的显式 include 补齐 .githooks 下的 TypeScript 文件，保留项目自有脚本和配置。
 
    pre-commit 在工程根目录直接执行 check，工具仓库指定 --stages all，游戏项目沿用自己的配置。Git 使用检查进程的退出码。
 
@@ -1911,6 +1917,8 @@ Maker 声明与自包含初始化
 
    工具仓库的 .githooks/pre-commit 调用 src/bootstrap/main.ts，游戏模板的同名文件通过 ``node --run check`` 执行工程的检查命令。
 
+   GameConfiguration 定义 Node 文件范围，ProjectScaffolder 生成子目录配置并在重新初始化时补齐缺失的范围。
+
    ProjectScaffolder 与示例准备共用清单，默认资源选项由构建命令提供。src/workspace/ProjectScaffolder.ts 与 templates/game 交付作者文件、LikeC4 模型和类型配置。用独占行的 maker-ts 开始与结束标签定位模板段。检查未闭合、重复更新和前后内容保留。templates/game/.gitignore 收录 ``/.cache/``。模板与独立验收清单均移除游戏 CI 工作流。src/sdk 生成签名与运算符类型。初始化在游戏根目录写入专用 AGENTS.md 和同源 GLOSSARY.toml，在 docs/requirements/ 写入需求示例与配置。src/maintenance/prepare-games.ts 共享模板配置，保留各游戏的需求正文。
 
    ProjectScaffolder 交付 .agents/skills/ 下的技能与资料及上游许可。游戏 AGENTS.md 与技能索引指向 maker-i18n-workflow 和 maker-ui-workflow。src/application/MakerInitializer.ts 管理绑定复用并调用裁剪后的官方初始化函数。
@@ -1921,6 +1929,8 @@ Maker 声明与自包含初始化
    :implements: impl-scaffold-complete, dsn-scaffold-complete, req-cli-init-1
 
    逐字核对工具仓库与生成项目的提交钩子。验证正常项目通过检查，工作区中的 JavaScript 文件和测试类型错误被检出。
+
+   核对生成的 .githooks/tsconfig.json、Node 文件范围和游戏类型边界。重复刷新后验证脚本范围只出现一次，保留项目的额外配置。
 
    独立读取需求白名单，对照模板源目录、初始化文件清单与落盘增量。对隐藏目录、改名工具、伪装成数据文件的额外文件及命令旁路设置反例。初始化完成后，在写入任何验收数据和构建之前运行 check --stages all --json，核对检查文件数和空诊断列表。核对交付文件、命令与初始化后的目录，阻止额外的工具入口和目录。
 
