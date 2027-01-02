@@ -300,7 +300,7 @@ export class Option<T> {
     const access: ts.LeftHandSideExpression = node.expression
     if (
       ts.isPropertyAccessExpression(access) &&
-      access.name.text === 'stringify' &&
+      (access.name.text === 'stringify' || access.name.text === 'parse') &&
       ts.isIdentifier(access.expression) &&
       access.expression.text === 'JSON'
     )
@@ -308,13 +308,10 @@ export class Option<T> {
     return Option.None()
   }
 
-  private static usesJson(file: string, text: string, input: Option<ts.SourceFile>): boolean {
-    if (!text.includes('stringify')) return false
-    const source: ts.SourceFile = input.isSome()
-      ? input.value
-      : ts.createSourceFile(file, text, ts.ScriptTarget.Latest)
+  public static usesJson(source: ts.SourceFile, matches: (id: ts.Identifier) => boolean): boolean {
+    if (!source.text.includes('stringify') && !source.text.includes('parse')) return false
     const visit = (node: ts.Node): boolean =>
-      (ts.isCallExpression(node) && GameLibraries.jsonTarget(node).isSome()) ||
+      (ts.isCallExpression(node) && GameLibraries.jsonTarget(node).mapOr(false, matches)) ||
       Option.fromUndefined(ts.forEachChild(node, visit)).mapOr(
         false,
         (found: boolean): boolean => found,
@@ -331,11 +328,14 @@ export class Option<T> {
       )
       const text: string = input.isSome() ? input.value.text : readFileSync(file, 'utf8')
       for (const item of ts.preProcessFile(text).importedFiles) imports.add(item.fileName)
-      // 没有显式导入时也要为 JSON.stringify 提供 JsonCodec。注释和字符串不产生依赖。
       if (
         !imports.has('maker') &&
         !imports.has('maker-ts') &&
-        GameLibraries.usesJson(file, text, input)
+        text.includes('JSON') &&
+        GameLibraries.usesJson(
+          input.isSome() ? input.value : ts.createSourceFile(file, text, ts.ScriptTarget.Latest),
+          (): boolean => true,
+        )
       )
         imports.add('maker')
     }

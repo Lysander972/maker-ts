@@ -92,7 +92,7 @@ maker-ts 工具链需求基线
    :status: approved
    :implements: req-standard-tstl
 
-   游戏脚本对相同输入执行 JSON.stringify 和 JSON.parse 时，Lua 与 JavaScript 的可观察行为一致，两个方向的往返也要一致。只为保持 JSON 语义保留必要的信息。先调查成熟依赖，缺失的转换合入已有主插件。用模糊测试覆盖输入组合和异常路径，验证行为。
+   游戏脚本对相同输入执行 JSON.stringify 和 JSON.parse 时，Lua 与 JavaScript 的可观察行为一致，两个方向的往返也要一致。只为保持 JSON 语义保留必要的信息。先调查成熟依赖，缺失的转换合入已有主插件。模糊测试应生成多类数据、表达式、连续修改操作、回调和异常组合，并验证实际覆盖范围。
 
 .. interpretation:: 沿用 TypeScript 标准库的调用方式
    :id: int-json-stringify
@@ -100,6 +100,8 @@ maker-ts 工具链需求基线
    :implements: req-json-stringify
 
    游戏代码直接调用 JSON.stringify 和 JSON.parse，包括替换函数、字段列表、缩进和还原函数。同名局部对象保留自己的方法。区分空数组、空对象、null 和缺省字段，按实际值处理长度与键顺序。类型注解、函数传递和展开不应改变结果。JSON 不负责恢复 TS 类型或校验业务字段。
+
+   同一对象的新增、覆盖、删除和重新插入，以及数组的空槽、越界写入、删除、长度调整和追加都可能改变序列化结果。按操作顺序逐步与 Node 比较。生成回调时也核对访问顺序、返回值和异常传播。
 
 .. design:: 在 LuaProject 中接入 Maker JSON 编码
    :id: dsn-json-stringify
@@ -109,6 +111,10 @@ maker-ts 工具链需求基线
    TSTL 上游议题 #624 和当前内建转换均未提供 JSON.stringify。@gamely/tstl-json-gly 固定调用 Gly 的 std.json，tstl-json-lua 与 @inklesspen1rus/tstl-json 依赖独立 Lua 实现。复用 LuaProject 访问器、TSTL 参数转换和 JsonCodec 的 cjson 编码。按 TypeScript 标准库声明识别调用，在 Lua 表丢失数组、字段顺序和 null 信息前保留字面量结构。替换、缩进和循环引用处理集中在 JsonCodec。
 
    复用引擎 cjson 解析 JSON，补足 Lua 空表、nil 和无序键丢失的信息。按值记录容器元数据，避免依赖接口字段顺序或写入私有 JSON 字段。使用 fast-check 同时变化数据、声明方式和产生值的表达式，按种子和序号定位输入。共用正式编译和运行入口，分别比较编码、解析结果、双向往返、回调和异常。
+
+   TSTL 的普通表赋值和 Delete 负责更新值，ArraySetLength 处理长度校验与截断。Lua 的表遍历不保证插入顺序，长度运算也无法确定末尾空槽。复用上述操作，只为 JSON 容器维护缺少的顺序和长度信息。测试在 Node 和 Maker Runtime 中执行同一段 TS 操作，按步骤比较快照，检查每类操作和关键组合均被执行。
+
+   复用 TSTL 数组运行库。对有空槽的数组补齐移动、排序和截断后的长度与返回值，按 JS 数组范围限制 fill，保留 splice 移动的 false 和空槽。JSON 的 null 需要与 Lua 的 nil 分开表示，条件判断和短路求值按实际值判定。仅当工程调用标准 JSON 时启用这些转换。
 
    引擎 cjson 编码 1e21 会截为 9223372036854775807，编码 -1960464.2509765625 时末位变化。字符串及键名保留 cjson 编码。数值复用 Lua 5.4 的 string.format 和 tonumber 确定可往返的十进制精度，按 ECMAScript 的指数范围输出。
 
@@ -125,6 +131,10 @@ maker-ts 工具链需求基线
    :implements: impl-json-stringify, dsn-json-stringify
 
    node:test 通过正式编译链在 Maker Runtime 执行生成的输入，对照 Node 的 JSON.stringify 和 JSON.parse，覆盖具名存档、嵌套数组、空容器、双向往返、可选参数、同名对象、求值次数、非法输入与循环引用。失败时给出种子、序号、输入和差异。
+
+   多个固定种子生成对象修改、稀疏数组修改以及回调序列，逐步比较键顺序、数组长度、编码文本、回调轨迹和异常。失败报告包含操作前缀，缺失操作类别或关键序列时测试失败。
+
+   生成重复键、不同数字写法、空白和转义字符，随机截断、替换、插入字符，由 Node 判定是否合法。存档构造和写入分属两个模块，验证数组标记跨模块保留。仅使用局部同名对象的脚本应保持原生转译。
 
 .. source:: 游戏模板提供 Lua 基础功能类型
    :id: req-lua-types

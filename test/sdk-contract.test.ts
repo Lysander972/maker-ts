@@ -277,7 +277,7 @@ async function dynamicJsonCases() {
     fc.array(fc.constantFrom(...atoms), { minLength: 1, maxLength: 10 }),
     { seed: jsonSeed, numRuns: 256 },
   )
-  return samples.map((items, i) => {
+  return samples.flatMap((items, i) => {
     const array = i % 2 === 0
     const literal = array
       ? '[' + items.map((a) => a.code).join(',') + ']'
@@ -285,8 +285,138 @@ async function dynamicJsonCases() {
     const data = array
       ? items.map((a) => a.value)
       : Object.fromEntries(items.map((a, j) => ['v' + j, a.value]))
-    return { expression: 'JSON.stringify(' + literal + ')', expected: JSON.stringify(data) }
+    const expected = JSON.stringify(data)
+    return [literal, 'pass(' + literal + ')'].map((expr) => ({
+      expression: 'JSON.stringify(' + expr + ')',
+      expected,
+    }))
   })
+}
+
+async function storageCases() {
+  const list = fc.array(fc.integer(), { maxLength: 4 })
+  const samples = await fc.sample(
+    fc.record({
+      skinShards: fc.oneof(fc.constant([]), list),
+      queues: fc.array(fc.oneof(fc.constant([]), list), { maxLength: 4 }),
+      daily: fc.boolean(),
+      timestamp: fc.integer(),
+    }),
+    { seed: jsonSeed, numRuns: 256 },
+  )
+  return samples.flatMap(({ skinShards, queues, daily, timestamp }) => {
+    const save = { skinShards }
+    const runs = daily ? { daily: { queues } } : {}
+    const fields = { save, runs }
+    const payload = { ...fields, timestamp }
+    const args = [skinShards, queues, daily, timestamp].map((v) => JSON.stringify(v)).join(',')
+    return [
+      { expression: 'JSON.stringify(makeFields(' + args + '))', expected: JSON.stringify(fields) },
+      { expression: 'writePayload(' + args + ')', expected: JSON.stringify(payload) },
+      {
+        expression: 'JSON.stringify(pass(' + JSON.stringify(payload) + '))',
+        expected: JSON.stringify(payload),
+      },
+      {
+        expression: 'JSON.stringify(clearList(' + JSON.stringify(skinShards) + '))',
+        expected: '[]',
+      },
+    ]
+  })
+}
+
+const storageSource = `
+interface Cosmetics {skinShards: number[]}
+interface Save extends Cosmetics {}
+export interface Fields {
+  save: Save
+  runs: { daily?: { queues: readonly number[][] } }
+}
+export function pass(value: object): object { return value }
+export function clearList(values: number[]): object {
+  values.push(1)
+  values.length = 0
+  return values
+}
+export function makeFields(skinShards: number[], queues: number[][], daily: boolean, timestamp: number): Fields {
+  return {save: {skinShards}, runs: daily ? {daily: {queues}} : {}}
+}
+`
+
+const storageWriter = `
+import { pass,clearList,makeFields,type Fields } from './storage-source.js'
+interface Payload extends Fields { timestamp: number }
+function writePayload(skinShards: number[], queues: number[][], daily: boolean, timestamp: number) {
+  const fields: Fields = makeFields(skinShards, queues, daily, timestamp)
+  const payload: Payload = {...fields, timestamp}
+  return JSON.stringify(payload)
+}
+`
+
+async function typedJsonCases() {
+  const data = await fc.sample(
+    fc.record({
+      items: fc.array(fc.oneof(fc.constant([]), fc.array(fc.integer(), { maxLength: 4 })), {
+        maxLength: 4,
+      }),
+      detail: fc.oneof(
+        fc.constant(null),
+        fc.constant({}),
+        fc.record({ enabled: fc.boolean(), more: fc.jsonValue({ maxDepth: 2 }) }),
+      ),
+      kind: fc.constantFrom('main', 'daily'),
+    }),
+    { seed: jsonSeed, numRuns: 64 },
+  )
+  const types = [
+    'Entry',
+    'Alias',
+    'Readonly<Entry>',
+    'Envelope<number[][]>',
+    'Main | Daily',
+    'object',
+  ]
+  const expressions = [
+    'source',
+    'identity(source)',
+    '{...source}',
+    'new Holder(source).value',
+    '[source][0]!',
+    'source.kind === "main" ? source : {...source}',
+  ]
+  const functions: string[] = []
+  const cases: { expression: string; expected: string }[] = []
+  for (const type of types)
+    for (const expression of expressions) {
+      const name = 'typed' + functions.length
+      functions.push(
+        'function ' +
+          name +
+          '(source: Main | Daily) { const value: ' +
+          type +
+          ' = ' +
+          expression +
+          '; return JSON.stringify(value) }',
+      )
+      for (const value of data)
+        cases.push({
+          expression: name + '(' + JSON.stringify(value) + ')',
+          expected: JSON.stringify(value),
+        })
+    }
+  assert.equal(functions.length, 36)
+  assert.equal(cases.length, 2304)
+  const source = `
+interface Envelope<T> { kind: 'main'|'daily'; detail: unknown; items:T }
+interface Entry extends Envelope<number[][]> {}
+type Alias = Entry
+interface Main extends Entry {kind:'main'}
+interface Daily extends Entry {kind:'daily'}
+class Holder<T> {constructor(readonly value:T){}}
+function identity<T>(value:T):T {return value}
+${functions.join('\n')}
+`
+  return { cases, source }
 }
 
 /**
@@ -308,19 +438,27 @@ test('LuaProject 在 Maker Runtime 中对 JSON.stringify 做差分模糊测试',
       'JSON.stringify(' + literal + ', ' + args + ', ' + JSON.stringify(space) + ')'
     return { expression, expected }
   })
-  const comparisons = [...generated, ...(await dynamicJsonCases())]
+  const typed = await typedJsonCases()
+  const comparisons = [
+    ...generated,
+    ...(await dynamicJsonCases()),
+    ...(await storageCases()),
+    ...typed.cases,
+  ]
+  // 每个批次会占用一个 Lua 局部变量，与矩阵里的类型用例函数共享 200 个槽位。
+  const batchSize = 64
   const batches = Array.from(
-    { length: Math.ceil(comparisons.length / 32) },
+    { length: Math.ceil(comparisons.length / batchSize) },
     (_, i) =>
       'function batch' +
       i +
       '(){\n' +
       comparisons
-        .slice(i * 32, i * 32 + 32)
+        .slice(i * batchSize, (i + 1) * batchSize)
         .map(
           ({ expression, expected }, offset) =>
             'compare(' +
-            (i * 32 + offset) +
+            (i * batchSize + offset) +
             ', ' +
             expression +
             ', ' +
@@ -333,6 +471,8 @@ test('LuaProject 在 Maker Runtime 中对 JSON.stringify 做差分模糊测试',
   const source = `
 declare const log: { Write(level: number, text: string): void }
 declare const LOG_INFO: number
+${storageWriter}
+${typed.source}
 let count = 0
 let failures = 0
 function compare(index: number, actual: string, expected: string) {
@@ -367,6 +507,11 @@ export class Game {
     Object.assign(mutable, {added: 2})
     verify(JSON.stringify(mutable), '{"initial":1,"added":2}')
     verify(JSON.stringify([, 2, ,]), '[null,2,null]')
+    const missing = (): unknown => undefined
+    verify(JSON.stringify(pass([1,missing()])), '[1,null]')
+    const mutableSparse: unknown[] = [missing()]
+    mutableSparse.push(2)
+    verify(JSON.stringify(mutableSparse), '[null,2]')
     verify(JSON.stringify([1,2], null, '  '), ${JSON.stringify(JSON.stringify([1, 2], null, '  '))})
     verify(JSON.stringify({empty, missing: undefined, fn: () => 1}), '{"empty":[]}')
     verify(JSON.stringify([1, undefined, NaN, Infinity, null]), '[1,null,null,null,null]')
@@ -386,6 +531,22 @@ export class Game {
     verify(rejected, true)
     const shared = {n: 1}
     verify(JSON.stringify([shared,shared]), '[{"n":1},{"n":1}]')
+    verify(JSON.stringify(pass([])), '[]')
+    verify(JSON.stringify(pass({})), '{}')
+    verify(JSON.stringify({values: [1,2].filter(() => false)}), '{"values":[]}')
+    verify(JSON.stringify({toJSON() {return []}}), '[]')
+    verify(JSON.stringify({x: 1}, (k,v)=>k === 'x' ? [] : v), '{"x":[]}')
+    verify(JSON.stringify({x: null, y: undefined}, (k,v)=>v === null ? 'null' : v), '{"x":"null"}')
+    verify(JSON.stringify({x: 1}, (k,v)=>k === 'x' ? null : v), '{"x":null}')
+    const patch = {b: [], t: {}, a: null}
+    verify(JSON.stringify({...patch, t: [1], y: false}), '{"b":[],"t":[1],"a":null,"y":false}')
+    const mutableList: number[] = []
+    mutableList.push(9)
+    verify(JSON.stringify(mutableList), '[9]')
+    mutableList.pop()
+    verify(JSON.stringify(mutableList), '[]')
+    verify(JSON.stringify([...mutableList]), '[]')
+    verify(JSON.stringify({a: 1, b: 2}, []), '{}')
     let propagated = false
     try { JSON.stringify({key: 1}, () => {throw new Error('replacer')}) }
     catch (error) { propagated = error instanceof Error && error.message === 'replacer' }
@@ -394,7 +555,12 @@ export class Game {
   }
 }`
   const messages: string[] = []
-  const report = await executeContract(source, t.signal, (line) => messages.push(line))
+  const report = await executeContract(
+    source,
+    t.signal,
+    (line) => messages.push(line),
+    new Map([['storage-source', storageSource]]),
+  )
   const differences = messages
     .filter((line) => line.includes('JSON_DIFF '))
     .map((line) => {
@@ -417,6 +583,8 @@ export class Game {
       jsonSeed +
       ' cases=' +
       comparisons.length +
+      ' typed=' +
+      typed.cases.length +
       ' differences=' +
       String(failureCount),
   )
@@ -432,8 +600,615 @@ export class Game {
   )
 })
 
-function executeContract(source: string, signal: AbortSignal, onLine: (line: string) => void) {
-  const scripts = compile(new Map([['sdk-contract', source]]))
+async function jsonSyntax(seed: number) {
+  const space = fc.constantFrom('', ' ', '\n', '\r\n\t', '\t ')
+  const key = fc.constantFrom(
+    'x',
+    '0',
+    '2',
+    '10',
+    '01',
+    'a',
+    '',
+    'constructor',
+    '4294967294',
+    '4294967295',
+    '\\u0078',
+    'a\\"b',
+    '\\\\',
+  )
+  const atom = fc.oneof(
+    fc.constantFrom(
+      'true',
+      'false',
+      'null',
+      '{}',
+      '[]',
+      '""',
+      '"\\u0000"',
+      '"\\uD83D\\uDE80"',
+      '"\\u4e2d"',
+      '"\\n\\t\\r\\b\\f\\/\\\\\\""',
+    ),
+    fc
+      .tuple(
+        fc.integer(),
+        fc.nat(999),
+        fc.constantFrom('e', 'E'),
+        fc.constantFrom('+', '-'),
+        fc.nat(270),
+      )
+      .map(([whole, frac, e, sign, power]) => String(whole) + '.' + frac + e + sign + power),
+  )
+  const samples = await fc.sample(
+    fc.record({
+      key,
+      atom,
+      space,
+      other: atom,
+      position: fc.nat(128),
+      token: fc.constantFrom(
+        '',
+        '-',
+        ']',
+        '[',
+        '{',
+        '}',
+        ':',
+        ',',
+        '"',
+        '\\',
+        '0',
+        'e',
+        '\n',
+        '\t',
+        'x',
+        '?',
+      ),
+    }),
+    { seed, numRuns: 192 },
+  )
+  const valid: string[] = []
+  const invalid: string[] = []
+  for (const { key, atom, other, space, position, token } of samples) {
+    const name = '"' + key + '"'
+    const text =
+      space +
+      '{' +
+      name +
+      ':' +
+      space +
+      atom +
+      ',"z":[' +
+      other +
+      ',' +
+      space +
+      atom +
+      '],' +
+      name +
+      ':' +
+      other +
+      '}' +
+      space
+    JSON.parse(text)
+    valid.push(text)
+    const pos = position % text.length
+    for (const edited of [
+      text.slice(0, pos),
+      text.slice(0, pos) + token + text.slice(pos + 1),
+      text.slice(0, pos) + token + text.slice(pos),
+    ]) {
+      try {
+        JSON.parse(edited)
+        valid.push(edited)
+      } catch (error) {
+        assert.ok(error instanceof SyntaxError)
+        invalid.push(edited)
+      }
+    }
+  }
+  assert.ok(valid.length > samples.length && invalid.length > samples.length)
+  return { valid, invalid }
+}
+
+/**
+ * @need verification: ver-json-stringify
+ */
+test('JSON.parse 在 Maker Runtime 中与 Node 对照解析、还原函数及双向往返', async (t) => {
+  const seeds = [jsonSeed, 0xa1b2c3]
+  const syntax = await Promise.all(seeds.map(jsonSyntax))
+  const samples = (
+    await Promise.all(
+      seeds.map(async (seed) => fc.sample(fc.jsonValue({ maxDepth: 4 }), { seed, numRuns: 384 })),
+    )
+  ).flat()
+  const texts = [
+    ...syntax.flatMap((group) => group.valid),
+    ...samples.map((value, i) => JSON.stringify(value, null, i % 3)),
+    ...inputs.map((value) => JSON.stringify(value)),
+    '{"z":0,"2":[],"a":null,"1":{},"z":3}',
+    '{"__proto__":{},"constructor":[null],"null":"array","array":"null"}',
+    ' [ null, [], {}, [ [], null ], false, 0, "" ] ',
+    '1e-7',
+    '-0',
+    '1e21',
+    '9007199254740993',
+    '2.918147319276732e-92',
+    '5e-324',
+    '1.7976931348623157e308',
+    '{"z":null,"a":[],"b":{"a":null},"k":[{}],"x":1}',
+  ]
+  const cases = texts.map((text) => {
+    const order: string[] = []
+    const revived: unknown = JSON.parse(text, (key, value: unknown) => {
+      order.push(key)
+      return key === '0' || key === 'x' ? undefined : value
+    })
+    const parsed: unknown = JSON.parse(text)
+    return [text, JSON.stringify(parsed), JSON.stringify(revived), JSON.stringify(order)]
+  })
+  const invalid = [
+    ...syntax.flatMap((group) => group.invalid),
+    '',
+    'undefined',
+    'NaN',
+    'Infinity',
+    '[1,]',
+    '{x:1}',
+    '{"a":}',
+    'true false',
+    '01',
+    '"unterminated',
+    '[',
+    'null x',
+    ...samples
+      .slice(0, 96)
+      .flatMap((value) => [JSON.stringify(value) + '?', '[' + JSON.stringify(value) + ',]']),
+  ]
+  for (const text of invalid) assert.throws(() => JSON.parse(text), SyntaxError)
+  const source = `
+declare const log: { Write(level: number, text: string): void }
+declare const LOG_INFO: number
+function check(ok: boolean, label: string) {
+  if (!ok) throw new Error('JSON_PARSE_DIFF ' + label)
+}
+function local(JSON: {parse(s: string): number}) { return JSON.parse('xyz') }
+function same(actual: unknown, expected: unknown, label: string): void {
+  if (expected === null || typeof expected !== 'object') {
+    check(actual === expected, label)
+    return
+  }
+  if (Array.isArray(expected)) {
+    if (!Array.isArray(actual)) throw new Error('JSON_PARSE_DIFF ' + label)
+    check(actual.length === expected.length, label)
+    for(let j=0;j<expected.length;j++) same(actual[j], expected[j], label+'['+j+']')
+    return
+  }
+  if (actual === null || typeof actual !== 'object' || Array.isArray(actual))
+    throw new Error('JSON_PARSE_DIFF ' + label)
+  const names = Object.keys(expected)
+  const keys = Object.keys(actual)
+  check(keys.length === names.length, label)
+  for(const [j,key] of names.entries()) {
+    check(keys[j] === key, label)
+    same((actual as Record<string,unknown>)[key], (expected as Record<string,unknown>)[key], label+'.'+key)
+  }
+}
+function compare(i: number, text: string, expected: string, revived: string, order: string, reference: unknown) {
+  const value: unknown = JSON.parse(text)
+  same(value,reference,'value '+i+' root')
+  const encoded = JSON.stringify(value)
+  check(encoded === expected, 'encode ' + i + ' ' + encoded)
+  const copy: unknown = JSON.parse(encoded)
+  same(copy,reference,'copy '+i+' root')
+  check(JSON.stringify(copy) === expected, 'copy ' + i)
+  const fromValue: unknown = JSON.parse(JSON.stringify(reference))
+  same(fromValue,reference,'roundtrip '+i+' root')
+  const keys: string[] = []
+  const result: unknown = JSON.parse(text, (key, item) => {
+    keys.push(key)
+    return key === '0' || key === 'x' ? undefined : item
+  })
+  check(JSON.stringify(result) === revived, 'revived ' + i + ' ' + JSON.stringify(result))
+  check(JSON.stringify(keys) === order, 'order ' + i + ' ' + JSON.stringify(keys))
+}
+export class Game {
+  static start() {
+    check(local({ parse(s: string) {return s.length} }) === 3, 'local')
+    const item: {list: unknown[], record: object, empty: null, flags: boolean[]} =
+      JSON.parse('{"list":[],"record":{},"empty":null,"flags":[false,true]}')
+    check(Array.isArray(item.list) && !Array.isArray(item.record), 'container')
+    check(item.empty === null && 'empty' in item && !('absent' in item), 'null')
+    check(item.flags[0] === false && item.flags[1] === true, 'flags')
+    const negativeZero: number = JSON.parse('-0')
+    check(1 / negativeZero === -Infinity, 'negative zero')
+    check(JSON.parse('null') === null && JSON.parse('null') !== undefined, 'null identity')
+    const rec: {z: number, a: null, x: unknown[]} = JSON.parse('{"z":1,"a":null,"x":[]}')
+    check(Object.keys(rec).join(',') === 'z,a,x', 'keys')
+    rec.x.push([])
+    check(JSON.stringify(rec) === '{"z":1,"a":null,"x":[[]]}', 'mutation')
+    const dropped: unknown = JSON.parse('null', () => undefined)
+    check(dropped === undefined, 'root deletion')
+    const nullValue: unknown = null
+    const absent: undefined = undefined
+    check(absent == null, 'undefined remains nullish with JSON enabled')
+    check(nullValue === null, 'local null identity')
+    check(JSON.stringify(nullValue) === 'null', 'local null serialization')
+    check(JSON.stringify(absent) === undefined, 'undefined serialization')
+    check((nullValue ?? 7) === 7 && (absent ?? 8) === 8, 'nullish fallback')
+    check((nullValue || 9) === 9 && (nullValue && 11) === nullValue, 'null short circuit')
+    check(!nullValue && !!nullValue === false, 'null truthiness')
+    let selected = 0
+    if (nullValue) selected = 1
+    check(selected === 0 && (nullValue ? 2 : 3) === 3, 'null condition')
+    let fallbacks = 0
+    const fallback = nullValue ?? (++fallbacks)
+    check(fallback === 1 && fallbacks === 1, 'lazy nullish fallback')
+    let propagated = false
+    try {JSON.parse('[]', () => {throw new Error('callback')})}
+    catch(error) {propagated = error instanceof Error && error.message === 'callback'}
+    check(propagated, 'callback error')
+    const [a,b] = string.find('abc','b')
+    check(a === 2 && b === 2, 'Lua multiple returns')
+    ${cases.map((row, i) => 'compare(' + i + ',' + row.map((v) => JSON.stringify(v)).join(',') + ',' + row[1] + ')').join('\n')}
+    for (const [i,text] of ${JSON.stringify(invalid)}.entries()) {
+      let rejected = false
+      try {JSON.parse(text)} catch (error) {rejected = error instanceof SyntaxError}
+      check(rejected, 'invalid ' + i)
+    }
+    log.Write(LOG_INFO, 'PASS_json_parse')
+  }
+}`
+  const messages: string[] = []
+  const report = await executeContract(source, t.signal, (line) => messages.push(line))
+  const failed = messages
+    .find((line) => line.includes('JSON_PARSE_DIFF '))
+    ?.split('JSON_PARSE_DIFF ')[1]
+  t.diagnostic(
+    'JSON.parse seeds=' + seeds.join(',') + ' cases=' + cases.length + ' invalid=' + invalid.length,
+  )
+  assert.ok(
+    messages.some((line) => line.includes('PASS_json_parse')),
+    JSON.stringify(
+      failed && (failed.startsWith('invalid ') ? invalid : cases)[Number(failed.split(' ')[1])],
+    ) +
+      '\n' +
+      messages.slice(-16).join('\n'),
+  )
+  assert.ok(
+    RuntimeReport.assessReport(report, 5, true).passed,
+    JSON.stringify(report).slice(0, 1500),
+  )
+})
+
+/**
+ * @need verification: ver-json-stringify
+ */
+test('仅有局部 JSON 对象的脚本保持 TSTL 原生转换', () => {
+  const files = compile(
+    new Map([
+      [
+        'sdk-contract',
+        `
+    function local(JSON: {parse(input: string): number; stringify(input:number):number}, value: unknown) {
+      if (value) return JSON.parse("a")
+      return !value ? JSON.stringify(2) : 3
+    }
+    export class Game {
+      static start() {
+        const result = local({parse(text:string) {return text.length}, stringify(n:number){return n}}, null)
+        if (result !== 2) throw new Error("local JSON")
+      }
+    }
+  `,
+      ],
+    ]),
+  )
+  const entry = files.get('test/sdk-contract.lua')
+  assert.ok(entry)
+  assert.ok(!entry.includes('____makerJson'))
+})
+
+interface JsonAction {
+  op: string
+  key: string
+  index: number
+  value: unknown
+  mode: number
+}
+
+/**
+ * 此函数同时交给 Node 和正式游戏编译链。每一步都读取实际容器，避免后续清空掩盖先前差异。
+ * @fallback pop 取到 undefined 时用同名字符串记录，避免结果数组序列化时将它与 null 混淆。
+ * @fallback shift 取到 undefined 时同样保留字符串标记，区分空位与显式 null。
+ */
+function jsonSteps(steps: JsonAction[]): string[] {
+  const fields: Record<string, unknown> = { z: 1, a: null }
+  const list: unknown[] = [1, 2]
+  const results: string[] = []
+  for (const step of steps) {
+    const { op, key, index, value, mode } = step
+    const trace: string[] = []
+    const change = (name: string, item: unknown): unknown => {
+      trace.push(name)
+      if (name !== 'entry') return item
+      if (mode === 1) return undefined
+      if (mode === 2) return null
+      if (mode === 3) return []
+      if (mode === 4) throw new Error('callback')
+      return item
+    }
+    let output = ''
+    try {
+      switch (op) {
+        case 'set':
+          fields[key] = value
+          break
+        case 'exprSet': {
+          const assigned = (fields[key] = value)
+          output = JSON.stringify(assigned)
+          break
+        }
+        case 'delete':
+          delete fields[key]
+          break
+        case 'deleteExpr':
+          output = JSON.stringify(delete fields[key])
+          break
+        case 'assign': {
+          const assigned = Object.assign(fields, { [key]: value })
+          output = JSON.stringify(assigned)
+          break
+        }
+        case 'write':
+          list[index] = value
+          break
+        case 'exprWrite': {
+          const assigned = (list[index] = value)
+          output = JSON.stringify(assigned)
+          break
+        }
+        case 'hole':
+          delete list[index]
+          break
+        case 'resize':
+          output = JSON.stringify((list.length = index))
+          break
+        case 'push':
+          output = JSON.stringify(list.push(value))
+          break
+        case 'pop':
+          output = JSON.stringify(list.pop()) ?? 'undefined'
+          break
+        case 'shift':
+          output = JSON.stringify(list.shift()) ?? 'undefined'
+          break
+        case 'unshift':
+          output = JSON.stringify(list.unshift(value))
+          break
+        case 'splice':
+          output = JSON.stringify(list.splice(index, mode, value))
+          break
+        case 'reverse':
+          output = JSON.stringify(list.reverse())
+          break
+        case 'fill':
+          output = JSON.stringify(list.fill(value, index, index + mode))
+          break
+        case 'sort':
+          output = JSON.stringify(
+            list.sort((a, b) => {
+              const left = JSON.stringify(a)
+              const right = JSON.stringify(b)
+              return left < right ? -1 : left > right ? 1 : 0
+            }),
+          )
+          break
+        case 'sparseSort':
+          list.length = 0
+          list.length = 4
+          list[0] = 3
+          list[2] = 1
+          list.sort((a, b) => Number(a) - Number(b))
+          break
+        case 'replace':
+          output = JSON.stringify({ entry: value, tail: false }, change, index)
+          break
+        case 'revive':
+          output = JSON.stringify(JSON.parse(JSON.stringify({ entry: value, tail: false }), change))
+          break
+        case 'custom':
+          output = JSON.stringify(
+            {
+              entry: {
+                toJSON(name: string) {
+                  trace.push(name)
+                  return value
+                },
+              },
+            },
+            change,
+          )
+          break
+        case 'cycle': {
+          const root: { entry: unknown; child?: object } = { entry: value }
+          const child = { parent: root }
+          root.child = child
+          output = JSON.stringify(root)
+          break
+        }
+        default:
+          throw new Error('unhandled operation')
+      }
+    } catch (error) {
+      if (error instanceof TypeError && op === 'cycle') output = 'TypeError'
+      else if (error instanceof Error && error.message === 'callback') output = 'callback'
+      else throw error
+    }
+    results.push(
+      JSON.stringify([
+        fields,
+        Object.keys(fields),
+        list,
+        list.length,
+        Object.keys(list),
+        output,
+        trace,
+      ]),
+    )
+  }
+  return results
+}
+
+/**
+ * @need verification: ver-json-stringify
+ */
+test('JSON 连续操作差分模糊测试覆盖字段、稀疏数组、回调和异常', async (t) => {
+  const seeds = [0x9137, 0x7a84, 0xef31, 0x4109]
+  const operations = [
+    'set',
+    'delete',
+    'deleteExpr',
+    'assign',
+    'write',
+    'exprSet',
+    'exprWrite',
+    'hole',
+    'resize',
+    'push',
+    'pop',
+    'shift',
+    'unshift',
+    'splice',
+    'fill',
+    'sort',
+    'sparseSort',
+    'reverse',
+    'replace',
+    'revive',
+    'custom',
+    'cycle',
+  ]
+  const action = (values: fc.Arbitrary<unknown>) =>
+    fc.record({
+      op: fc.constantFrom(...operations),
+      key: fc.constantFrom('a', 'z', 'b', 'x', '10', '2', '01', '', 'constructor', '中文', 'x.y'),
+      index: fc.integer({ min: 0, max: 9 }),
+      value: values,
+      mode: fc.integer({ min: 0, max: 4 }),
+    })
+  const atoms = fc.oneof(
+    fc.constant(null),
+    fc.boolean(),
+    fc.integer(),
+    fc.string({ maxLength: 8 }),
+    fc.constant([]),
+    fc.constant({}),
+    fc.record({ items: fc.array(fc.integer(), { maxLength: 3 }) }),
+  )
+  const runs: { seed: number; index: number; steps: JsonAction[]; expected: string[] }[] = []
+  const pairs = new Set<string>()
+  const callbacks = new Set<string>()
+  for (const seed of seeds) {
+    const samples = (
+      await Promise.all(
+        [atoms, fc.jsonValue({ maxDepth: 3 })].map(async (values) =>
+          fc.sample(fc.array(action(values), { minLength: 18, maxLength: 26 }), {
+            seed,
+            numRuns: 64,
+          }),
+        ),
+      )
+    ).flat()
+    for (const [index, steps] of samples.entries()) {
+      for (const [i, step] of steps.entries()) {
+        if (i > 0) pairs.add(steps[i - 1]!.op + ' ' + step.op)
+        callbacks.add(step.op + ' ' + step.mode)
+      }
+      runs.push({ seed, index, steps, expected: jsonSteps(steps) })
+    }
+  }
+  for (const left of operations)
+    for (const right of operations) assert.ok(pairs.has(left + ' ' + right), left + ' ' + right)
+  for (const op of ['revive', 'replace', 'custom'])
+    for (let mode = 0; mode <= 4; mode++) assert.ok(callbacks.has(op + ' ' + mode))
+  const count = runs.reduce((total, r) => total + r.steps.length, 0)
+  const declarations = sourceFile(
+    'sdk-contract.test.ts',
+    readFileSync(new URL(import.meta.url), 'utf8'),
+  )
+    .statements.filter(
+      (n) =>
+        (ts.isFunctionDeclaration(n) || ts.isInterfaceDeclaration(n)) &&
+        (n.name?.text === 'jsonSteps' || n.name?.text === 'JsonAction'),
+    )
+    .map((n) => n.getText())
+    .join('\n')
+  const source = `
+declare const log: { Write(level: number, text: string): void }
+declare const LOG_INFO: number
+${declarations}
+let count = 0
+let differences = 0
+function compare(id: number, steps: JsonAction[], expected: string[]) {
+  const actual = jsonSteps(steps)
+  if(actual.length !== expected.length || actual.length !== steps.length) throw new Error('step count '+id)
+  for(const [i,item] of expected.entries()){
+    count++
+    if (item !== actual[i]) {
+      differences++
+      if (differences <= 6) log.Write(LOG_INFO, 'STEP_DIFF '+id+' '+i+' '+String(actual[i]))
+    }
+  }
+}
+export class Game {
+  static start() {
+    ${runs.map(({ steps, expected }, id) => 'compare(' + id + ',' + JSON.stringify(steps) + ',' + JSON.stringify(expected) + ')').join('\n')}
+    log.Write(LOG_INFO,'JSON_STEPS '+count+' '+differences)
+  }
+}`
+  const messages: string[] = []
+  const report = await executeContract(source, t.signal, (line) => messages.push(line))
+  const differences = messages
+    .filter((line) => line.includes('STEP_DIFF '))
+    .map((line) => {
+      const [id, position, ...actual] = line.split('STEP_DIFF ')[1]!.split(' ')
+      const { seed, index, steps, expected } = runs[Number(id)]!
+      return {
+        seed,
+        index,
+        position,
+        steps: JSON.stringify(steps.slice(0, Number(position) + 1)),
+        expected: expected[Number(position)],
+        actual: actual.join(' '),
+      }
+    })
+  const summary = messages.find((line) => line.includes('JSON_STEPS '))?.split('JSON_STEPS ')[1]
+  t.diagnostic(
+    'JSON seeds=' +
+      seeds.join(',') +
+      ' runs=' +
+      runs.length +
+      ' pairs=' +
+      pairs.size +
+      ' steps/differences=' +
+      String(summary),
+  )
+  assert.deepEqual(differences, [])
+  assert.equal(summary, count + ' 0', messages.slice(-14).join('\n'))
+  assert.ok(
+    RuntimeReport.assessReport(report, 5, true).passed,
+    JSON.stringify(report).slice(0, 1500),
+  )
+})
+
+function executeContract(
+  source: string,
+  signal: AbortSignal,
+  onLine: (line: string) => void,
+  modules: ReadonlyMap<string, string> = new Map(),
+) {
+  const scripts = compile(new Map([...modules, ['sdk-contract', source]]))
   const runtime = new WebEngine(MakerAdapter.load)
   const files = new Map([...scripts].map(([name, text]) => ['scripts/' + name, Buffer.from(text)]))
   return runtime.execute(

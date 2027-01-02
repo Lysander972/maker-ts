@@ -11,13 +11,9 @@ import * as ApiServices from './services.js'
 import * as Raw from 'maker/internal'
 import { SdkReturn } from './checkSdkReturn.js'
 
-interface JsonShape {
-  isNull?: boolean
-  array?: boolean
+interface JsonContainer {
   length?: number
-  items?: JsonShape[]
   keys?: (string | number)[]
-  fields?: Record<string, JsonShape>
 }
 
 /**
@@ -28,6 +24,300 @@ interface JsonShape {
 
 export class JsonCodec {
   private constructor() {}
+  /** @internal */
+  private static readonly hole = {}
+  /** @internal */
+  private static readonly falseValue = {}
+  /** @internal */
+  private static readonly containers = new WeakMap<object, JsonContainer>()
+
+  /** @internal */
+  public static readonly jsonNull = {}
+
+  /** @internal */
+  public static array(this: void, value: unknown[], length?: number): unknown[] {
+    if (!JsonCodec.containers.has(value)) JsonCodec.containers.set(value, {})
+    if (length !== undefined) {
+      // 元素求值后才知道哪些位置落成 nil。普通数组沿用原生长度。
+      for (let i = 0; i < length; i++) {
+        if (value[i] !== undefined) continue
+        JsonCodec.sparse(value, length)
+        break
+      }
+    }
+    return value
+  }
+
+  /**
+   * 只在有空槽时提供 Lua 的长度运算，原生 push、reverse 仍可按 # 操作原数组。
+   * @internal
+   * @need implementation: impl-json-stringify
+   */
+  private static sparse(items: unknown[], length: number): void {
+    const info = JsonCodec.containers.get(items)
+    if (info?.length !== undefined) {
+      info.length = length
+      return
+    }
+    const shape = { length }
+    JsonCodec.containers.set(items, shape)
+    setmetatable(items, {
+      __len() {
+        return shape.length
+      },
+      __newindex(this: unknown[], key: number, value: unknown) {
+        if (value !== undefined && key > shape.length) shape.length = key
+        rawset(this, key, value)
+      },
+    })
+  }
+
+  /** @internal */
+  public static writeField(
+    this: void,
+    target: object,
+    key: string | number,
+    value: unknown,
+  ): unknown {
+    const info = JsonCodec.containers.get(target)
+    if (info?.keys !== undefined) {
+      if (!info.keys.includes(key)) info.keys.push(key)
+    } else if (info !== undefined && typeof key === 'number') {
+      const items = target as unknown[]
+      if (key > items.length + 1 || value === undefined)
+        JsonCodec.sparse(items, Math.max(items.length, key))
+    }
+    const record = target as Record<string, unknown>
+    record[key] = value
+    return value
+  }
+
+  /** @internal */
+  public static isNullish(this: void, value: unknown): boolean {
+    return value === JsonCodec.jsonNull || value === undefined
+  }
+
+  /** @internal */
+  public static nullishValue(this: void, value: unknown, fallback: () => unknown): unknown {
+    return JsonCodec.isNullish(value) ? fallback() : value
+  }
+
+  /** @internal */
+  public static truthy(this: void, value: unknown): boolean {
+    return (
+      value !== undefined &&
+      value !== JsonCodec.jsonNull &&
+      value !== false &&
+      value !== 0 &&
+      !(typeof value === 'number' && value !== value) &&
+      value !== ''
+    )
+  }
+
+  /** @internal */
+  public static andValue(this: void, value: unknown, right: () => unknown): unknown {
+    return JsonCodec.truthy(value) ? right() : value
+  }
+
+  /** @internal */
+  public static orValue(this: void, value: unknown, right: () => unknown): unknown {
+    return JsonCodec.truthy(value) ? value : right()
+  }
+
+  /** @internal */
+  public static choose(
+    this: void,
+    value: unknown,
+    whenTrue: () => unknown,
+    whenFalse: () => unknown,
+  ): unknown {
+    return JsonCodec.truthy(value) ? whenTrue() : whenFalse()
+  }
+
+  /** @internal */
+  public static remove(
+    this: void,
+    remove: (this: void, target: object, key: string | number) => boolean,
+    target: object,
+    key: string | number,
+  ): boolean {
+    const info = JsonCodec.containers.get(target)
+    if (info?.keys !== undefined) {
+      info.keys = info.keys.filter((name) => name !== key)
+    } else if (info !== undefined) {
+      const items = target as unknown[]
+      JsonCodec.sparse(items, items.length)
+    }
+    return remove(target, key)
+  }
+
+  /** @internal */
+  public static resize(this: void, items: unknown[], length: number): number {
+    const before = items.length
+    items.length = length
+    if (length > before || JsonCodec.containers.get(items)?.length !== undefined)
+      JsonCodec.sparse(items, length)
+    return length
+  }
+
+  /** @internal */
+  public static pop(this: void, items: unknown[]): unknown {
+    const info = JsonCodec.containers.get(items)
+    const result = items.pop()
+    if (info?.length !== undefined && info.length > 0) info.length--
+    return result
+  }
+
+  /** @internal */
+  public static sort(
+    this: void,
+    sort: (
+      this: void,
+      items: unknown[],
+      compare?: (this: unknown, left: unknown, right: unknown) => number,
+    ) => unknown[],
+    items: unknown[],
+    compare?: (this: unknown, left: unknown, right: unknown) => number,
+  ): unknown[] {
+    const info = JsonCodec.containers.get(items)
+    if (info?.length === undefined) return sort(items, compare)
+    // 只将实际元素交给 TSTL 排序，空槽留在尾部，比较函数看不到占位值。
+    const values: unknown[] = []
+    for (let i = 0; i < info.length; i++) if (items[i] !== undefined) values.push(items[i])
+    sort(values, compare)
+    for (let i = 0; i < info.length; i++) items[i] = values[i]
+    return items
+  }
+
+  /** @internal */
+  private static markHoles(items: unknown[], length: number): void {
+    for (let i = 0; i < length; i++) {
+      if (items[i] === undefined) items[i] = JsonCodec.hole
+      else if (items[i] === false) items[i] = JsonCodec.falseValue
+    }
+  }
+
+  /** @internal */
+  private static restoreHoles(items: unknown[], length: number): void {
+    for (let i = 0; i < length; i++) {
+      if (items[i] === JsonCodec.hole) items[i] = undefined
+      else if (items[i] === JsonCodec.falseValue) items[i] = false
+    }
+  }
+
+  /** @internal */
+  public static shift(
+    this: void,
+    remove: (this: void, items: unknown[], index?: number) => unknown,
+    items: unknown[],
+  ): unknown {
+    const length = items.length
+    if (length === 0) return undefined
+    const result = remove(items, 1)
+    if (JsonCodec.containers.get(items)?.length !== undefined) JsonCodec.sparse(items, length - 1)
+    return result
+  }
+
+  /** @internal */
+  public static unshift(
+    this: void,
+    operation: (this: void, items: unknown[], ...values: unknown[]) => number,
+    items: unknown[],
+    ...values: unknown[]
+  ): number {
+    const length = items.length
+    if (JsonCodec.containers.get(items)?.length === undefined) return operation(items, ...values)
+    operation(items, ...values)
+    const next = length + values.length
+    JsonCodec.sparse(items, next)
+    return next
+  }
+
+  /** @internal */
+  public static splice(
+    this: void,
+    operation: (this: void, items: unknown[], ...args: unknown[]) => unknown[],
+    items: unknown[],
+    ...args: unknown[]
+  ): unknown[] {
+    // TSTL 的 splice 移动元素时以真值判定存在性。保留 false 和空槽，沿用其索引与删除数计算。
+    const length = items.length
+    JsonCodec.markHoles(items, length)
+    const removed = operation(items, ...args)
+    const count = removed.length
+    const next = length - count + Math.max(0, args.length - 2)
+    JsonCodec.restoreHoles(items, next)
+    JsonCodec.restoreHoles(removed, count)
+    if (JsonCodec.containers.get(items)?.length !== undefined) JsonCodec.sparse(items, next)
+    return JsonCodec.array(removed, count)
+  }
+
+  /** @internal */
+  public static fill(
+    this: void,
+    fill: (this: void, items: unknown[], value: unknown, start?: number, end?: number) => unknown[],
+    items: unknown[],
+    value: unknown,
+    start?: number,
+    end?: number,
+  ): unknown[] {
+    const length = items.length
+    const from =
+      start === undefined ? 0 : start < 0 ? Math.max(length + start, 0) : Math.min(start, length)
+    const to =
+      end === undefined ? length : end < 0 ? Math.max(length + end, 0) : Math.min(end, length)
+    return fill(items, value, from, to)
+  }
+
+  /** @internal */
+  public static object(this: void, value: object, keys: (string | number)[]): object {
+    JsonCodec.containers.set(value, { keys })
+    return value
+  }
+
+  /** @internal */
+  public static assign(this: void, target: object, ...sources: object[]): object {
+    const keys = JsonCodec.names(target)
+    for (const source of sources) keys.push(...JsonCodec.names(source))
+    Object.assign(target, ...sources)
+    return JsonCodec.object(target, keys)
+  }
+
+  /** @internal */
+  private static names(value: object): (string | number)[] {
+    const seen = new Set<string>()
+    const indices: (string | number)[] = []
+    const keys: (string | number)[] = []
+    for (const name of (JsonCodec.containers.get(value)?.keys ?? []).concat(Object.keys(value))) {
+      const key = String(name)
+      if (seen.has(key)) continue
+      seen.add(key)
+      const index = Number(key)
+      if (index >= 0 && index < 4294967295 && Number.isInteger(index) && String(index) === key)
+        indices.push(name)
+      else keys.push(name)
+    }
+    return indices.sort((a, b) => Number(a) - Number(b)).concat(keys)
+  }
+
+  /** @internal */
+  public static keys(this: void, value: object): unknown[] {
+    const record = value as Record<string, unknown>
+    if (!JsonCodec.containers.has(value)) return JsonCodec.array(Object.keys(value))
+    const names = JsonCodec.names(value).filter((key) => record[key] !== undefined)
+    return JsonCodec.array(
+      JsonCodec.isArray(value)
+        ? names.map((key) => String(Number(key) - 1))
+        : names.map((key) => String(key)),
+    )
+  }
+
+  /** @internal */
+  public static isArray(this: void, value: unknown): boolean {
+    if (typeof value !== 'object' || value === null) return false
+    const info = JsonCodec.containers.get(value)
+    return info === undefined ? Array.isArray(value) && value.length > 0 : info.keys === undefined
+  }
   /**
    * Encode a Lua value to a JSON string.
    * Tables with consecutive integer keys (1..n) are encoded as JSON arrays;
@@ -60,7 +350,6 @@ export class JsonCodec {
    */
   public static stringify(
     this: void,
-    shape: JsonShape | undefined,
     input: unknown,
     replacer?: ((this: unknown, key: string, value: unknown) => unknown) | (number | string)[],
     space?: string | number,
@@ -71,14 +360,13 @@ export class JsonCodec {
         : typeof space === 'number'
           ? ' '.repeat(Math.max(0, Math.min(10, Math.floor(space))))
           : ''
-    const properties = Array.isArray(replacer)
-      ? replacer
-          .map((item) => String(item))
-          .filter((item, index, keys) => keys.indexOf(item) === index)
-      : undefined
+    const properties =
+      Array.isArray(replacer) && replacer !== JsonCodec.jsonNull
+        ? replacer
+            .map((item) => String(item))
+            .filter((item, index, keys) => keys.indexOf(item) === index)
+        : undefined
     const active = new WeakSet<object>()
-    // TSTL 将 null 和 undefined 都编译为 nil。回调原样返回 null 时保留它，显式返回 undefined 时省略字段。
-    const nullValue = {}
     const convert = (value: unknown, key: string): unknown => {
       if (
         typeof value === 'object' &&
@@ -89,49 +377,36 @@ export class JsonCodec {
         return (value as { toJSON(key: string): unknown }).toJSON(key)
       return value
     }
-    const members = (
-      value: object,
-      hint: JsonShape | undefined,
-      next: string,
-      encode: typeof write,
-    ): string[] => {
+    const members = (value: object, next: string, encode: typeof write): string[] => {
       const parts: string[] = []
       const record = value as Record<string, unknown>
       // Lua 表区分数字键和文本键。顺序来自源码和运行时，查值使用实际键。
       const names: Record<string, string | number> = {}
       const keys: string[] = []
-      for (const name of (hint?.keys ?? []).concat(Object.keys(record))) {
+      for (const name of JsonCodec.names(record)) {
         const key = String(name)
         if (names[key] === undefined) keys.push(key)
         names[key] = name
       }
       for (const key of properties ?? keys) {
         const name = names[key] ?? key
-        const field = encode(value, key, record[name], hint?.fields?.[name], next)
+        const field = encode(value, key, record[name], next)
         if (field !== undefined)
           parts.push(JsonCodec.scalar(key) + (gap.length > 0 ? ': ' : ':') + field)
       }
       return parts
     }
-    const container = (
-      value: object,
-      hint: JsonShape | undefined,
-      indent: string,
-      encode: typeof write,
-    ): string => {
+    const container = (value: object, indent: string, encode: typeof write): string => {
       if (active.has(value)) throw new TypeError('Converting circular structure to JSON')
       active.add(value)
       const next = indent + gap
-      const array =
-        hint?.length !== undefined ||
-        hint?.array ||
-        (hint?.keys === undefined && Array.isArray(value) && value.length > 0)
-      const parts: string[] = array ? [] : members(value, hint, next, encode)
+      const array = JsonCodec.isArray(value)
+      const parts: string[] = array ? [] : members(value, next, encode)
       if (array) {
         const values = value as unknown[]
-        const length = hint?.length ?? values.length
+        const length = values.length
         for (let i = 0; i < length; i++)
-          parts.push(encode(value, String(i), values[i], hint?.items?.[i], next) ?? 'null')
+          parts.push(encode(value, String(i), values[i], next) ?? 'null')
       }
       active.delete(value)
       const body =
@@ -140,27 +415,17 @@ export class JsonCodec {
           : parts.join(',')
       return array ? '[' + body + ']' : '{' + body + '}'
     }
-    function write(
-      holder: object,
-      key: string,
-      raw: unknown,
-      hint: JsonShape | undefined,
-      indent: string,
-    ): string | undefined {
+    function write(holder: object, key: string, raw: unknown, indent: string): string | undefined {
       let value = convert(raw, key)
-      if (typeof replacer === 'function') {
-        value = replacer.call(holder, key, value === undefined && hint?.isNull ? nullValue : value)
-        if (value === nullValue) return 'null'
-        if (value === undefined) return undefined
-      }
-      if (value !== raw) hint = undefined
-      if (value === undefined) return hint?.isNull ? 'null' : undefined
+      if (typeof replacer === 'function') value = replacer.call(holder, key, value)
+      if (value === JsonCodec.jsonNull) return 'null'
+      if (value === undefined) return undefined
       if (typeof value === 'function') return undefined
       if (typeof value === 'number') return JsonCodec.numberText(value)
       if (typeof value !== 'object' || value === null) return JsonCodec.scalar(value)
-      return container(value, hint, indent, write)
+      return container(value, indent, write)
     }
-    return write({ '': input }, '', input, shape, '')
+    return write({ '': input }, '', input, '')
   }
   /**
    * @internal
@@ -210,37 +475,109 @@ export class JsonCodec {
    * @returns The decoded Lua value
    */
   public static decode(text: string): ApiServices.CloudValue {
-    const decoded = JsonCodec.parse(text)
-    // cjson 把 [] 和 {} 都变成空表，null 变成 nil 并删除字段。仅在原文包含这些值时标记后再解码。
-    if (!text.includes('null') && !text.includes('[')) return ApiServices.CloudValue.wrap(decoded)
+    return JsonCodec.restore(JsonCodec.parseJson(text))
+  }
+
+  /**
+   * @internal
+   * cjson 先验证原文。把对象成员按出现顺序交给同一个解码器，避免 Lua 表丢失空值与键顺序。
+   * @need implementation: impl-json-stringify
+   */
+  public static parseJson(
+    this: void,
+    text: string,
+    reviver?: (this: unknown, key: string, value: unknown) => unknown,
+  ): unknown {
+    JsonCodec.parse(text)
+    const root = JsonCodec.unpack(JsonCodec.parse(JsonCodec.tagged(text)))
+    if (typeof reviver !== 'function') return root
+    const callback = reviver
+    function visit(holder: object, key: string, value: unknown): unknown {
+      if (typeof value === 'object' && value !== null && value !== JsonCodec.jsonNull) {
+        if (JsonCodec.isArray(value)) {
+          const items = value as unknown[]
+          const length = items.length
+          for (let i = 0; i < length; i++) items[i] = visit(items, String(i), items[i])
+          if (items.length !== length) JsonCodec.sparse(items, length)
+        } else {
+          const record = value as Record<string, unknown>
+          for (const name of JsonCodec.names(record))
+            record[name] = visit(record, String(name), record[name])
+        }
+      }
+      return callback.call(holder, key, value)
+    }
+    return visit({ '': root }, '', root)
+  }
+
+  /** @internal */
+  private static tagged(text: string): string {
     const fragments: string[] = []
     let start = 0
-    let tagged = false
     for (let i = 0; i < text.length; i++) {
       const ch = text.charAt(i)
       if (ch === '"') {
         fragments.push(text.slice(start, i + 1), '_')
         start = i + 1
         i = JsonCodec.stringEnd(text, i)
+      } else if ('-0123456789'.includes(ch)) {
+        // cjson 解析小数会改变末位。保留已验证的数值原文，交给 Lua 的 tonumber。
+        const end = JsonCodec.numberEnd(text, i)
+        fragments.push(text.slice(start, i), '"', text.slice(i, end), '"')
+        start = end
+        i = end - 1
       } else if (ch === 'n') {
         fragments.push(text.slice(start, i), '"null"')
         i += 3
         start = i + 1
-        tagged = true
-      } else if (ch === '[') {
-        let closing = i + 1
-        while (closing < text.length && text.charAt(closing) <= ' ') closing++
-        if (text.charAt(closing) === ']') {
-          fragments.push(text.slice(start, i), '"array"')
-          i = Math.floor(closing)
-          start = i + 1
-          tagged = true
-        }
+      } else if ('{['.includes(ch)) {
+        fragments.push(text.slice(start, i), JsonCodec.containerStart(text, i))
+        start = i + 1
+      } else if ('}:'.includes(ch)) {
+        fragments.push(text.slice(start, i), ch === '}' ? ']' : ',')
+        start = i + 1
       }
     }
-    if (!tagged) return ApiServices.CloudValue.wrap(decoded)
     fragments.push(text.slice(start))
-    return JsonCodec.restore(JsonCodec.parse(fragments.join('')))
+    return fragments.join('')
+  }
+
+  /** @internal */
+  private static numberEnd(text: string, position: number): number {
+    let end = position + 1
+    while (end < text.length && '0123456789.eE+-'.includes(text.charAt(end))) end++
+    return end
+  }
+
+  /** @internal */
+  private static containerStart(text: string, position: number): string {
+    let next = position + 1
+    while (text.charAt(next) <= ' ') next++
+    const tag = text.charAt(position) === '{' ? '[0' : '[1'
+    return text.charAt(next) === '}' || text.charAt(next) === ']' ? tag : tag + ','
+  }
+
+  /** @internal */
+  private static unpack(value: unknown): unknown {
+    if (value === 'null') return JsonCodec.jsonNull
+    if (typeof value === 'string') {
+      if (value.startsWith('_')) return value.slice(1)
+      // JSON 的整数同样按双精度读入，包括负零和超过安全整数范围的值。
+      return tonumber(
+        value.includes('.') || value.includes('e') || value.includes('E') ? value : value + '.0',
+      )
+    }
+    if (!Array.isArray(value)) return value
+    const parts: unknown[] = value
+    if (parts[0] === 1) return JsonCodec.array(parts.slice(1).map((item) => JsonCodec.unpack(item)))
+    const record: Record<string, unknown> = {}
+    const keys: string[] = []
+    for (let i = 1; i < parts.length; i += 2) {
+      const key = (parts[i] as string).slice(1)
+      keys.push(key)
+      record[key] = JsonCodec.unpack(parts[i + 1])
+    }
+    return JsonCodec.object(record, keys)
   }
   private static stringEnd(text: string, opening: number): number {
     let i = opening
@@ -248,21 +585,25 @@ export class JsonCodec {
     return Math.floor(i)
   }
   private static parse(text: string): unknown {
-    return SdkReturn.check(
-      Raw.cjson.decode(text),
-      'cjson.decode .emmylua/__manual_types.d.lua:286 #1',
-      { kind: 'any' },
-    )
+    try {
+      return SdkReturn.check(
+        Raw.cjson.decode(text),
+        'cjson.decode .emmylua/__manual_types.d.lua:286 #1',
+        { kind: 'any' },
+      )
+    } catch {
+      throw new SyntaxError('Invalid JSON')
+    }
   }
   private static restore(value: unknown): ApiServices.CloudValue {
-    if (value === 'null') return JsonCodec.nullValue()
-    if (value === 'array') return ApiServices.CloudValue.array([])
-    if (typeof value === 'string') return ApiServices.CloudValue.text(value.slice(1))
+    if (value === JsonCodec.jsonNull) return JsonCodec.nullValue()
     if (typeof value !== 'object' || value === null) return ApiServices.CloudValue.wrap(value)
-    if (Array.isArray(value) && value.length > 0)
-      return ApiServices.CloudValue.array(value.map((item: unknown) => JsonCodec.restore(item)))
+    if (JsonCodec.isArray(value))
+      return ApiServices.CloudValue.array(
+        (value as unknown[]).map((item: unknown) => JsonCodec.restore(item)),
+      )
     const fields: Record<string, ApiServices.CloudValue> = {}
-    for (const [key, item] of Object.entries(value)) fields[key.slice(1)] = JsonCodec.restore(item)
+    for (const [key, item] of Object.entries(value)) fields[key] = JsonCodec.restore(item)
     return ApiServices.CloudValue.record(fields)
   }
   /** 取得表示 JSON 空值的 CloudValue。 */
