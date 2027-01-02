@@ -1900,7 +1900,11 @@ Shop.__index = Shop
               克隆游戏仓库后，在游戏根目录运行 <code>npm ci --include=dev</code> 安装开发依赖。
               本地和云端都用
               <code>npm run maker -- doctor</code>
-              查看绑定和引擎状态，按命令提示继续操作。 项目可以离线编译，游戏引擎按需安装。
+              查看绑定和引擎状态。新游戏可以先在本地编译和试玩，需要云服务时再
+              <a
+                href="https://github.com/Lysander972/maker-ts/blob/main/CLI.md#绑定-taptap-maker-项目"
+                >绑定 TapTap Maker 项目</a
+              >。
             </dd>
           </div>
           <div>
@@ -1916,10 +1920,7 @@ Shop.__index = Shop
             <dt>检查画面</dt>
             <dd>
               用
-              <code
-                >npm run test:visual -- --width 320 --height 568 --screenshot-frame
-                60</code
-              >
+              <code>npm run test:visual -- --width 320 --height 568 --screenshot-frame 60</code>
               从游戏入口启动，截取第 60 帧，检查按钮和余额。桌面预览读取编译目录，Web
               试玩把同一份产物装入内存。
             </dd>
@@ -1952,9 +1953,10 @@ Shop.__index = Shop
             每次多试一行，在第一次放不下时停住。保留原日志的第 11 列，才能定位到这次调用。
           </div>
           <input type="radio" name="frame" id="frame-2" aria-describedby="source-2" />
-          <label for="frame-2">scripts/main.lua:142</label>
+          <label for="frame-2">scripts/main.lua:141</label>
           <div id="source-2">
-            <b>src/main.ts:99:13</b><code>const landing: number[] = board.landing()</code>paint
+            <b>src/main.ts:103:13</b
+            ><code>const landing: number[] = game.board.landing()</code>paint
             用返回的格子画落点。如果计算正确，接着查绘制时哪些格子允许显示阴影。
           </div>
           <input type="radio" name="frame" id="frame-3" aria-describedby="source-3" />
@@ -2138,17 +2140,15 @@ Shop.__index = Shop
           <a href="./urhox-libs-license.txt">urhox-libs 许可</a>
         </p>
         <p>
-          出于合规要求，maker-ts 并非完全自包含，运行游戏仍需官方 UrhoX 运行时。缺少引擎时，maker-ts
-          会自动安装并继续运行，结束后提示本次安装。离线使用前可提前安装。
+          出于合规要求，maker-ts 并非完全自包含，运行游戏仍需官方 UrhoX 运行时。Web 引擎和
+          Windows、macOS 桌面引擎会按需安装，也可在离线使用前提前安装。
         </p>
         <ul>
+          <li>Windows 和 macOS 用 <code>npm run maker -- runtime install</code> 安装桌面引擎。</li>
+          <li>Linux 图形预览默认使用游戏根目录下可执行的 <code>.cli/UrhoXRuntime</code>。</li>
           <li>
-            桌面试玩用 <code>npm run maker -- runtime install</code> 安装原生引擎。
-          </li>
-          <li>
-            内存验收用 <code>npm run maker -- runtime install --target web</code> 安装
-            Web 引擎及验收资源。
-            <code>npm run test:runtime</code> 无需桌面引擎和项目绑定。
+            内存验收用 <code>npm run maker -- runtime install --target web</code> 安装 Web
+            引擎及验收资源。 <code>npm run test:runtime</code> 无需桌面引擎和项目绑定。
           </li>
         </ul>
       </div>

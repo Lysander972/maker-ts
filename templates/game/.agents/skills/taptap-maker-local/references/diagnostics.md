@@ -14,7 +14,7 @@
 ```text
 src/board.ts:55:5 [scripts/board.lua:115]
 src/board.ts:66:12 [scripts/board.lua:123:11]
-src/main.ts:99:13 [scripts/main.lua:142]
+src/main.ts:103:13 [scripts/main.lua:141]
 engine.lua:3
 ```
 

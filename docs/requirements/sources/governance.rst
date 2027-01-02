@@ -541,7 +541,7 @@ Maker 检查器命名与代码归属
 
    项目标志以 TS 字样为前景，背景采用渐变色和一颗十字星。提取 TapTap Maker 标志的视觉元素独立绘制，十字星可偏离中心。
 
-   使用能体现游戏开发场景的统一名称。GitHub 仓库 `Lysander972/maker-ts` 的 `main` 分支直接保存完整工具链源码、网站 `docs/` 和示例游戏，不维护单独的公开历史，不发布 Release。页面用两个简短的代码片段对照 TypeScript 语言服务诊断和 Lua 实际行为，展示类型约束的必要性，优先用 Maker 本地运行截图佐证。
+   使用能体现游戏开发场景的统一名称。本地仓库只保留 `main` 分支。将 `public` 中的网站、文档、LGPL 许可证和其他公开内容整合到 `main`，与完整工具链源码和示例游戏一起维护，不发布 Release。页面用两个简短的代码片段对照 TypeScript 语言服务诊断和 Lua 实际行为，展示类型约束的必要性，优先用 Maker 本地运行截图佐证。
 
    公开文案保持简洁，去掉重复解释。README 和 Pages 介绍统一调度提供的 TS 开发环境，展示如何用 Source Map 还原调用栈中的源码位置。
 
@@ -574,7 +574,7 @@ Maker 检查器命名与代码归属
    :status: active
    :implements: req-public-site
 
-   官方 GitHub 仓库直接公开完整工具链。页面通过具体玩法说明类型检查和转译如何用于不同游戏平台。
+   网页、文档和示例与完整工具链源码使用同一分支，命令和许可说明随源码更新。页面通过具体玩法说明类型检查和转译如何用于不同游戏平台。
 
    性能数据标注基线版本、运行环境和测试负载，区分局部开销与整款游戏性能。README 保留简短说明和详细示例链接，完整演示由 Pages 承载。
 
@@ -609,7 +609,7 @@ Maker 检查器命名与代码归属
 
    文档给出模板的工作流开关和架构检查入口。
 
-   官方仓库 `Lysander972/maker-ts` 的 `main` 保存全量源码。GitHub Pages 从 `/docs` 发布。根目录 LICENSE 收录 LGPL v3，docs/gpl-3.0.txt 收录其引用的 GPL v3 全文，仓库与 npm 包元数据声明 LGPL-3.0-only。页面与示例游戏的源码链接指向 `tree/main`。首页引用 roblox-ts 官网的熔岩伤害案例，区分 Roblox 的 Luau 和 TapTap Maker 的 Lua 与 UI JSON。
+   官方仓库 `Lysander972/maker-ts` 的 `main` 保存全量源码。GitHub Pages 从该分支的 `/docs` 发布。根目录 LICENSE 收录 LGPL v3，docs/gpl-3.0.txt 收录其引用的 GPL v3 全文，仓库与 npm 包元数据声明 LGPL-3.0-only。README 和页面中的仓库文件及示例目录分别链接到 `blob/main` 和 `tree/main`。首页引用 roblox-ts 官网的熔岩伤害案例，区分 Roblox 的 Luau 和 TapTap Maker 的 Lua 与 UI JSON。
 
    产品名为 maker-ts，命令为 maker-ts。以同一购买回调的绑定名拼写错误对照 TypeScript 语言服务诊断和 Maker Lua 运行行为，用实际截图与运行结果展示修正前后的差异。
 
@@ -634,18 +634,19 @@ Maker 检查器命名与代码归属
    :status: active
    :implements: design-public-site
 
-   `src/maintenance/publication.ts` 提取 README 公开区并列出网站资源清单。docs/ 收录 Maker CLI 发行包的 LICENSE 和 THIRD_PARTY_NOTICES.md、TypeScriptToLua 的 LICENSE、模板上游 Skills 和 lua-ui-to-json 的 LICENSE，以及 urhox-libs 的 LICENSE。npm CLI 发行包包含 LICENSE、gpl-3.0.txt、Maker CLI 和 TypeScriptToLua 许可原文。docs/index.html 提供源码映射和双片段示例，#aot 展示静态约束、编译产物与继承调用耗时。docs/games.html 展示四个小游戏的源码入口。package.json 和 src/bootstrap/main.ts 定义命令入口。
+   `src/maintenance/publication.ts` 提取 README 公开区并列出网站资源清单。docs/ 收录 Maker CLI 发行包的 LICENSE 和 THIRD_PARTY_NOTICES.md、TypeScriptToLua 的 LICENSE、模板上游 Skills 和 lua-ui-to-json 的 LICENSE，以及 urhox-libs 的 LICENSE。npm CLI 发行包包含 LICENSE、gpl-3.0.txt、Maker CLI 和 TypeScriptToLua 许可原文。docs/index.html 提供源码映射和双片段示例，docs/games.html 展示四个小游戏的源码入口。README 和页面链接到 CLI.md 的项目绑定说明。package.json 和 src/bootstrap/main.ts 定义命令入口。
 
    docs/theme.css 提供两页共用的配色、开关与合规说明样式，随源码发布。两页在页头加载前读取主题选择，开关状态与浏览器主题色同步更新。
 
    Publication.assets 与页面导航只收录正式功能资料。
 
-.. verification:: 检查公开历史与片段诊断
+.. verification:: 检查公开资料与片段诊断
    :id: verification-public-site
    :status: active
    :implements: impl-public-site
 
    test/publication.test.ts 核对公开文档边界、发行包版本、Maker CLI 与 TypeScriptToLua 许可原文、npm 文件清单、调用栈示例与页面诊断、网站资源清单、npm CI 工作流和源码树链接。
+   核对本地分支列表及合并历史，确认 main 保留公开内容和提交记录。
    核对两页主题文件的引用、系统偏好、手动切换和跨页保留，以及验收命令与结果位置。
    检查 npm 文案保留治理说明和源码映射链接，排除实验性能宣传。
    核对 README 公开区与各页合规说明中的上游署名、全部许可和第三方声明链接、UrhoX 安装命令，检查各页说明位于页脚末尾且内容一致。核对自有代码许可标识、完整条款和第三方声明。

@@ -184,7 +184,7 @@ UI 唯一编辑路径为 `src/**/*.tsx` → `npm run build` → `built-assets/ui
 
 ### 自动验收与堆栈映射
 
-`test:runtime`、`test:visual` 和交互预览在本次调用中自动映射可定位的 Lua 帧。直接使用输出中的 TS 位置，例如 `src/board.ts:49:12 [scripts/board.lua:331:11]`。引擎帧和没有对应源码的帧保持原样。
+`test:runtime`、`test:visual` 和交互预览在本次调用中自动映射可定位的 Lua 帧。例如，[方块消行的调用栈](https://lysander972.github.io/maker-ts/#source-map)中，`src/board.ts:66:12 [scripts/board.lua:123:11]` 指向 `Board.landing` 计算落点的循环。方括号内保留原始 Lua 位置。引擎帧和没有对应源码的帧保持原样。
 
 `npm run test:runtime` 在内存中编译并执行断言，默认运行 120 帧。`npm run test:visual` 启动原生图形预览，默认在第 60 帧截图，再运行 80 帧。联网或服务端工程可加 `--network`。
 
